@@ -687,16 +687,72 @@ function partesMias(o) {
 function elegirPapelObra(o, p) { var e = elegidos(); e[o.id] = clavePartes(p); localStorage.setItem('atril_papel_obra', JSON.stringify(e)); }
 function preguntarPapelObra(o, alElegir) {
   var def = partesPorDefecto(o), elegida = partesMias(o)[0];
-  var ord = o.partes.slice().sort(function (a, b) { return (def.indexOf(b) > -1) - (def.indexOf(a) > -1) || a.papeles[0].localeCompare(b.papeles[0], 'es'); });
+  var ord = o.partes.slice().sort(function (a, b) { return (!!b.propia - !!a.propia) || (def.indexOf(b) > -1) - (def.indexOf(a) > -1) || a.papeles[0].localeCompare(b.papeles[0], 'es'); });
   panel('<h3>¿Qué papel vas a tocar?</h3><p class="s">' + esc(o.titulo) + ' · Atril lo recordará para esta obra y lo guardará para tocar sin internet. Lo puedes cambiar cuando quieras con 🎼 Papel.</p>' +
     ord.map(function (p) {
       var mio = def.indexOf(p) > -1, on = p === elegida;
-      return '<button class="opcion' + (on ? ' on' : '') + '" data-pob="' + p.id + '"><div class="ic">' + (on ? '✓' : '♪') + '</div><div><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (mio ? 'Tu papel' : 'Otro papel') + ' · ' + (p.paginas || '?') + ' pág.</span></div></button>';
-    }).join(''));
+      return '<button class="opcion' + (on ? ' on' : '') + '" data-pob="' + p.id + '"><div class="ic">' + (on ? '✓' : '♪') + '</div><div><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.propia ? 'Tu partitura propia' : mio ? 'Tu papel' : 'Otro papel') + ' · ' + (p.paginas || '?') + ' pág.</span></div></button>';
+    }).join('') + botonesPropia(o));
+  ligarPropia(o);
   $('panel').querySelectorAll('[data-pob]').forEach(function (b) { b.onclick = function () {
     var p = o.partes.find(function (x) { return x.id === b.dataset.pob; });
     elegirPapelObra(o, p); cerrarPanel(); alElegir(p); descargarMias();
   }; });
+}
+/* ---- Partitura propia: el músico añade la suya (p. ej. pasada a limpio con MuseScore). Solo la ve él. ---- */
+function botonesPropia(o) {
+  var mia = parteActual && parteActual.propia && obraActual === o ? parteActual : null;
+  return '<button class="btn linea ancho" id="bPropia" style="margin-top:12px">➕ Añadir mi propia partitura</button>' +
+    '<p class="s" style="margin-top:6px">Si tu papel se ve mal o es un manuscrito, sube el tuyo en PDF (por ejemplo, pasado a limpio con MuseScore). Solo lo verás tú; el de la banda sigue ahí.</p>' +
+    (mia ? '<button class="btn linea ancho" id="bQuitarPropia" style="margin-top:6px">🗑 Quitar esta partitura mía</button>' : '');
+}
+function ligarPropia(o) {
+  var b = $('bPropia'); if (b) b.onclick = function () { cerrarPanel(); subirMiPartitura(o); };
+  var q = $('bQuitarPropia'); if (q) q.onclick = function () { cerrarPanel(); quitarMiPartitura(o, parteActual); };
+}
+function subirMiPartitura(o) {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf,.pdf';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    if (!/pdf$/i.test(f.type || f.name)) return toast('Tiene que ser un PDF. En MuseScore: Archivo › Exportar › PDF.', 4000);
+    if (f.size > 15 * 1024 * 1024) return toast('El PDF es demasiado grande (máx. 15 MB).', 4000);
+    var mis = misPapeles(), def = mis.length === 1 ? mis[0] : (mis[0] || '');
+    panel('<h3>Tu partitura para «' + esc(o.titulo) + '»</h3><p class="s">¿Qué papel es? Así la reconocerás en la lista.</p>' +
+      '<input id="ppNombre" maxlength="40" value="' + esc(def) + '" placeholder="Ej.: Clarinete 1º" style="width:100%;padding:12px;font-size:16px;border-radius:10px">' +
+      (mis.length > 1 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + mis.map(function (m) { return '<button class="btn linea" data-ppn="' + esc(m) + '">' + esc(m) + '</button>'; }).join('') + '</div>' : '') +
+      '<button class="btn ancho" id="ppSubir" style="margin-top:14px">Subir y tocar con esta</button>');
+    $('panel').querySelectorAll('[data-ppn]').forEach(function (x) { x.onclick = function () { $('ppNombre').value = x.dataset.ppn; }; });
+    $('ppSubir').onclick = function () {
+      var nombre = $('ppNombre').value.trim(); if (!nombre) return toast('Pon qué papel es');
+      cerrarPanel(); toast('Subiendo tu partitura…', 8000);
+      f.arrayBuffer().then(function (buf) {
+        var bytes = new Uint8Array(buf);
+        var pags = window.pdfjsLib ? pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (d) { return d.numPages; }).catch(function () { return 0; }) : Promise.resolve(0);
+        return pags.then(function (n) { return api('subirPropia', { obra: o.id, nombre: nombre, base64: bytesAb64(bytes), paginas: n }).then(function (r) {
+          var p = { id: r.id, papeles: r.papeles, paginas: n, kb: Math.round(bytes.length / 1024), version: Date.now(), propia: true };
+          o.partes.push(p);
+          return guardado.put(p.id, { version: p.version, bytes: bytes.buffer }, 'pdf').catch(function () {}).then(function () {
+            elegirPapelObra(o, p);
+            toast('Listo. En esta obra tocarás con tu partitura. El papel de la banda sigue en 🎼 Papel.', 4500);
+            if (obraActual === o) { parteActual = p; mostrarParte(); }
+          });
+        }); });
+      }).catch(function (e) { toast((e && e.message) || 'No se ha podido subir. Prueba otra vez.', 4000); });
+    };
+  };
+  inp.click();
+}
+function quitarMiPartitura(o, p) {
+  if (!p || !p.propia) return;
+  preguntar('¿Quitar tu partitura?', 'Se borra «' + p.papeles[0].replace(/^Mía · /, '') + '». Volverás a ver el papel de la banda.', 'Quitar').then(function (ok) {
+    if (!ok) return;
+    api('borrarPropia', { id: p.id }).then(function () {
+      o.partes = o.partes.filter(function (x) { return x.id !== p.id; });
+      var e = elegidos(); if (e[o.id] === clavePartes(p)) { delete e[o.id]; localStorage.setItem('atril_papel_obra', JSON.stringify(e)); }
+      if (obraActual === o) { parteActual = partesMias(o)[0] || null; mostrarParte(); }
+      toast('Quitada. Vuelves a tener el papel de la banda.');
+    }).catch(function (e) { toast((e && e.message) || 'No se ha podido quitar.'); });
+  });
 }
 function vistasObra() { try { return JSON.parse(localStorage.getItem('atril_vistas') || '{}'); } catch (e) { return {}; } }
 function esNueva(o) { return o.fechaPublicacion && !vistasObra()[o.id]; }
@@ -1805,7 +1861,7 @@ function mostrarParte() {
   var cont = $('hojas'), mi = ++renderId;
   if (!parteActual) {
     $('vSub').textContent = 'Sin papel para ti'; docActual = null; $('vCambio').classList.add('oculto');
-    cont.innerHTML = '<div class="aviso-visor"><b>Esta obra no tiene papel para ' + esc(misPapeles().join(', ')) + '.</b><br><br>' + (obraActual.partes.length ? 'Puedes ver el de otro instrumento con el botón 🎼 Papel.' : 'Todavía no se han subido partituras.') + '</div>';
+    cont.innerHTML = '<div class="aviso-visor"><b>Esta obra no tiene papel para ' + esc(misPapeles().join(', ')) + '.</b><br><br>' + (obraActual.partes.length ? 'Puedes ver el de otro instrumento con el botón 🎼 Papel.' : 'Todavía no se han subido partituras.') + '<br><br>Si tienes la tuya en PDF, súbela desde 🎼 Papel › «Añadir mi propia partitura».</div>';
     $('contador').textContent = ''; return;
   }
   $('vSub').textContent = parteActual.papeles.join(', ') + (progCtx && progCtx.i > -1 ? ' · obra ' + (progCtx.i + 1) + '/' + progCtx.ids.length : ' · ' + (parteActual.paginas || '?') + ' pág.');
@@ -1970,15 +2026,15 @@ $('bUsarOtro').onclick = function () { elegirPapelObra(obraActual, parteActual);
 $('tSobre').onclick = function () { pestana('sobre'); };
 $('bCambiar').onclick = function () {
   var o = obraActual;
-  if (!o.partes.length) return toast('Esta obra aún no tiene partituras');
   var ord = o.partes.slice().sort(function (a, b) {
-    var ma = a.papeles.some(function (x) { return misPapeles().indexOf(x) > -1; }), mb = b.papeles.some(function (x) { return misPapeles().indexOf(x) > -1; });
+    var ma = a.papeles.some(function (x) { return misPapeles().indexOf(x) > -1; }) || a.propia, mb = b.papeles.some(function (x) { return misPapeles().indexOf(x) > -1; }) || b.propia;
     return (mb - ma) || a.papeles[0].localeCompare(b.papeles[0], 'es');
   });
   panel('<h3>Ver otro papel</h3><p class="s">' + esc(o.titulo) + ' · Para tocarlo en esta obra, ábrelo y pulsa «Tocar este papel».</p>' + ord.map(function (p) {
     var mio = p.papeles.some(function (x) { return misPapeles().indexOf(x) > -1; }), on = parteActual && p.id === parteActual.id;
-    return '<button class="opcion' + (on ? ' on' : '') + '" data-parte="' + p.id + '"><div class="ic">' + (on ? '✓' : '♪') + '</div><div><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (mio ? 'Tu papel' : 'Otro instrumento') + ' · ' + (p.paginas || '?') + ' pág.</span></div></button>';
-  }).join(''));
+    return '<button class="opcion' + (on ? ' on' : '') + '" data-parte="' + p.id + '"><div class="ic">' + (on ? '✓' : '♪') + '</div><div><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.propia ? 'Tu partitura propia' : mio ? 'Tu papel' : 'Otro instrumento') + ' · ' + (p.paginas || '?') + ' pág.</span></div></button>';
+  }).join('') + botonesPropia(o));
+  ligarPropia(o);
   $('panel').querySelectorAll('[data-parte]').forEach(function (b) { b.onclick = function () { cerrarPanel(); parteActual = o.partes.find(function (p) { return p.id === b.dataset.parte; }); mostrarParte(); }; });
 };
 
@@ -2850,7 +2906,7 @@ function normInstr(texto) {
     .replace(/\b1\s*(ST|ER|O|A)\b/g, ' 1 ').replace(/\b2\s*(ND|O|A)\b/g, ' 2 ').replace(/\b3\s*(RD|ER|O|A)\b/g, ' 3 ')
     .replace(/\bPRIMER[OA]?S?\b/g, ' 1 ').replace(/\bSEGUND[OA]S?\b/g, ' 2 ').replace(/\bTERCER[OA]?S?\b/g, ' 3 ')
     .replace(/(\d)\s*\.\s*/g, '$1 ')
-    .replace(/\b(HI|IIL|LII|IIT|TII|1II|II1|I1I|111|IIl)\b/g, 'III').replace(/\b(TI|IT|LL|IL|LI|1I|I1|11)\b/g, 'II');   // II / III mal leídos por el lector
+    .replace(/\b(IN|EN)\s+(BB|EB|SIB|MIB|DO|FA|F|C)\b/g, ' ').replace(/\b(HI|IIL|LII|IIT|TII|1II|II1|I1I|111|IIl)\b/g, 'III').replace(/\b(TI|IT|LL|IL|LI|1I|I1|11)\b/g, 'II');   // II / III mal leídos por el lector
 }
 // Devuelve null (ningún instrumento), [] (es el comienzo de un papel, pero no sé de cuál: «Sin asignar») o la lista de papeles
 function detectarPapeles(texto) {
@@ -3329,6 +3385,15 @@ function deContinuacion(texto, titulo) {
   var a = m[1].replace(/[^A-Z0-9]/g, ''), b = m[2].replace(/[^A-Z0-9]/g, '').replace(/1/g, 'I');
   return (b.indexOf(t.replace(/1/g, 'I')) > -1 && detectarPapeles(m[1]) !== null) || (a.replace(/1/g, 'I').indexOf(t.replace(/1/g, 'I')) > -1 && detectarPapeles(m[2]) !== null);
 }
+function esPartitura(texto) {
+  var fam = {}, re = /^(PICC|FLS?|FLUTES?|OBS?|OBOES?|BSNS?|BASS?OON|FAG|E\W?B?\s*CL|CLS?|CLAR|B\W?B?\s*CL|A\.?\s*SAX|T\.?\s*SAX|B\.?\s*SAX|SAX|TPTS?|TRPS?|TRP|HNS?|HRNS?|HORNS?|COR|TBNS?|TRBS?|EUPH|BAR|TUBAS?|PERC|TIMP|GLOCK|MALLETS?|BELLS|S\.?D|B\.?D|DRUMS?|FLISC|FLGH|REQ|SXS?)\b/;
+  String(texto || '').split(/\n+/).forEach(function (l) {
+    var k = norm(l).toUpperCase().replace(/[^A-Z0-9 .\/]/g, '').trim();
+    if (k.length > 24) return;
+    var m = re.exec(k); if (m) fam[m[1].replace(/S$/, '').slice(0, 3)] = 1;
+  });
+  return Object.keys(fam).length >= 4;
+}
 function decidirPapeles(S) {
   var T = S.textos || {}, N = S.P.length, cuenta = {};
   // Líneas que se repiten arriba en varias páginas (el título de la obra, el arreglista…): marcan dónde empieza cada papel
@@ -3337,11 +3402,18 @@ function decidirPapeles(S) {
   var clave = norm(S.o.titulo).toUpperCase().split(/[^A-Z0-9]+/).sort(function (a, b) { return b.length - a.length; })[0] || '';
   if (clave.length < 4) clave = '';
   var ultimo = null, ultimaFam = null, distintos = {}, primero = 0;
+  var guion = ((A && A.papeles) || []).map(function (x) { return x.papel; }).filter(function (x) { return /guion|director/i.test(x); })[0] || '';
   S.P.forEach(function (p) {
     var texto = T[p.n] || '', pp = detectarPapeles(texto);
     if (!pp || !pp.length) { var ap = aprendido(texto); if (ap) { pp = ap.slice(); pp.familia = 'ap:' + ap.join('|'); } }
     var lin = lineasCabecera(texto).slice(0, 6), esCabecera = lin.some(function (l) { return cab.indexOf(l) > -1; }) || (clave && norm(texto).toUpperCase().indexOf(clave) > -1);
     if (deContinuacion(texto, S.o.titulo)) esCabecera = false;
+    // Hoja de la partitura general (Picc., Fl., Ob., Cl., Tpt… uno debajo de otro): es del guion del director
+    if (esPartitura(texto) && guion) {
+      var seguia = ultimo && ultimo.indexOf(guion) > -1;
+      pp = [guion]; pp.familia = 'guion';
+      if (seguia) esCabecera = false;
+    }
     if (pp) {
       var comparte = pp.length ? ultimo && pp.some(function (x) { return ultimo.indexOf(x) > -1; }) : ultimaFam && pp.familia === ultimaFam;
       if (comparte && !esCabecera && p.n > 1) { p.inicio = false; p.papeles = []; p.ignorar = false; }
