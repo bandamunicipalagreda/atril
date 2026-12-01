@@ -702,12 +702,15 @@ function preguntarPapelObra(o, alElegir) {
 /* ---- Partitura propia: el músico añade la suya (p. ej. pasada a limpio con MuseScore). Solo la ve él. ---- */
 function botonesPropia(o) {
   var mia = parteActual && parteActual.propia && obraActual === o ? parteActual : null;
-  return '<button class="btn linea ancho" id="bPropia" style="margin-top:12px">➕ Añadir mi propia partitura</button>' +
+  return (o.partes.some(function (p) { return !p.propia; }) ? '<button class="btn linea ancho" id="bMisHojas" style="margin-top:12px">🔎 Elegir yo mis hojas</button>' +
+    '<p class="s" style="margin-top:6px">¿Tu papel sale mal o le faltan hojas? Mira todas las hojas de la obra y marca las tuyas. Se te guardan como tu papel y se avisa a la dirección.</p>' : '') +
+    '<button class="btn linea ancho" id="bPropia" style="margin-top:12px">➕ Añadir mi propia partitura</button>' +
     '<p class="s" style="margin-top:6px">Si tu papel se ve mal o es un manuscrito, sube el tuyo en PDF (por ejemplo, pasado a limpio con MuseScore). Solo lo verás tú; el de la banda sigue ahí.</p>' +
     (mia ? '<button class="btn linea ancho" id="bQuitarPropia" style="margin-top:6px">🗑 Quitar esta partitura mía</button>' : '');
 }
 function ligarPropia(o) {
   var b = $('bPropia'); if (b) b.onclick = function () { cerrarPanel(); subirMiPartitura(o); };
+  var h = $('bMisHojas'); if (h) h.onclick = function () { cerrarPanel(); elegirMisHojas(o); };
   var q = $('bQuitarPropia'); if (q) q.onclick = function () { cerrarPanel(); quitarMiPartitura(o, parteActual); };
 }
 function subirMiPartitura(o) {
@@ -724,24 +727,114 @@ function subirMiPartitura(o) {
     $('panel').querySelectorAll('[data-ppn]').forEach(function (x) { x.onclick = function () { $('ppNombre').value = x.dataset.ppn; }; });
     $('ppSubir').onclick = function () {
       var nombre = $('ppNombre').value.trim(); if (!nombre) return toast('Pon qué papel es');
-      cerrarPanel(); toast('Subiendo tu partitura…', 8000);
-      f.arrayBuffer().then(function (buf) {
-        var bytes = new Uint8Array(buf);
-        var pags = window.pdfjsLib ? pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (d) { return d.numPages; }).catch(function () { return 0; }) : Promise.resolve(0);
-        return pags.then(function (n) { return api('subirPropia', { obra: o.id, nombre: nombre, base64: bytesAb64(bytes), paginas: n }).then(function (r) {
-          var p = { id: r.id, papeles: r.papeles, paginas: n, kb: Math.round(bytes.length / 1024), version: Date.now(), propia: true };
-          o.partes.push(p);
-          return guardado.put(p.id, { version: p.version, bytes: bytes.buffer }, 'pdf').catch(function () {}).then(function () {
-            elegirPapelObra(o, p);
-            toast('Listo. En esta obra tocarás con tu partitura. El papel de la banda sigue en 🎼 Papel.', 4500);
-            if (obraActual === o) { parteActual = p; mostrarParte(); }
-          });
-        }); });
-      }).catch(function (e) { toast((e && e.message) || 'No se ha podido subir. Prueba otra vez.', 4000); });
+      cerrarPanel();
+      f.arrayBuffer().then(function (buf) { return guardarPropia(o, nombre, new Uint8Array(buf)); });
     };
   };
   inp.click();
 }
+/** Sube un PDF como partitura propia del músico y la deja elegida para tocar en esa obra. */
+function guardarPropia(o, nombre, bytes, aviso) {
+  toast('Guardando tu partitura…', 8000);
+  var pags = window.pdfjsLib ? pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (d) { return d.numPages; }).catch(function () { return 0; }) : Promise.resolve(0);
+  return pags.then(function (n) { return api('subirPropia', { obra: o.id, nombre: nombre, base64: bytesAb64(bytes), paginas: n }).then(function (r) {
+    var p = { id: r.id, papeles: r.papeles, paginas: n, kb: Math.round(bytes.length / 1024), version: Date.now(), propia: true };
+    o.partes.push(p);
+    return guardado.put(p.id, { version: p.version, bytes: bytes.buffer }, 'pdf').catch(function () {}).then(function () {
+      elegirPapelObra(o, p);
+      toast(aviso || 'Listo. En esta obra tocarás con tu partitura. El papel de la banda sigue en 🎼 Papel.', 4500);
+      if (obraActual === o) { parteActual = p; mostrarParte(); }
+      return p;
+    });
+  }); }).catch(function (e) { toast((e && e.message) || 'No se ha podido guardar. Prueba otra vez.', 4000); });
+}
+
+/* ---- Elegir mis hojas: ve todas las hojas de la obra y marca las suyas (por si el reparto automático se equivocó) ---- */
+function elegirMisHojas(o) {
+  var band = o.partes.filter(function (p) { return !p.propia; }).sort(function (a, b) { return a.papeles[0].localeCompare(b.papeles[0], 'es', { numeric: true }); });
+  var hojas = [], elegidas = [], fin = false;
+  panel('<h3>Elige tus hojas</h3><p class="s">' + esc(o.titulo) + ' · Toca las hojas que son tuyas, en el orden en que se tocan. Vuelve a tocar una para quitarla.</p>' +
+    '<div id="mhLista"><div class="vacio">Cargando las hojas…</div></div>' +
+    '<div style="position:sticky;bottom:0;background:var(--crema, #f7f4ec);padding:10px 0 4px"><button class="btn negro ancho" id="mhOk" disabled>Elige al menos una hoja</button><button class="btn linea ancho" id="mhNo" style="margin-top:6px">Cancelar</button></div>', false);
+  $('velo').dataset.fijo = '';
+  function pintarBoton() {
+    var b = $('mhOk'); if (!b) return;
+    b.disabled = !elegidas.length;
+    b.textContent = elegidas.length ? 'Guardar ' + elegidas.length + (elegidas.length === 1 ? ' hoja' : ' hojas') + ' como mi papel' : 'Elige al menos una hoja';
+    document.querySelectorAll('#mhLista [data-h]').forEach(function (c) {
+      var k = elegidas.indexOf(Number(c.dataset.h));
+      c.style.outline = k > -1 ? '4px solid var(--oro, #c9b46a)' : '1px solid #ddd';
+      c.querySelector('.mhN').textContent = k > -1 ? String(k + 1) : '';
+      c.querySelector('.mhN').style.display = k > -1 ? 'flex' : 'none';
+    });
+  }
+  var cont = null, i = 0;
+  function siguienteParte() {
+    if (fin || !$('mhLista')) return;
+    if (i >= band.length) return;
+    var p = band[i++];
+    return bytesParte(p).then(function (bytes) {
+      return pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (doc) {
+        if (!cont) { cont = $('mhLista'); cont.innerHTML = ''; }
+        var cab = document.createElement('div'); cab.className = 's'; cab.style.cssText = 'margin:14px 2px 6px;font-weight:600';
+        cab.textContent = p.papeles.join(', ') + (p.papeles.some(function (x) { return misPapeles().indexOf(x) > -1; }) ? ' · el que te sale ahora' : '');
+        cont.appendChild(cab);
+        var rejilla = document.createElement('div'); rejilla.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px';
+        cont.appendChild(rejilla);
+        var n = 0;
+        function pagina() {
+          if (++n > doc.numPages || fin) return;
+          return doc.getPage(n).then(function (pg) {
+            var v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 300 / v.width });
+            var c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.cssText = 'width:100%;display:block;background:#fff';
+            var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+            return pg.render({ canvasContext: x, viewport: vp }).promise.then(function () {
+              var idx = hojas.length; hojas.push({ bytes: bytes, pagina: n - 1, parte: p.id, nombre: p.papeles.join(', ') });
+              var caja = document.createElement('button'); caja.type = 'button'; caja.dataset.h = idx;
+              caja.style.cssText = 'position:relative;padding:0;border:0;border-radius:8px;overflow:hidden;background:#fff;cursor:pointer';
+              caja.appendChild(c);
+              var et = document.createElement('div'); et.style.cssText = 'font-size:11.5px;padding:4px;color:#555;text-align:left'; et.textContent = 'Hoja ' + n; caja.appendChild(et);
+              var num = document.createElement('div'); num.className = 'mhN';
+              num.style.cssText = 'position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--oro, #c9b46a);color:#1c1b16;font-weight:700;display:none;align-items:center;justify-content:center';
+              caja.appendChild(num);
+              caja.onclick = function () { var k = elegidas.indexOf(idx); if (k > -1) elegidas.splice(k, 1); else elegidas.push(idx); pintarBoton(); };
+              rejilla.appendChild(caja); pintarBoton();
+              return pagina();
+            });
+          });
+        }
+        return pagina();
+      });
+    }).catch(function () { /* este papel no se ha podido abrir: se sigue con los demás */ }).then(siguienteParte);
+  }
+  (window.pdfjsLib ? Promise.resolve() : Promise.reject()).then(siguienteParte).catch(function () { toast('Este aparato no puede mostrar las hojas'); });
+  $('mhNo').onclick = function () { fin = true; cerrarPanel(); };
+  $('mhOk').onclick = function () {
+    if (!elegidas.length) return;
+    var sel = elegidas.map(function (k) { return hojas[k]; }), mis = misPapeles();
+    var nombre = (mis[0] || (yo() && yo().instrumento) || 'mi papel');
+    fin = true; cerrarPanel(); cargando(true, 'Preparando tu papel…');
+    cargarPdfLib().then(function () {
+      return PDFLib.PDFDocument.create().then(function (nuevo) {
+        var docs = {};
+        return sel.reduce(function (pr, h) {
+          return pr.then(function () {
+            return (docs[h.parte] ? Promise.resolve(docs[h.parte]) : PDFLib.PDFDocument.load(h.bytes, { ignoreEncryption: true }).then(function (d) { docs[h.parte] = d; return d; }))
+              .then(function (d) { return nuevo.copyPages(d, [h.pagina]); }).then(function (pg) { nuevo.addPage(pg[0]); });
+          });
+        }, Promise.resolve()).then(function () { return nuevo.save(); });
+      });
+    }).then(function (b) {
+      cargando(false);
+      return guardarPropia(o, nombre, new Uint8Array(b), 'Listo. Ya te salen tus hojas en esta obra. Se ha avisado a la dirección para que lo corrija para todos.');
+    }).then(function (p) {
+      if (!p) return;
+      var detalle = sel.map(function (h) { return h.nombre + ' hoja ' + (h.pagina + 1); }).join(', ');
+      api('sugerencia', { texto: 'Papel mal repartido en «' + o.titulo + '»: ' + (yo() ? yo().nombre : '') + ' (' + mis.join(', ') + ') ha elegido a mano sus hojas: ' + detalle + '. Revisa el reparto de esa obra.', aparato: 'Elegir mis hojas' }).catch(function () {});
+    }).catch(function (e) { cargando(false); toast((e && e.message) || 'No se ha podido preparar. Prueba otra vez.', 4000); });
+  };
+}
+
 function quitarMiPartitura(o, p) {
   if (!p || !p.propia) return;
   preguntar('¿Quitar tu partitura?', 'Se borra «' + p.papeles[0].replace(/^Mía · /, '') + '». Volverás a ver el papel de la banda.', 'Quitar').then(function (ok) {
