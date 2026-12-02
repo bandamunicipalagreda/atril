@@ -111,6 +111,11 @@ h2.sec small{font-family:var(--sans);font-size:13px;color:var(--gris);font-weigh
 .hoja{background:#fff;border-radius:3px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden;flex:none}
 .hoja canvas{display:block;width:100%;height:100%}
 .diapo.fin{align-items:center;padding-bottom:110px}
+/* Hojas hacia abajo (una debajo de otra, a lo ancho de la pantalla) */
+.hojas.vertical{flex-direction:column;overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;overscroll-behavior-x:auto;overscroll-behavior-y:contain}
+.hojas.vertical .diapo{flex:0 0 auto;width:100%;height:auto;overflow:visible;padding:4px 4px 6px;scroll-snap-align:none;scroll-snap-stop:normal}
+.hojas.vertical .diapo:last-child{padding-bottom:110px}
+.visor.actuacion .hojas.vertical .diapo{padding:0 0 4px}
 .hojas.con-repro .diapo{padding-bottom:380px}
 .visor.actuacion .diapo{padding:0;align-items:center}
 .visor.actuacion .hoja{border-radius:0;box-shadow:none}
@@ -535,8 +540,8 @@ nav button.com.on{background:linear-gradient(135deg,#4f5458,#3d4044);color:#f3df
 <!-- VISOR -->
 <div class="docvisor oculto" id="docVisor"><div class="dv-barra"><button class="icono" id="dvCerrar" aria-label="Volver">‹</button><div class="dv-tit"><b id="dvTit"></b><span id="dvSub"></span></div><button class="icono dvz" id="dvMenos" aria-label="Reducir">−</button><span id="dvZnivel" class="dvzn">100 %</span><button class="icono dvz" id="dvMas" aria-label="Ampliar">＋</button><button class="icono" id="dvDescargar" aria-label="Descargar">⤓</button></div><div class="dv-hojas" id="dvHojas"></div></div>
 <div class="visor oculto" id="visor">
-  <div class="barra"><button class="icono" id="bCerrar" aria-label="Volver">‹</button><div class="tit"><b id="vTit"></b><span id="vSub"></span></div><button class="icono" id="bNoche" aria-label="Papel cálido">◐</button><button class="icono" id="bActuacion" aria-label="Modo actuación">⛶</button><button class="icono" id="bCompartir" aria-label="Imprimir o enviar">⇪</button></div>
-  <div class="flotante"><button id="fEscribir" class="ancho" aria-label="Escribir">✎ Escribir</button><button id="fNoche" aria-label="Papel cálido">◐</button><button id="fSalir" aria-label="Salir de pantalla completa">✕</button></div>
+  <div class="barra"><button class="icono" id="bCerrar" aria-label="Volver">‹</button><div class="tit"><b id="vTit"></b><span id="vSub"></span></div><button class="icono" id="bPasar" aria-label="Cómo pasar las hojas">↔</button><button class="icono" id="bNoche" aria-label="Papel cálido">◐</button><button class="icono" id="bActuacion" aria-label="Modo actuación">⛶</button><button class="icono" id="bCompartir" aria-label="Imprimir o enviar">⇪</button></div>
+  <div class="flotante"><button id="fEscribir" class="ancho" aria-label="Escribir">✎ Escribir</button><button id="fPasar" aria-label="Cómo pasar las hojas">↔</button><button id="fNoche" aria-label="Papel cálido">◐</button><button id="fSalir" aria-label="Salir de pantalla completa">✕</button></div>
   <div class="pestanas"><button class="on" id="tPapel">Mi papel</button><button id="tSobre">Sobre la obra</button></div>
   <div class="otro oculto" id="vOtro"><span id="vOtroTxt"></span><button id="bUsarOtro">Tocar este papel</button></div>
   <div class="cambio oculto" id="vCambio">⚠ El director ha cambiado este papel. Revisa los cambios.</div>
@@ -1403,7 +1408,7 @@ var GUIA = [
     'Solo te salen <b>tus papeles</b> (los eliges en Perfil).',
     'Si en una obra hay varios papeles para ti, Atril te pregunta cuál vas a tocar y lo recuerda. Lo cambias con el botón <b>Papel</b>.'] },
   { t: 'Leer y pasar página', p: [
-    '<b>Desliza</b> hacia el lado para pasar de página. En tableta y en horizontal ves dos páginas a la vez.',
+    '<b>Desliza</b> hacia el lado para pasar de página. En tableta y en horizontal ves dos páginas a la vez. Si prefieres las hojas <b>una debajo de otra</b>, toca <b>↔</b> arriba.',
     'Botón de <b>pantalla completa</b> (arriba): no se ve ningún botón. Toca a los lados para pasar página y en el centro para que aparezcan un momento (escribir, papel cálido, salir, ampliar).',
     '<b>Ampliar:</b> abre la partitura con dos dedos (o con los botones <b>＋ −</b> de la derecha). Con un dedo la mueves. <b>Ajustar</b> vuelve a la página entera. Puedes ampliar, escribir y luego reducir.',
     'El botón <b>◐</b> pone el <b>papel cálido</b>: la partitura en color crema y con menos brillo. Cansa menos la vista en ensayos largos y deslumbra menos de noche.',
@@ -1991,11 +1996,13 @@ function maquetar(paginaInicial, primera) {
   var W = cont.clientWidth - (act ? 0 : 20), H = cont.clientHeight - (act ? (T.on ? 140 : 0) : (T.on ? 162 : 108)), n = pdf.numPages;
   if (W < 50 || H < 50) return Promise.resolve();
   var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  var forma = pdf._forma || 1.414;
+  var forma = pdf._forma || 1.414, vert = hojasAbajo();
+  cont.classList.toggle('vertical', vert); pintarBotonPasar();
   // a pantalla completa, si la música va apaisada (media hoja), mejor de una en una para que llene la pantalla
-  porDiapo = W > H * 1.15 && n > 1 && forma > 1 && !(act && pdf._musicaApaisada) ? 2 : 1; totalPags = n;
+  porDiapo = !vert && W > H * 1.15 && n > 1 && forma > 1 && !(act && pdf._musicaApaisada) ? 2 : 1; totalPags = n;
   var celdaW = (W - (porDiapo - 1) * 10) / porDiapo;
-  if (forma <= 1 && celdaW * forma > H) celdaW = H / forma;          // apaisada: lo más ancha que quepa
+  if (vert) { W = cont.clientWidth - (act ? 0 : 8); celdaW = W; H = 1e6; }            // hacia abajo: cada hoja a todo lo ancho
+  else if (forma <= 1 && celdaW * forma > H) celdaW = H / forma;          // apaisada: lo más ancha que quepa
   var zg = Z.guardar; Z.guardar = null; zoomQuitar(true);
   cont.innerHTML = '';
   var diapos = [], lienzos = [];
@@ -2014,8 +2021,9 @@ function maquetar(paginaInicial, primera) {
     bs.onclick = function () { abrirObra(sig.id, null, progCtx.prog.id); };
     df.appendChild(bs); cont.appendChild(df);
   }
-  cont.scrollLeft = Math.floor((paginaInicial || 0) / porDiapo) * cont.clientWidth;
-  contadorPagina(primera && n > 1 ? ' · desliza →' : '');
+  if (vert) { cont.scrollLeft = 0; var d0 = diapos[paginaInicial || 0]; cont.scrollTop = d0 ? d0.offsetTop : 0; }
+  else cont.scrollLeft = Math.floor((paginaInicial || 0) / porDiapo) * cont.clientWidth;
+  contadorPagina(primera && n > 1 ? (vert ? ' · baja ↓' : ' · desliza →') : '');
   if (zg && zg.diapo === Math.floor((paginaInicial || 0) / porDiapo)) zoomRestaurar(zg);
   // Primero la página que se ve, luego el resto
   var orden = [], ini = Math.floor((paginaInicial || 0) / porDiapo) * porDiapo;
@@ -2027,9 +2035,11 @@ function maquetar(paginaInicial, primera) {
       return pdf.getPage(k + 1).then(function (pg) {
         if (mi !== maqId) return;
         var v1 = pg.getViewport({ scale: 1 }), ajuste = Math.min(celdaW / v1.width, H / v1.height), vp = pg.getViewport({ scale: ajuste * dpr });
+        var guardaPos = vert && k < (paginaInicial || 0) ? cont.scrollTop - lienzos[k][0].offsetHeight : null;
         var h = lienzos[k][0], cv = lienzos[k][1];
         h.style.width = Math.round(v1.width * ajuste) + 'px'; h.style.height = Math.round(v1.height * ajuste) + 'px';
         cv.width = vp.width; cv.height = vp.height; pintarTinta(k + 1);
+        if (guardaPos !== null) cont.scrollTop = guardaPos + h.offsetHeight;   // que no salte la hoja que estás viendo
         return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
           if (mi !== maqId) return;
           if (k === 0 && act && porDiapo === 2 && !pdf._musicaMirada) {      // ¿la música del papel es apaisada? (media hoja)
@@ -2057,7 +2067,7 @@ function cajaMusica(cv) {
   } catch (e) { return null; }
 }
 function ajustarMusica() {
-  if (!$('visor').classList.contains('actuacion') || T.on || porDiapo !== 1 || (Z.z > 1.01 && !Z.auto)) return;
+  if (hojasAbajo() || !$('visor').classList.contains('actuacion') || T.on || porDiapo !== 1 || (Z.z > 1.01 && !Z.auto)) return;
   var el = zDiapo(), hoja = el && el.querySelector('.hoja'), cv = hoja && hoja.querySelector('canvas:not(.tinta)'); if (!cv || !cv.width) return;
   docActual._cajas = docActual._cajas || {};
   var pag = +hoja.querySelector('.tinta').dataset.pag, b = docActual._cajas[pag] || (docActual._cajas[pag] = cajaMusica(cv)); if (!b) return;
@@ -2072,7 +2082,24 @@ function ajustarMusica() {
   Z.x = Math.min(0, Math.max(W - W * z, Z.x)); Z.y = Math.min(H / 2, Math.max(H / 2 - H * z, Z.y));
   zAplicar();
 }
-function diapoActual() { var h = $('hojas'); return h.clientWidth ? Math.round(h.scrollLeft / h.clientWidth) : 0; }
+function diapoActual() {
+  var h = $('hojas');
+  if (h.classList.contains('vertical')) {
+    var ds = h.querySelectorAll('.diapo'), y = h.scrollTop + h.clientHeight * 0.35, i = 0;
+    for (var k = 0; k < ds.length; k++) if (ds[k].offsetTop <= y) i = k;
+    return i;
+  }
+  return h.clientWidth ? Math.round(h.scrollLeft / h.clientWidth) : 0;
+}
+/* Cómo se pasan las hojas: de lado (como un libro) o hacia abajo (todas seguidas). Lo elige cada músico. */
+function hojasAbajo() { return localStorage.getItem('atril_pasar') === 'abajo'; }
+function pintarBotonPasar() { var t = hojasAbajo() ? '↕' : '↔'; ['bPasar', 'fPasar'].forEach(function (id) { if ($(id)) $(id).textContent = t; }); }
+function alternarPasar() {
+  var pag = diapoActual() * porDiapo, abajo = !hojasAbajo();
+  localStorage.setItem('atril_pasar', abajo ? 'abajo' : 'lado'); pintarBotonPasar();
+  toast(abajo ? '↕ Hojas hacia abajo: una debajo de otra, a lo ancho' : '↔ Hojas de lado: se pasan deslizando', 3500);
+  if (docActual) { zoomQuitar(true); maquetar(pag); }
+}
 function contadorPagina(extra) {
   if (!totalPags) return;
   var i = diapoActual(), p1 = i * porDiapo + 1, c = $('contador');
@@ -2363,6 +2390,7 @@ $('hojas').addEventListener('pointerup', finTrazo); $('hojas').addEventListener(
 if (localStorage.getItem('atril_noche') === '1') $('visor').classList.add('noche');
 function alternarNoche() { var on = $('visor').classList.toggle('noche'); localStorage.setItem('atril_noche', on ? '1' : '0'); toast(on ? 'Papel cálido: menos brillo ◐' : 'Papel blanco'); }
 $('bNoche').onclick = alternarNoche; $('fNoche').onclick = alternarNoche;
+$('bPasar').onclick = alternarPasar; $('fPasar').onclick = function (e) { e.stopPropagation(); alternarPasar(); }; pintarBotonPasar();
 var pantallaCompleta = false;
 function entrarPantallaCompleta() {
   var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
@@ -2387,6 +2415,11 @@ function pasar(dir) {
   zoomQuitar();
   var h = $('hojas'), i = diapoActual(), total = h.querySelectorAll('.diapo').length;
   if (dir > 0 && i >= total - 1) { var b = $('bSiguiente'); if (b) b.click(); return; }
+  if (h.classList.contains('vertical')) {           // hacia abajo: avanza una pantalla (casi entera, para no perder el hilo)
+    var fin = h.scrollTop + h.clientHeight >= h.scrollHeight - 120;
+    if (dir > 0 && fin) { var b2 = $('bSiguiente'); if (b2) b2.click(); return; }
+    h.scrollBy({ top: dir * h.clientHeight * 0.85, behavior: 'smooth' }); return;
+  }
   if (dir < 0 && i <= 0) return;
   h.scrollTo({ left: (i + dir) * h.clientWidth, behavior: 'smooth' });
   if ($('visor').classList.contains('actuacion')) setTimeout(ajustarMusica, 450);
