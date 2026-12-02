@@ -2916,8 +2916,8 @@ function editarObra(id) {
       '<p style="font-size:13px;color:var(--gris);margin:12px 2px 0">¿Todos los instrumentos en un solo PDF? Atril los separa:</p>' +
       '<label class="estampar" style="margin-top:8px"><input type="checkbox" id="cManu"><span><b>Es un manuscrito</b> (escrito a mano)<br>Pon abajo los instrumentos en el orden en que vienen y Atril los reparte y les escribe el nombre arriba.</span></label>' +
       '<div class="campo oculto" id="manuLista" style="margin-top:8px"><label>Orden de los instrumentos en el PDF (uno por línea)</label><textarea id="tManu" style="min-height:150px" placeholder="Flauta&#10;Requinto&#10;Clarinete principal&#10;Clarinete 1&#10;Clarinete 2…"></textarea></div>' +
-      '<label class="btn oro ancho" style="margin-top:8px;cursor:pointer">📄 Subir PDF y repartir por instrumentos<input type="file" accept="application/pdf" id="fPdf" style="display:none"></label>' +
-      '<p style="font-size:13px;color:var(--gris);margin:12px 2px 0">¿Ya vienen separados, un PDF por instrumento?</p><label class="btn linea ancho" style="margin-top:6px;cursor:pointer">📁 Subir varios PDF a la vez<input type="file" accept="application/pdf" multiple id="fPdfs" style="display:none"></label>' +
+      '<label class="btn oro ancho" style="margin-top:8px;cursor:pointer">📄 Subir PDF o fotos y repartir por instrumentos<input type="file" accept="application/pdf,image/*" multiple id="fPdf" style="display:none"></label>' +
+      '<p style="font-size:13px;color:var(--gris);margin:12px 2px 0">¿Ya vienen separados, un PDF por instrumento?</p><label class="btn linea ancho" style="margin-top:6px;cursor:pointer">📁 Subir varios PDF a la vez<input type="file" accept="application/pdf,image/*" multiple id="fPdfs" style="display:none"></label>' +
       (puedeCarpeta() ? '<label class="btn linea ancho" style="margin-top:6px;cursor:pointer">📂 Subir una carpeta entera<input type="file" webkitdirectory multiple id="fCarpeta" style="display:none"></label>' : '') + '<span style="display:none"></label></div>' +
       '<h2 class="sec">Audio de estudio <small>' + (o.audios || []).length + '</small></h2><div class="tarjeta">' +
       ((o.audios || []).map(function (a) { return '<div class="dato"><b>🎧 ' + esc(a.titulo) + '</b><span>' + (Math.round(a.kb / 102.4) / 10) + ' MB <button class="mini" data-borrar-audio="' + a.id + '" style="margin-left:6px">Quitar</button></span></div>'; }).join('') ||
@@ -2966,13 +2966,21 @@ function editarObra(id) {
   $('cManu').onchange = function () { $('manuLista').classList.toggle('oculto', !this.checked); if (this.checked) $('tManu').focus(); };
   $('fPdf').onchange = function () {
     if (!this.files[0]) return;
-    var manu = $('cManu').checked, lista = $('tManu').value.trim();
+    var manu = $('cManu').checked, lista = $('tManu').value.trim(), fs = this.files;
     if (manu) try { localStorage.setItem('atril_lista_manu', lista); } catch (e) {}
-    asistente(o, this.files[0], manu ? { lista: lista } : null);
+    // fotos (una o varias): se juntan en un PDF, una foto por hoja
+    (fs.length === 1 && !esImagen(fs[0]) ? Promise.resolve(fs[0]) : imagenesAPdf(fs, o.titulo))
+      .then(function (f) { asistente(o, f, manu ? { lista: lista } : null); })
+      .catch(function (e) { toast(e.message, 4500); });
   };
   if ($('bRecortarObra')) $('bRecortarObra').onclick = function () { recortarObra(o); };
-  $('fPdfs').onchange = function () { if (this.files.length) variosPdf(o, this.files); };
-  if ($('fCarpeta')) $('fCarpeta').onchange = function () { if (this.files.length) variosPdf(o, this.files); };
+  // un archivo por instrumento: cada foto suelta cuenta como un papel (el instrumento sale de su nombre)
+  function cadaFotoUnPdf(files) {
+    return Promise.all([].slice.call(files).map(function (f) { return esImagen(f) ? imagenesAPdf([f], f.name.replace(/\.[^.]+$/, '')) : Promise.resolve(f); }))
+      .then(function (fs) { return fs.filter(function (f) { return /\.pdf$/i.test(f.name); }); });
+  }
+  $('fPdfs').onchange = function () { var fs = this.files; if (fs.length) cadaFotoUnPdf(fs).then(function (L) { variosPdf(o, L); }).catch(function (e) { toast(e.message, 4500); }); };
+  if ($('fCarpeta')) $('fCarpeta').onchange = function () { var fs = this.files; if (fs.length) cadaFotoUnPdf(fs).then(function (L) { variosPdf(o, L); }).catch(function (e) { toast(e.message, 4500); }); };
   $('fAudio').onchange = function () {
     var f = this.files[0]; if (!f) return;
     if (f.size > 25 * 1024 * 1024) return toast('Demasiado grande (máx. 25 MB). Pásalo a MP3.', 4500);
@@ -3585,8 +3593,8 @@ function generoDe(carpeta) {
   return g ? g.charAt(0).toUpperCase() + g.slice(1).toLowerCase() : 'Obras de concierto';
 }
 function importarArchivo(files) {
-  var L = [].slice.call(files).filter(function (f) { return /\.pdf$/i.test(f.name) && !/(^|\/)\./.test(f.webkitRelativePath || ''); });
-  if (!L.length) return toast('En esa carpeta no hay ningún PDF', 4000);
+  var L = [].slice.call(files).filter(function (f) { return (/\.pdf$/i.test(f.name) || esImagen(f)) && !/(^|\/)\./.test(f.webkitRelativePath || ''); });
+  if (!L.length) return toast('En esa carpeta no hay ningún PDF ni foto (JPG, PNG)', 4000);
   var porObra = {}, orden = [];
   L.forEach(function (f) {
     var t = (f.webkitRelativePath || f.name).split('/').slice(1);   // sin la carpeta elegida
@@ -3648,12 +3656,61 @@ function impSiguiente() {
     var obra = A.obras.filter(function (x) { return x.id === o.id; })[0];
     if (!obra) return toast('No encuentro la obra recién creada', 4000);
     IMP.actual = o;
-    if (o.files.length === 1) asistente(obra, o.files[0], { auto: true }); else variosPdf(obra, o.files);
+    return conFotosEnPdf(o.files, o.titulo).then(function (fs) {
+      if (fs.length === 1) asistente(obra, fs[0], { auto: true }); else variosPdf(obra, fs);
+    });
   }).catch(function (e) { cargando(false); toast(e.message, 4500); });
 }
 function finSubida(id, ok) {
   if (IMP && IMP.actual && IMP.actual.id === id) { if (ok) IMP.actual.estado = 'hecha'; IMP.actual = null; return pintarImport(); }
   editarObra(id);
+}
+
+/* ---- Fotos y escaneos en JPG/PNG: se juntan en un PDF (una foto = una hoja) y siguen el camino normal ---- */
+function esImagen(f) { return /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic|heif|gif|bmp|tiff?)$/i.test(f.name || ''); }
+function abrirImagen(f) {
+  if (window.createImageBitmap) return createImageBitmap(f, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(f); }).catch(function () { return imgDe(f); });
+  return imgDe(f);
+  function imgDe(x) { return new Promise(function (ok, mal) { var u = URL.createObjectURL(x), im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { URL.revokeObjectURL(u); mal(new Error('No se puede abrir la imagen «' + x.name + '» (¿formato HEIC? Pásala a JPG).')); }; im.src = u; }); }
+}
+function imagenesAPdf(files, nombre) {
+  var L = [].slice.call(files).filter(esImagen).sort(function (a, b) { return (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'es', { numeric: true }); });
+  if (!L.length) return Promise.reject(new Error('No hay imágenes'));
+  return cargarPdfLib().then(function () { return PDFLib.PDFDocument.create(); }).then(function (doc) {
+    return L.reduce(function (pr, f, i) {
+      return pr.then(function () {
+        cargando(true, 'Juntando las fotos… ' + (i + 1) + ' de ' + L.length);
+        return abrirImagen(f).then(function (im) {
+          var w = im.width || im.naturalWidth, h = im.height || im.naturalHeight, k = Math.min(1, 2400 / Math.max(w, h));
+          var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          try { if (im.close) im.close(); } catch (e) {}
+          return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.85); }).then(function (b) { return b.arrayBuffer(); }).then(function (buf) {
+            return doc.embedJpg(buf).then(function (img) {
+              var pw = 595.28, ph = pw * c.height / c.width;              // ancho de A4; el alto, el de la foto
+              doc.addPage([pw, ph]).drawImage(img, { x: 0, y: 0, width: pw, height: ph });
+            });
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () { return doc.save(); });
+  }).then(function (bytes) {
+    cargando(false);
+    return new File([bytes], (nombre || 'Fotos').replace(/[\\/:*?"<>|]/g, '') + '.pdf', { type: 'application/pdf' });
+  }, function (e) { cargando(false); throw e; });
+}
+/** Si entre los archivos hay fotos, se juntan en un PDF; los PDF se dejan como están. */
+function conFotosEnPdf(files, nombre) {
+  var L = [].slice.call(files), imgs = L.filter(esImagen), pdfs = L.filter(function (f) { return /\.pdf$/i.test(f.name); });
+  if (!imgs.length) return Promise.resolve(pdfs);
+  // si las fotos se llaman como los instrumentos («Flauta.jpg», «Clarinete 1.jpg»…), cada una es su papel;
+  // si no («IMG_0012.jpg»…), se juntan todas en un PDF y Atril lee y reparte las hojas
+  var conNombre = imgs.filter(function (f) { return papelesDeNombre(f.name.replace(/\.[^.]+$/, ''), { titulo: nombre }).length; }).length;
+  if (conNombre >= Math.max(2, imgs.length * 0.6)) {
+    return imgs.reduce(function (pr, f) { return pr.then(function (acc) { return imagenesAPdf([f], f.name.replace(/\.[^.]+$/, '')).then(function (x) { acc.push(x); return acc; }); }); }, Promise.resolve([]))
+      .then(function (fs) { return pdfs.concat(fs); });
+  }
+  return imagenesAPdf(imgs, nombre).then(function (f) { return pdfs.concat([f]); });
 }
 
 /* ---- Varios PDF (uno por instrumento): el instrumento sale del nombre del archivo ---- */
