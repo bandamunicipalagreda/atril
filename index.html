@@ -193,6 +193,7 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 .fp-t small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--oro);font-weight:600}
 .fp-t b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp-t span{font-size:12.5px;color:var(--gris)}
+.fp-t .fp-u{display:block;margin-top:2px;color:var(--texto);font-weight:500}
 .fp-fl{color:#b9b4a8;font-size:22px}
 .fp-v.vbtn{display:flex;align-items:center;gap:8px;padding:0 14px 12px;margin-top:0}
 .fp-v span{flex:0 0 auto;font-size:13.5px;font-weight:600;color:#7a5a17;margin-right:4px}
@@ -755,7 +756,7 @@ function elegirMisHojas(o) {
   var hojas = [], elegidas = [], fin = false;
   panel('<h3>Elige tus hojas</h3><p class="s">' + esc(o.titulo) + ' · Toca las hojas que son tuyas, en el orden en que se tocan. Vuelve a tocar una para quitarla.</p>' +
     '<div id="mhLista"><div class="vacio">Cargando las hojas…</div></div>' +
-    '<div style="position:sticky;bottom:0;background:var(--crema, #f7f4ec);padding:10px 0 4px"><button class="btn negro ancho" id="mhOk" disabled>Elige al menos una hoja</button><button class="btn linea ancho" id="mhNo" style="margin-top:6px">Cancelar</button></div>', false);
+    '<div style="position:sticky;bottom:0;background:var(--papel);padding:10px 0 4px"><button class="btn negro ancho" id="mhOk" disabled>Elige al menos una hoja</button><button class="btn linea ancho" id="mhNo" style="margin-top:6px">Cancelar</button></div>', false);
   $('velo').dataset.fijo = '';
   function pintarBoton() {
     var b = $('mhOk'); if (!b) return;
@@ -763,7 +764,7 @@ function elegirMisHojas(o) {
     b.textContent = elegidas.length ? 'Guardar ' + elegidas.length + (elegidas.length === 1 ? ' hoja' : ' hojas') + ' como mi papel' : 'Elige al menos una hoja';
     document.querySelectorAll('#mhLista [data-h]').forEach(function (c) {
       var k = elegidas.indexOf(Number(c.dataset.h));
-      c.style.outline = k > -1 ? '4px solid var(--oro, #c9b46a)' : '1px solid #ddd';
+      c.style.outline = k > -1 ? '4px solid var(--oro)' : '1px solid #ddd';
       c.querySelector('.mhN').textContent = k > -1 ? String(k + 1) : '';
       c.querySelector('.mhN').style.display = k > -1 ? 'flex' : 'none';
     });
@@ -795,7 +796,7 @@ function elegirMisHojas(o) {
               caja.appendChild(c);
               var et = document.createElement('div'); et.style.cssText = 'font-size:11.5px;padding:4px;color:#555;text-align:left'; et.textContent = 'Hoja ' + n; caja.appendChild(et);
               var num = document.createElement('div'); num.className = 'mhN';
-              num.style.cssText = 'position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--oro, #c9b46a);color:#1c1b16;font-weight:700;display:none;align-items:center;justify-content:center';
+              num.style.cssText = 'position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--oro);color:#1c1b16;font-weight:700;display:none;align-items:center;justify-content:center';
               caja.appendChild(num);
               caja.onclick = function () { var k = elegidas.indexOf(idx); if (k > -1) elegidas.splice(k, 1); else elegidas.push(idx); pintarBoton(); };
               rejilla.appendChild(caja); pintarBoton();
@@ -858,7 +859,7 @@ function arrancar() {
     if (!codigo) return mostrarLogin();
     guardado.put('codigo', codigo);
     guardado.get('datos').then(function (d) {
-      if (d) { D = d; entrarApp(); }
+      if (d) { D = d; entrarApp(); setTimeout(reanudarSubida, 3000); }
       sincronizar(!d);
     });
   });
@@ -1646,7 +1647,9 @@ function bloqueVienes(p) {
 function filaProxima(p) {
   var d = fecha(p.fecha), r = p.miRespuesta, pide = p.pedirConfirmacion && p.fecha >= hoyIso();
   return '<div class="fprox' + (pide && !r ? ' falta' : '') + (p.fecha < hoyIso() ? ' pasado' : '') + '"><div class="fp-top" data-prog="' + p.id + '"><div class="fechab peq ' + (p.tipo === 'Ensayo' ? 'ensayo' : '') + '"><b>' + d.getDate() + '</b><span>' + MESES[d.getMonth()] + '</span></div>' +
-    '<div class="fp-t"><small>' + esc(p.tipo) + '</small><b>' + esc(p.titulo) + '</b><span>' + esc(cuando(p)) + '</span></div><div class="fp-fl">›</div></div>' +
+    '<div class="fp-t"><small>' + esc(p.tipo) + '</small><b>' + esc(p.titulo) + '</b><span>' + esc(cuando(p)) + '</span>' +
+    (p.citacion || (p.uniforme || []).length ? '<span class="fp-u">' + (p.citacion ? '⏰ Citación ' + esc(p.citacion) : '') + (p.citacion && (p.uniforme || []).length ? ' · ' : '') + ((p.uniforme || []).length ? '👔 ' + esc(textoUniforme(p.uniforme)) : '') + '</span>' : '') +
+    '</div><div class="fp-fl">›</div></div>' +
     (pide ? '<div class="fp-v vbtn">' + (r ? '' : '<span>¿Vienes?</span>') + ['Sí', 'No'].map(function (x) {
       return '<button class="' + { 'Sí': 'si', 'No': 'no' }[x] + (r && r.respuesta === x ? ' on' : '') + '" data-vienes="' + p.id + '" data-r="' + x + '">' + TXT_R[x] + '</button>'; }).join('') + '</div>' : '') + '</div>';
 }
@@ -2095,6 +2098,11 @@ function pestana(t) {
   if (t === 'papel') remaquetar();
 }
 function idYoutube(url) { var m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : ''; }
+function editarDesdeVisor(id) {
+  $('bCerrar').click(); dirTab = 'obras'; ir('vDir');
+  var intento = 0;
+  (function esperarA() { if (A && A.obras && A.obras.some(function (x) { return x.id === id; })) return editarObra(id); if (++intento < 60) setTimeout(esperarA, 150); })();
+}
 function pintarSobre() {
   var o = obraActual;
   var datos = [['Compositor', o.compositor], ['Arreglo', o.arreglista], ['Género', o.genero], ['Duración', o.duracion]].filter(function (x) { return x[1]; });
@@ -2102,7 +2110,8 @@ function pintarSobre() {
     var k = l.split(':')[0]; if (l.indexOf(':') < 0) return false;
     return misPapeles().some(function (p) { return norm(p).indexOf(norm(k).replace(/s$/, '').replace(/es$/, '').trim()) > -1 || norm(k).indexOf(norm(p).split(' ')[0]) > -1; }) || /^tod/i.test(k);
   });
-  $('sobre').innerHTML = '<div class="tarjeta"><h4>' + esc(o.titulo) + '</h4>' + (datos.map(function (x) { return '<div class="dato"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') || '<p>Sin datos</p>') + '</div>' +
+  $('sobre').innerHTML = '<div class="tarjeta"><h4>' + esc(o.titulo) + '</h4>' + (datos.map(function (x) { return '<div class="dato"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') || '<p>Sin datos</p>') +
+    (esAdmin() ? '<button class="btn linea ancho" id="bEditarEsta" style="margin-top:12px">✏️ Editar esta obra</button><p class="s" style="margin-top:6px;font-size:12.5px;color:var(--gris)">Título, compositor, arreglista, carpeta, indicaciones, vídeos… Los papeles subidos no se tocan.</p>' : '') + '</div>' +
     (o.indicaciones ? '<div class="tarjeta"><h4>Indicaciones del director</h4><p>' + esc(o.indicaciones) + '</p></div>' : '') +
     (notasSec.length ? '<div class="tarjeta" style="border-left:4px solid var(--oro);border-radius:6px 18px 18px 6px"><h4>Para tu sección</h4><p>' + esc(notasSec.join('\n')) + '</p></div>' : '') +
     (fuentes(o).length ? '<div class="tarjeta"><h4>Escúchala</h4><p style="font-size:13px;color:var(--gris)">Suena mientras ves tu partitura.</p>' + fuentes(o).map(function (f, i) {
@@ -2767,6 +2776,7 @@ $('velo').onclick = function (e) { if (e.target === this && !this.dataset.fijo) 
 document.body.addEventListener('click', function (e) {
   var t = e.target;
   var vb = t.closest('[data-vienes]'); if (vb) return responderVienes(vb.dataset.vienes, vb.dataset.r);
+  if (t.closest('#bEditarEsta') && obraActual) return editarDesdeVisor(obraActual.id);
   var ub = t.closest('[data-urgente]'); if (ub) { var idU = ub.dataset.urgente; cargando(true); return cargarAdmin().then(function () { cargando(false); abrirUrgente(idU); }).catch(function (e) { cargando(false); toast(e.message); }); }
   var vc = t.closest('[data-vcom]'); if (vc) {
     var pp = D.programas.find(function (x) { return x.id === vc.dataset.vcom; });
@@ -3726,10 +3736,11 @@ function subirVarios(V) {
   var hechos = 0;
   $('bSubirV').setAttribute('disabled', ''); $('prog').classList.remove('oculto');
   cargarPdfLib().then(function () {
+    var listos = [];
     function sig() {
-      if (hechos >= grupos.length) return cargarAdmin().then(function () { toast('Subidos ' + grupos.length + ' papeles ✓'); finSubida(V.o.id, true); });
+      if (hechos >= grupos.length) return subirCola(V.o, listos);
       var g = grupos[hechos];
-      $('resumen').querySelector('b').textContent = 'Subiendo ' + (hechos + 1) + ' de ' + grupos.length;
+      $('resumen').querySelector('b').textContent = 'Preparando ' + (hechos + 1) + ' de ' + grupos.length;
       var nuevo, paginas = 0;
       return PDFLib.PDFDocument.create().then(function (d) {
         nuevo = d;
@@ -3739,14 +3750,10 @@ function subirVarios(V) {
         }, Promise.resolve());
       }).then(function () { return V.estampar ? estamparPapel(nuevo, g.papeles.join(', ')) : null; })
         .then(function () { return nuevo.save(); })
-        .then(function (bytes) { return api('subirParte', { obra: V.o.id, papeles: g.papeles, paginas: paginas, base64: bytesAb64(new Uint8Array(bytes)) }); })
-        .then(function () { hechos++; $('prog').querySelector('i').style.width = (hechos / grupos.length * 100) + '%'; return sig(); });
+        .then(function (bytes) { listos.push({ papeles: g.papeles, paginas: paginas, bytes: bytes }); hechos++; return sig(); });
     }
     return sig();
-  }).catch(function (e) {
-    toast('Error al subir: ' + (e.message === 'Failed to fetch' ? 'sin conexión' : e.message) + '. Se subieron ' + hechos + ' de ' + grupos.length + '.', 6000);
-    cargarAdmin().then(function () { finSubida(V.o.id, false); });
-  });
+  }).catch(function (e) { errorSubida(V.o, e); });
 }
 
 /* ---- Manuscritos: enderezar páginas y ver dónde empieza cada papel por la forma de la página ---- */
@@ -3887,6 +3894,82 @@ function repartirPorOrden(S) {
   }
   pintar();
 }
+/* ---- Subida a prueba de cortes: los papeles preparados se guardan en el móvil y se suben uno a uno.
+ * Si cambias de pantalla, se apaga o se corta la conexión, la subida sigue sola al volver a Atril. ---- */
+var COLA = { corriendo: null, alAvanzar: null };
+function subirCola(o, listos) {
+  var t = Date.now();
+  var cola = { obra: o.id, titulo: o.titulo, total: listos.length, items: listos.map(function (x, i) {
+    var b = x.bytes instanceof Uint8Array ? x.bytes : new Uint8Array(x.bytes);
+    return { papeles: x.papeles, paginas: x.paginas, bytes: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), clave: o.id + '-' + t + '-' + i };
+  }) };
+  COLA.alAvanzar = function (h, n) {
+    var r = $('resumen'), pr = $('prog');
+    if (r && r.querySelector('b')) r.querySelector('b').textContent = h < n ? 'Subiendo ' + (h + 1) + ' de ' + n : 'Subidos ' + n + ' de ' + n;
+    if (pr && pr.querySelector('i')) pr.querySelector('i').style.width = (h / n * 100) + '%';
+  };
+  COLA.alAvanzar(0, cola.total);
+  return guardado.put('subida-pendiente', cola).then(function () { return seguirSubida(); }).then(function () {
+    return cargarAdmin().then(function () { toast('Subidos ' + cola.total + ' papeles ✓'); finSubida(o.id, true); });
+  });
+}
+function errorSubida(o, e) {
+  guardado.get('subida-pendiente').then(function (c) {
+    var quedan = c && c.obra === o.id ? c.items.length : 0;
+    toast(quedan ? 'Se ha cortado la subida (quedan ' + quedan + ' papeles). Seguirá sola en cuanto vuelvas a tener conexión.' : 'Error al subir: ' + (e && e.message === 'Failed to fetch' ? 'sin conexión' : (e && e.message) || e), 6500);
+  }).catch(function () {});
+  cargarAdmin().then(function () { finSubida(o.id, false); }).catch(function () {});
+}
+function esperarVisible() {
+  if (!document.hidden) return Promise.resolve();
+  return new Promise(function (ok) { function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); ok(); } } document.addEventListener('visibilitychange', f); });
+}
+function seguirSubida() {
+  if (COLA.corriendo) return COLA.corriendo;
+  var bloqueo = null;
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { bloqueo = w; }).catch(function () {}); } catch (e) {}
+  function uno() {
+    return guardado.get('subida-pendiente').then(function (c) {
+      if (!c || !c.items || !c.items.length) { return guardado.del('subida-pendiente').then(function () { return c; }); }
+      var it = c.items[0], intento = 0;
+      if (COLA.alAvanzar) COLA.alAvanzar(c.total - c.items.length, c.total);
+      function probar() {
+        return esperarVisible().then(function () {
+          return api('subirParte', { obra: c.obra, papeles: it.papeles, paginas: it.paginas, base64: bytesAb64(new Uint8Array(it.bytes)), clave: it.clave });
+        }).catch(function (e) {
+          var red = !e || /fetch|network|red|conexi|timeout|Load failed/i.test(e.message || '');
+          if (/no existe/i.test((e && e.message) || '')) { c.items = []; return guardado.del('subida-pendiente').then(function () { throw e; }); }
+          if (!red || ++intento > 4) throw e;
+          return new Promise(function (ok) { setTimeout(ok, 1500 * Math.pow(2, intento)); }).then(probar);
+        });
+      }
+      return probar().then(function () {
+        c.items.shift();
+        return guardado.put('subida-pendiente', c);
+      }).then(uno);
+    });
+  }
+  COLA.corriendo = uno().then(function (c) {
+    COLA.corriendo = null; try { if (bloqueo) bloqueo.release(); } catch (e) {}
+    if (c && COLA.alAvanzar) COLA.alAvanzar(c.total, c.total);
+    return c;
+  }, function (e) { COLA.corriendo = null; try { if (bloqueo) bloqueo.release(); } catch (x) {} throw e; });
+  return COLA.corriendo;
+}
+/** Al volver a Atril (o al abrirla) con una subida a medias, la termina sola. */
+function reanudarSubida() {
+  if (COLA.corriendo || !D || !esAdmin()) return;
+  guardado.get('subida-pendiente').then(function (c) {
+    if (!c || !c.items || !c.items.length || COLA.corriendo) return;
+    toast('Terminando de subir «' + c.titulo + '» (quedan ' + c.items.length + ' papeles)…', 4000);
+    return cargarPdfLib().catch(function () {}).then(seguirSubida).then(function () {
+      toast('«' + c.titulo + '»: subidos todos los papeles ✓', 4500);
+      if (A) cargarAdmin().then(function () { if (vista === 'vDir') pintarDir(); }).catch(function () {});
+    });
+  }).catch(function () { /* se volverá a intentar al volver a Atril */ });
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(reanudarSubida, 800); });
+
 function cargarPdfLib() {
   if (window.PDFLib) return Promise.resolve();
   return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
@@ -3902,13 +3985,12 @@ function subirRangos(S) {
   var hechos = 0;
   $('bSubirA').setAttribute('disabled', ''); $('prog').classList.remove('oculto'); $('resumen').querySelector('b').textContent = 'Preparando…';
   cargarPdfLib().then(function () { return PDFLib.PDFDocument.load(S.bytes, { ignoreEncryption: true }); }).then(function (src) {
+    var listos = [];
     function sig() {
-      if (hechos >= R.length) {
-        return cargarAdmin().then(function () { toast('Subidos ' + R.length + ' papeles ✓'); finSubida(S.o.id, true); });
-      }
+      if (hechos >= R.length) return subirCola(S.o, listos);
       var r = R[hechos];
       $('resumen').querySelector('div').firstChild.textContent = '';
-      $('resumen').querySelector('b').textContent = 'Subiendo ' + (hechos + 1) + ' de ' + R.length;
+      $('resumen').querySelector('b').textContent = 'Preparando ' + (hechos + 1) + ' de ' + R.length;
       return PDFLib.PDFDocument.create().then(function (nuevo) {
         var idx = r.pags.map(function (n) { return n - 1; }), fuentes = idx.map(function (i) { return ((S.P[i] || {}).src || i + 1) - 1; });
         // Recortar el blanco solo si TODAS las páginas del papel van a media hoja (si no, la última página de un papel largo saldría ampliada)
@@ -3926,14 +4008,12 @@ function subirRangos(S) {
           return S.estampar ? estamparPapel(nuevo, r.papeles.join(', ')) : null;
         }).then(function () { return nuevo.save(); });
       }).then(function (bytes) {
-        return api('subirParte', { obra: S.o.id, papeles: r.papeles, paginas: r.pags.length, base64: bytesAb64(new Uint8Array(bytes)) });
-      }).then(function () { hechos++; $('prog').querySelector('i').style.width = (hechos / R.length * 100) + '%'; return sig(); });
+        listos.push({ papeles: r.papeles, paginas: r.pags.length, bytes: bytes });
+        hechos++; return sig();
+      });
     }
     return sig();
-  }).catch(function (e) {
-    toast('Error al subir: ' + (e.message === 'Failed to fetch' ? 'sin conexión' : e.message) + '. Se subieron ' + hechos + ' de ' + R.length + '.', 6000);
-    cargarAdmin().then(function () { finSubida(S.o.id, false); });
-  });
+  }).catch(function (e) { errorSubida(S.o, e); });
 }
 
 /* ---- Programas ---- */
@@ -4100,7 +4180,10 @@ function dirAvisos() {
     var t = $('aTxt').value.trim(); if (!t) return toast('Escribe el mensaje');
     preguntar('¿Enviar este aviso?', 'Llegará a ' + ($('aPara').value || 'toda la banda') + '.', 'Enviar').then(function (ok) { if (!ok) return;
     cargando(true, 'Enviando…');
-    api(esJunta() ? 'avisarJunta' : 'avisar', { texto: t, instrumento: $('aPara').value }).then(function (r) { cargando(false); $('aTxt').value = ''; toast('Enviado a ' + r.enviados + ' aparatos' + (r.sinAvisos ? ' · ' + r.sinAvisos + ' músicos sin avisos activados' : ''), 5000); })
+    api(esJunta() ? 'avisarJunta' : 'avisar', { texto: t, instrumento: $('aPara').value }).then(function (r) { cargando(false); $('aTxt').value = ''; var n = r.destinatarios != null ? r.destinatarios : (r.enviados + (r.sinAvisos || 0));
+      toast('Enviado ✓');
+      preguntar('Mensaje enviado ✓', 'Lo verán en Atril (pestaña Banda) ' + n + (n === 1 ? ' músico' : ' músicos') + '. Notificación al móvil: ' + r.enviados + (r.enviados === 1 ? ' aparato' : ' aparatos') +
+        (r.sinAvisos ? '. ' + r.sinAvisos + (r.sinAvisos === 1 ? ' músico no tiene' : ' músicos no tienen') + ' los avisos activados en su móvil (Perfil › Avisos)' : '') + (r.error ? '. Ojo: ' + r.error : '') + '.', 'Entendido'); })
       .catch(function (e) { cargando(false); toast(e.message, 5000); }); });
   };
 }
@@ -4179,6 +4262,28 @@ function dirMusicos(q) {
   }; });
 }
 
+/* Botón «atrás» del móvil o del navegador: dentro de Atril va hacia atrás (cierra lo abierto, vuelve a la portada);
+   en la portada pregunta antes de salir, para no perder lo que estabas haciendo por un toque sin querer. */
+(function () {
+  if (!window.history || !history.pushState) return;
+  var saliendo = false;
+  function armar() { try { history.pushState({ atril: 1 }, ''); } catch (e) {} }
+  armar();
+  window.addEventListener('popstate', function () {
+    if (saliendo) return;
+    var dlg = $('dlg');
+    if (dlg && !dlg.classList.contains('oculto')) { if ($('dlgNo')) $('dlgNo').click(); return armar(); }
+    if (!$('velo').classList.contains('oculto')) { cerrarPanel(); return armar(); }
+    if (!$('visor').classList.contains('oculto')) { $('bCerrar').click(); return armar(); }
+    if (!$('app').classList.contains('oculto') && vista && vista !== 'vHome') { ir('vHome'); return armar(); }
+    armar();
+    preguntar('¿Salir de Atril?', 'Has pulsado «atrás». ¿Quieres salir de la app?', 'Salir').then(function (ok) {
+      if (!ok) return;
+      saliendo = true; history.go(-2);
+      setTimeout(function () { try { window.close(); } catch (e) {} toast('Pulsa otra vez «atrás» para salir', 3000); }, 400);
+    });
+  });
+})();
 arrancar();
 </script>
 </body>
