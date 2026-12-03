@@ -1,5 +1,5 @@
 /* Atril · funcionamiento sin conexión */
-const VERSION = 'atril-v20';
+const VERSION = 'atril-v21';
 const BASE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png'];
 const EXTERNOS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -48,8 +48,12 @@ function leerCodigo() {
 self.addEventListener('push', e => {
   let d = {};
   try { const j = e.data.json(); d = j.data || j.notification || j; } catch (err) { d = { titulo: 'Atril', cuerpo: e.data ? e.data.text() : '' }; }
+  // Si el aviso llega tarde (el móvil lo ha retenido por ahorro de batería), se dice a qué hora se mandó
+  let cuerpo = d.cuerpo || '';
+  const tarde = d.enviado ? Date.now() - Number(d.enviado) : 0;
+  if (tarde > 90000) { const h = new Date(Number(d.enviado)); cuerpo += ' · (enviado a las ' + String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0') + ')'; }
   const opciones = {
-    body: d.cuerpo || '', tag: d.tag || 'atril', renotify: true, requireInteraction: true,
+    body: cuerpo, tag: d.tag || 'atril', renotify: true, requireInteraction: true,
     icon: 'icon-192.png', badge: 'badge-96.png', vibrate: [200, 100, 200, 100, 300], data: d
   };
   if (d.tipo === 'urgente') opciones.vibrate = [500, 200, 500, 200, 900];

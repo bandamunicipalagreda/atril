@@ -943,17 +943,37 @@ function activarAvisos() {
   Notification.requestPermission().then(function (p) {
     if (p !== 'granted') throw new Error('Sin permiso');
     return navigator.serviceWorker.ready;
-  }).then(function (reg) {
+  }).then(function (reg) { return tokenAvisos(reg); }).then(function (token) {
+    if (!token) throw new Error('No se ha obtenido el permiso');
+    return api('registrarAviso', { token: token, aparato: (esIOS() ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Ordenador') }).then(function () { localStorage.setItem('atril_aviso_token', token); localStorage.setItem('atril_aviso_revisado', String(Date.now())); });
+  }).then(function () { cargando(false); toast('🔔 Avisos activados'); pintarPerfil(); pintarInicio(); })
+    .catch(function (e) { cargando(false); toast(e.message === 'Sin permiso' ? 'No has dado permiso para los avisos' : 'No se han podido activar: ' + e.message, 5000); });
+}
+function tokenAvisos(reg) {
     return (window.firebase ? Promise.resolve() : cargarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(function () { return cargarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'); }))
       .then(function () {
         if (!firebase.apps.length) firebase.initializeApp(FB);
         return firebase.messaging().getToken({ vapidKey: FB.vapidKey, serviceWorkerRegistration: reg });
       });
-  }).then(function (token) {
-    if (!token) throw new Error('No se ha obtenido el permiso');
-    return api('registrarAviso', { token: token, aparato: (esIOS() ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Ordenador') }).then(function () { localStorage.setItem('atril_aviso_token', token); });
-  }).then(function () { cargando(false); toast('🔔 Avisos activados'); pintarPerfil(); pintarInicio(); })
-    .catch(function (e) { cargando(false); toast(e.message === 'Sin permiso' ? 'No has dado permiso para los avisos' : 'No se han podido activar: ' + e.message, 5000); });
+}
+/** Al abrir Atril: si este móvil tiene los avisos permitidos pero el servidor ya no lo tiene apuntado
+ *  (Google cambió el código del aparato, se borró…), se vuelve a apuntar solo, sin preguntar nada. */
+function revisarAvisos() {
+  try {
+    if (!D || !avisosPosibles() || Notification.permission !== 'granted' || localStorage.getItem('atril_no_avisos')) return;
+    var tk = localStorage.getItem('atril_aviso_token'), mios = D.misAvisos || null;
+    var perdido = !tk || (mios && mios.indexOf(tk) < 0);
+    var viejo = Date.now() - Number(localStorage.getItem('atril_aviso_revisado') || 0) > 7 * 864e5;
+    if (!perdido && !viejo) return;
+    navigator.serviceWorker.ready.then(tokenAvisos).then(function (token) {
+      if (!token) return;
+      if (token === tk && !perdido) { localStorage.setItem('atril_aviso_revisado', String(Date.now())); return; }
+      return api('registrarAviso', { token: token, aparato: (esIOS() ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Ordenador') }).then(function () {
+        if (tk && tk !== token) api('quitarAviso', { token: tk }).catch(function () {});
+        localStorage.setItem('atril_aviso_token', token); localStorage.setItem('atril_aviso_revisado', String(Date.now()));
+      });
+    }).catch(function () { /* se intentará la próxima vez */ });
+  } catch (e) { /* nunca molesta */ }
 }
 function bloqueMensajes() {
   var l = D.mensajes || [];
@@ -974,7 +994,8 @@ function sincronizar(primeraVez) {
   if (primeraVez) cargando(true, 'Cargando tus partituras…');
   return api('datos').then(function (r) {
     sinConexion = false;
-    D = { usuario: r.usuario, banda: r.banda, papeles: r.papeles, obras: r.obras, programas: r.programas, noticias: r.noticias || [], mensajes: r.mensajes || [], documentos: r.documentos || [], anotaciones: r.anotaciones || {}, equipo: r.equipo || [] };
+    D = { usuario: r.usuario, banda: r.banda, papeles: r.papeles, obras: r.obras, programas: r.programas, noticias: r.noticias || [], mensajes: r.mensajes || [], documentos: r.documentos || [], anotaciones: r.anotaciones || {}, equipo: r.equipo || [], misAvisos: r.misAvisos || null };
+    setTimeout(revisarAvisos, 2500);
     return guardado.put('datos', D).then(function () {
       cargando(false);
       if (primeraVez) entrarApp(); else pintarTodo();
