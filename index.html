@@ -3203,8 +3203,19 @@ function elegirPartir(S) {
     (sug ? '<button class="opcion" data-pt="sug"><div class="ic">✨</div><div><b>Partir solo las que traen dos (' + S.sugHojas.length + ' hojas)</b><span>Hojas ' + resumenHojas(S.sugHojas) + ', ' + (S.sugerencia === 'h' ? 'uno al lado del otro' : 'uno encima del otro') + '</span></div></button>' : '') +
     '<button class="opcion' + (!S.partir ? ' on' : '') + '" data-pt=""><div class="ic">▯</div><div><b>Uno por hoja</b><span>Lo normal</span></div></button>' +
     '<button class="opcion" data-pt="v"><div class="ic">⬒</div><div><b>Todas: dos, uno encima del otro</b><span>Un papel en la mitad de arriba y otro en la de abajo</span></div></button>' +
-    '<button class="opcion" data-pt="h"><div class="ic">◫</div><div><b>Todas: dos, uno al lado del otro</b><span>Hoja apaisada con un papel a cada lado</span></div></button>');
+    '<button class="opcion" data-pt="h"><div class="ic">◫</div><div><b>Todas: dos, uno al lado del otro</b><span>Hoja apaisada con un papel a cada lado</span></div></button>' +
+    '<div class="grupo-papel" style="margin-top:14px">Solo unas hojas (por ejemplo, el guion entero y luego los papeles de dos en dos)</div>' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">Desde la hoja <input id="ptDe" type="number" min="1" max="' + S.pdf.numPages + '" value="' + ((S.sugHojas && S.sugHojas[0]) || Math.min(2, S.pdf.numPages)) + '" style="width:64px;padding:8px;font-size:16px;border-radius:8px">' +
+    ' hasta la <input id="ptA" type="number" min="1" max="' + S.pdf.numPages + '" value="' + S.pdf.numPages + '" style="width:64px;padding:8px;font-size:16px;border-radius:8px"></div>' +
+    '<div style="display:flex;gap:8px"><button class="btn linea" data-ptr="v" style="flex:1">⬒ Partir esas: uno encima del otro</button><button class="btn linea" data-ptr="h" style="flex:1">◫ Partir esas: uno al lado</button></div>');
   $('panel').querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function () { cerrarPanel(); S.partirManual = true; if (b.dataset.pt === 'sug') partirHojas(S, S.sugerencia, S.sugHojas); else partirHojas(S, b.dataset.pt); }; });
+  $('panel').querySelectorAll('[data-ptr]').forEach(function (b) { b.onclick = function () {
+    var de = Math.max(1, parseInt($('ptDe').value, 10) || 1), a = Math.min(S.pdf.numPages, parseInt($('ptA').value, 10) || S.pdf.numPages);
+    if (a < de) return toast('La hoja «hasta» tiene que ser igual o mayor que «desde»');
+    var lista = []; for (var i = de; i <= a; i++) lista.push(i);
+    cerrarPanel(); S.partirManual = true; partirHojas(S, b.dataset.ptr, lista);
+    toast('Partidas las hojas ' + de + (a > de ? ' a ' + a : '') + '. Las demás quedan enteras.', 4000);
+  }; });
 }
 function resumenHojas(l) {
   var out = [], a = null, b = null;
