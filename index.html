@@ -3334,6 +3334,24 @@ function miniaturas(S) {
   }
   sig();
 }
+/** Pone en su familia los instrumentos que quedaron en «Otros». */
+function ordenarOtros(alAcabar) {
+  var fams = []; A.papeles.forEach(function (x) { if (x.familia && x.familia !== 'Otros' && fams.indexOf(x.familia) < 0) fams.push(x.familia); });
+  var otros = A.papeles.filter(function (x) { return !x.familia || x.familia === 'Otros'; });
+  if (!otros.length) { toast('No hay instrumentos sueltos en «Otros»'); return alAcabar && alAcabar(); }
+  panel('<h3>Poner cada instrumento en su familia</h3><p class="s">Estos están en «Otros». Elige su familia y se colocan con los suyos.</p>' +
+    otros.map(function (x) { return '<div class="campo"><label>' + esc(x.papel) + '</label><select data-famde="' + esc(x.papel) + '"><option value="">— Dejar en Otros —</option>' +
+      fams.map(function (f) { return '<option>' + esc(f) + '</option>'; }).join('') + '</select></div>'; }).join('') +
+    '<button class="btn negro ancho" id="bFamOk">Guardar</button>');
+  $('bFamOk').onclick = function () {
+    var cambios = [].slice.call($('panel').querySelectorAll('[data-famde]')).filter(function (s) { return s.value; }).map(function (s) { return { papel: s.dataset.famde, familia: s.value }; });
+    cerrarPanel(); if (!cambios.length) return alAcabar && alAcabar();
+    cargando(true, 'Colocando…');
+    cambios.reduce(function (pr, c) { return pr.then(function () { return api('familiaPapel', c).then(function (r) { A.papeles = r.papeles; }); }); }, Promise.resolve())
+      .then(function () { cargando(false); toast('Colocados en su familia ✓'); if (alAcabar) alAcabar(); })
+      .catch(function (e) { cargando(false); toast(e.message, 4000); });
+  };
+}
 function volverAMano(S) { var f = S.trasMenu; S.trasMenu = null; if (f) f(); }
 function menuPagina(S, n) {
   var p = S.P[n - 1], sel = p.papeles.slice();
@@ -3371,8 +3389,10 @@ function menuPagina(S, n) {
         cargando(true, 'Añadiendo…');
         return api('nuevoPapel', { papel: v, familia: 'Otros' }).then(function (r) {
           cargando(false); A.papeles = r.papeles; if (sel.indexOf(r.papel) < 0) sel.push(r.papel);
-          fam = {}; A.papeles.forEach(function (x) { (fam[x.familia] = fam[x.familia] || []).push(x.papel); });
-          panel(''); pintar(); toast('«' + r.papel + '» añadido a la lista ✓');
+          function seguir() { fam = {}; A.papeles.forEach(function (x) { (fam[x.familia] = fam[x.familia] || []).push(x.papel); }); panel(''); pintar(); toast('«' + r.papel + '» añadido a la lista ✓'); }
+          var nuevo = r.papeles.find(function (x) { return x.papel === r.papel; });
+          if (nuevo && (!nuevo.familia || nuevo.familia === 'Otros')) return ordenarOtros(seguir);   // que elija su familia
+          seguir();
         }).catch(function (e) { cargando(false); toast(e.message === 'Failed to fetch' ? 'Sin conexión' : e.message, 4000); menuPagina(S, n); });
       });
     };
@@ -3442,7 +3462,8 @@ function aMano(S, n, varios) {
     Object.keys(fam).map(function (f) {
       return '<div class="grupo-papel">' + esc(f) + '</div><div class="mn-chips">' + fam[f].map(function (x) { return '<button class="' + (p.inicio && !p.ignorar && p.papeles.indexOf(x) > -1 ? 'on' : '') + '" data-mp="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
     }).join('') +
-    '<button class="opcion" id="mnOtro"><div class="ic">＋</div><div><b>Otro instrumento…</b><span>Si no está en la lista: escríbelo y quedará para las siguientes obras</span></div></button></div></div>';
+    '<button class="opcion" id="mnOtro"><div class="ic">＋</div><div><b>Otro instrumento…</b><span>Si no está en la lista: escríbelo y quedará para las siguientes obras</span></div></button>' +
+    (fam.Otros ? '<button class="opcion" id="mnFam"><div class="ic">⇅</div><div><b>Poner los de «Otros» en su familia</b><span>Para que salgan junto a los de su instrumento</span></div></button>' : '') + '</div></div>';
   if (viejo) { $('mnHoja').innerHTML = ''; $('mnHoja').appendChild(viejo); }
   else enCola(S, function () { return conTiempo(dibujarPag(S, n, { ancho: Math.min(1800, Math.round(Math.max(700, $('mnHoja').clientWidth) * Math.min(window.devicePixelRatio || 1, 2))) }), 30000); }).then(function (c) {
     if (!$('mnHoja') || S.P[n - 1] !== p) return;
@@ -3475,13 +3496,16 @@ function aMano(S, n, varios) {
     if (m === 'partirv' || m === 'unir') { S.partirManual = true; var src = p.src; partirUna(S, src, m === 'unir' ? '' : 'v'); var i = S.P.findIndex(function (x) { return x.src === src; }); return aMano(S, i + 1); }
     if (m === 'varios') return aMano(S, n, !varios);
   }; });
+  if ($('mnFam')) $('mnFam').onclick = function () { cont.style.display = 'none'; ordenarOtros(function () { aMano(S, n, varios); }); };
   $('mnOtro').onclick = function () {
     pedirTexto('Nombre del instrumento', '', 'Por ejemplo «Dulzaina 1ª» o «Clarinete 4º». Quedará en la lista para las siguientes obras.').then(function (v) {
       v = String(v || '').trim(); if (!v) return;
       cargando(true, 'Añadiendo…');
       return api('nuevoPapel', { papel: v, familia: 'Otros' }).then(function (r) {
         cargando(false); A.papeles = r.papeles; p.inicio = true; p.ignorar = false; p.papeles = [r.papel];
-        toast('«' + r.papel + '» añadido ✓'); siguiente();
+        var nuevo = r.papeles.find(function (x) { return x.papel === r.papel; });
+        if (nuevo && (!nuevo.familia || nuevo.familia === 'Otros')) { cont.style.display = 'none'; return ordenarOtros(siguiente); }   // no se ha sabido su familia: que la elija
+        toast('«' + r.papel + '» añadido con ' + (nuevo ? nuevo.familia : 'su familia') + ' ✓'); siguiente();
       }).catch(function (e) { cargando(false); toast(e.message === 'Failed to fetch' ? 'Sin conexión' : e.message, 4000); });
     });
   };
