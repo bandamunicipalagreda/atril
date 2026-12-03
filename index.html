@@ -111,6 +111,21 @@ h2.sec small{font-family:var(--sans);font-size:13px;color:var(--gris);font-weigh
 .hoja{background:#fff;border-radius:3px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden;flex:none}
 .hoja canvas{display:block;width:100%;height:100%}
 .diapo.fin{align-items:center;padding-bottom:110px}
+/* Repartir a mano, hoja por hoja */
+#mano{position:fixed;inset:0;z-index:55;background:var(--negro);display:flex;flex-direction:column}
+#mano .mn-cab{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#eee;background:#232220}
+#mano .mn-cab b{flex:1;font-size:15px}
+#mano .mn-cab .btn{background:transparent;color:#f0e6c8;border:1px solid #6a6659;min-width:46px}
+#mano .mn-cab .btn:disabled{opacity:.35}
+#mano .mn-cuerpo{flex:1;min-height:0;display:flex}
+#mano .mn-hoja{flex:1.4;min-width:0;overflow:auto;background:#555;padding:8px;display:flex;justify-content:center;align-items:flex-start}
+#mano .mn-hoja canvas{width:100%;max-width:1100px;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#mano .mn-lista{flex:1;min-width:0;overflow:auto;background:var(--papel);padding:10px 12px 40px}
+#mano .mn-lista .opcion{padding:9px 12px;margin:4px 0}
+#mano .mn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+#mano .mn-chips button{padding:9px 12px;border-radius:20px;border:1px solid var(--linea);background:#fff;font-size:14.5px;cursor:pointer}
+#mano .mn-chips button.on{background:var(--oro);border-color:var(--oro);font-weight:700}
+@media (max-width:760px){#mano .mn-cuerpo{flex-direction:column}#mano .mn-hoja{flex:0 0 52%}#mano .mn-lista{flex:1}}
 /* Hojas hacia abajo (una debajo de otra, a lo ancho de la pantalla) */
 .hojas.vertical{flex-direction:column;overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;overscroll-behavior-x:auto;overscroll-behavior-y:contain}
 .hojas.vertical .diapo{flex:0 0 auto;width:100%;height:auto;overflow:visible;padding:4px 4px 6px;scroll-snap-align:none;scroll-snap-stop:normal}
@@ -2910,12 +2925,10 @@ function editarObra(id) {
     '<button class="btn negro ancho" id="bGuardarObra">Guardar datos</button></div>' +
     (id ? '<h2 class="sec">Partituras <small>' + o.partes.length + ' papeles</small></h2><div class="tarjeta">' +
       (o.partes.slice().sort(function (a, b) { return a.papeles[0].localeCompare(b.papeles[0], 'es'); }).map(function (p) {
-        return '<div class="dato"><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.paginas || '?') + ' pág. · ' + p.kb + ' KB <button class="mini" data-borrar-parte="' + p.id + '" style="margin-left:6px">Quitar</button></span></div>';
+        return '<div class="dato"><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.paginas || '?') + ' pág. · ' + p.kb + ' KB <button class="mini" data-cambiar-parte="' + p.id + '" style="margin-left:6px">Cambiar PDF</button><button class="mini" data-borrar-parte="' + p.id + '" style="margin-left:6px">Quitar</button></span></div>';
       }).join('') || '<p>Todavía no hay partituras.</p>') +
       (o.partes.length ? '<button class="btn linea ancho" id="bRecortarObra" style="margin-top:10px">✂ Recortar el blanco de los papeles de media hoja</button>' : '') +
       '<p style="font-size:13px;color:var(--gris);margin:12px 2px 0">¿Todos los instrumentos en un solo PDF? Atril los separa:</p>' +
-      '<label class="estampar" style="margin-top:8px"><input type="checkbox" id="cManu"><span><b>Es un manuscrito</b> (escrito a mano)<br>Pon abajo los instrumentos en el orden en que vienen y Atril los reparte y les escribe el nombre arriba.</span></label>' +
-      '<div class="campo oculto" id="manuLista" style="margin-top:8px"><label>Orden de los instrumentos en el PDF (uno por línea)</label><textarea id="tManu" style="min-height:150px" placeholder="Flauta&#10;Requinto&#10;Clarinete principal&#10;Clarinete 1&#10;Clarinete 2…"></textarea></div>' +
       '<label class="btn oro ancho" style="margin-top:8px;cursor:pointer">📄 Subir PDF o fotos y repartir por instrumentos<input type="file" accept="application/pdf,image/*" multiple id="fPdf" style="display:none"></label>' +
       '<p style="font-size:13px;color:var(--gris);margin:12px 2px 0">¿Ya vienen separados, un PDF por instrumento?</p><label class="btn linea ancho" style="margin-top:6px;cursor:pointer">📁 Subir varios PDF a la vez<input type="file" accept="application/pdf,image/*" multiple id="fPdfs" style="display:none"></label>' +
       (puedeCarpeta() ? '<label class="btn linea ancho" style="margin-top:6px;cursor:pointer">📂 Subir una carpeta entera<input type="file" webkitdirectory multiple id="fCarpeta" style="display:none"></label>' : '') + '<span style="display:none"></label></div>' +
@@ -2962,15 +2975,12 @@ function editarObra(id) {
       .catch(function (e) { cargando(false); toast(e.message, 4000); });
   };
   if (!id) return;
-  try { $('tManu').value = localStorage.getItem('atril_lista_manu') || ''; } catch (e) {}
-  $('cManu').onchange = function () { $('manuLista').classList.toggle('oculto', !this.checked); if (this.checked) $('tManu').focus(); };
   $('fPdf').onchange = function () {
     if (!this.files[0]) return;
-    var manu = $('cManu').checked, lista = $('tManu').value.trim(), fs = this.files;
-    if (manu) try { localStorage.setItem('atril_lista_manu', lista); } catch (e) {}
+    var fs = this.files;
     // fotos (una o varias): se juntan en un PDF, una foto por hoja
     (fs.length === 1 && !esImagen(fs[0]) ? Promise.resolve(fs[0]) : imagenesAPdf(fs, o.titulo))
-      .then(function (f) { asistente(o, f, manu ? { lista: lista } : null); })
+      .then(function (f) { asistente(o, f, null); })
       .catch(function (e) { toast(e.message, 4500); });
   };
   if ($('bRecortarObra')) $('bRecortarObra').onclick = function () { recortarObra(o); };
@@ -2996,6 +3006,31 @@ function editarObra(id) {
   };
   $('dirCont').querySelectorAll('[data-borrar-audio]').forEach(function (b) {
     b.onclick = function () { preguntar('¿Quitar este audio?', '', 'Sí, quitar', true).then(function (ok) { if (!ok) return; cargando(true); api('borrarAudio', { id: b.dataset.borrarAudio }).then(cargarAdmin).then(function () { cargando(false); editarObra(id); sincronizar(false); }).catch(function (e) { cargando(false); toast(e.message); }); });  };
+  });
+  // Cambiar el PDF de un solo papel (p. ej. venía el de otra obra): se elige el bueno y se sustituye, sin tocar los demás
+  $('dirCont').querySelectorAll('[data-cambiar-parte]').forEach(function (b) {
+    b.onclick = function () {
+      var pa = o.partes.find(function (x) { return x.id === b.dataset.cambiarParte; });
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf,image/*'; inp.multiple = true;
+      inp.onchange = function () {
+        var fs = inp.files; if (!fs.length) return;
+        (fs.length === 1 && !esImagen(fs[0]) ? Promise.resolve(fs[0]) : imagenesAPdf(fs, o.titulo + ' - ' + pa.papeles.join(', ')))
+          .then(function (f) { return f.arrayBuffer(); })
+          .then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            return pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (d) { return d.numPages; }, function () { throw new Error('Ese archivo no es un PDF válido'); })
+              .then(function (n) {
+                return preguntar('¿Cambiar el PDF de ' + pa.papeles.join(', ') + '?', 'Se pone «' + fs[0].name + (fs.length > 1 ? '» y ' + (fs.length - 1) + ' más' : '»') + ' (' + n + ' pág.) en lugar del que hay. Los demás papeles no se tocan, y a los músicos les llega el nuevo.', 'Cambiar').then(function (ok) {
+                  if (!ok) return;
+                  cargando(true, 'Subiendo el nuevo PDF…');
+                  return api('recortarParte', { id: pa.id, base64: bytesAb64(bytes), paginas: n, sustituir: true })
+                    .then(cargarAdmin).then(function () { cargando(false); editarObra(id); toast('PDF de ' + pa.papeles.join(', ') + ' cambiado ✓'); });
+                });
+              });
+          }).catch(function (e) { cargando(false); toast((e && e.message) || 'No se ha podido cambiar', 4500); });
+      };
+      inp.click();
+    };
   });
   $('dirCont').querySelectorAll('[data-borrar-parte]').forEach(function (b) {
     b.onclick = function () { preguntar('¿Quitar este papel?', '', 'Sí, quitar', true).then(function (ok) { if (!ok) return; cargando(true); api('borrarParte', { id: b.dataset.borrarParte }).then(cargarAdmin).then(function () { cargando(false); editarObra(id); }).catch(function (e) { cargando(false); toast(e.message); }); });  };
@@ -3105,7 +3140,8 @@ function asistente(o, archivo, opc) {
       ASIS = S;
       pintarAsistente(S);
       miniaturas(S);
-      if (opc && opc.auto) setTimeout(function () { if (ASIS === S && !S.cancelado) ocr(S); }, 1200);   // importación: se lee solo
+      if (opc && opc.mano) setTimeout(function () { if (ASIS === S && !S.cancelado) aMano(S, 1); }, 300);   // importación a mano
+      else if (opc && opc.auto) setTimeout(function () { if (ASIS === S && !S.cancelado) ocr(S); }, 1200);   // importación: se lee solo
       else if (opc) detectarCortes(S, false, opc.lista);     // manuscrito: directamente a cortes + lista
 
     }).catch(function () { cargando(false); toast('No se ha podido leer el PDF', 4000); });
@@ -3168,13 +3204,42 @@ function elegirPartir(S) {
     '<button class="opcion' + (!S.partir ? ' on' : '') + '" data-pt=""><div class="ic">▯</div><div><b>Uno por hoja</b><span>Lo normal</span></div></button>' +
     '<button class="opcion" data-pt="v"><div class="ic">⬒</div><div><b>Todas: dos, uno encima del otro</b><span>Un papel en la mitad de arriba y otro en la de abajo</span></div></button>' +
     '<button class="opcion" data-pt="h"><div class="ic">◫</div><div><b>Todas: dos, uno al lado del otro</b><span>Hoja apaisada con un papel a cada lado</span></div></button>');
-  $('panel').querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function () { cerrarPanel(); if (b.dataset.pt === 'sug') partirHojas(S, S.sugerencia, S.sugHojas); else partirHojas(S, b.dataset.pt); }; });
+  $('panel').querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function () { cerrarPanel(); S.partirManual = true; if (b.dataset.pt === 'sug') partirHojas(S, S.sugerencia, S.sugHojas); else partirHojas(S, b.dataset.pt); }; });
 }
 function resumenHojas(l) {
   var out = [], a = null, b = null;
   l.concat([null]).forEach(function (x) { if (a !== null && x === b + 1) { b = x; return; } if (a !== null) out.push(a === b ? a : a + '-' + b); a = b = x; });
   return out.join(', ');
 }
+/** ¿La hoja empieza directamente con un pentagrama, sin título ni nombre de instrumento encima?
+ *  c: la parte de arriba de la hoja; H: alto de la hoja entera (en los mismos píxeles). */
+function sinCabecera(c, H, info) {
+  try {
+    var e = Math.min(1, 700 / c.width), d = document.createElement('canvas'); d.width = Math.round(c.width * e); d.height = Math.round(c.height * e);
+    d.getContext('2d').drawImage(c, 0, 0, d.width, d.height);
+    var o = oscuro(d), W = o.w, h = o.h, x0 = Math.round(W * 0.06), x1 = Math.round(W * 0.94), primera = -1;
+    var fila = function (y) { var f = 0; for (var x = x0; x < x1; x++) f += o.m[y * W + x]; return f / (x1 - x0); };
+    // primer pentagrama: 5 rayas largas seguidas en poco espacio
+    var rayas = [];
+    for (var y = 0; y < h; y++) if (fila(y) > 0.55) { if (!rayas.length || y - rayas[rayas.length - 1] > 1) rayas.push(y); }
+    var alto = 0;
+    for (var i = 0; i + 4 < rayas.length; i++) {
+      var sep = (rayas[i + 4] - rayas[i]) / 4, iguales = true;
+      for (var j = 0; j < 4; j++) { var g = rayas[i + j + 1] - rayas[i + j]; if (Math.abs(g - sep) > Math.max(1.5, sep * 0.3)) iguales = false; }
+      if (iguales && sep > 2 && sep < H * e * 0.02) { primera = rayas[i]; alto = rayas[i + 4] - rayas[i]; break; }
+    }
+    if (primera < 0) return false;                                   // no se ve pentagrama: portada, texto… se lee
+    var Hd = H * e;
+    if (info) info.alto = primera / Hd;                               // a qué altura empieza la música (0 = arriba del todo)
+    if (primera > Hd * 0.13) return false;                            // mucho espacio encima: ahí suele ir el título
+    // ¿hay algo escrito encima? (filas con letras; un número de página suelto no cuenta)
+    // justo encima del pentagrama van notas agudas, matices, ensayos (A, B…): eso es música, no cabecera
+    var conTexto = 0, tope = Math.max(0, primera - Math.round(Math.max(alto * 2.2, Hd * 0.03)));
+    for (var y2 = 0; y2 < tope; y2++) if (fila(y2) > 0.006) conTexto++;
+    return conTexto < Math.max(3, Hd * 0.006);
+  } catch (err) { return false; }
+}
+function columnasBlancas(c) { var o = oscuro(c), s = 0; for (var x = 0; x < o.w; x++) { var f = 0; for (var y = 0; y < o.h; y++) f += o.m[y * o.w + x]; if (f / o.h < 0.004) s++; } return o.w ? s / o.w : 0; }
 function filasBlancas(c) { var o = oscuro(c), s = 0; for (var y = 0; y < o.h; y++) { var f = 0; for (var x = 0; x < o.w; x++) f += o.m[y * o.w + x]; if (f / o.w < 0.004) s++; } return o.h ? s / o.h : 0; }
 function mitadCanvas(c, cual, modo) {
   var d = document.createElement('canvas'), w = modo === 'h' ? Math.floor(c.width / 2) : c.width, h = modo === 'v' ? Math.floor(c.height / 2) : c.height;
@@ -3192,7 +3257,7 @@ function rangos(S) {
 function pintarAsistente(S) {
   var R = rangos(S), sin = R.filter(function (r) { return !r.ignorar && !r.papeles.length; }).length, buenos = Object.keys(R.filter(function (r) { return !r.ignorar && r.papeles.length; }).reduce(function (o, r) { o[r.papeles.slice().sort().join('|')] = 1; return o; }, {})).length;
   var actual = null;
-  $('dirCont').innerHTML = '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn linea" id="bCancelarA">‹ Cancelar</button><button class="btn oro" id="bOcr">✨ Detectar instrumentos</button><button class="btn linea" id="bOrden">🔢 Repartir por orden</button><button class="btn linea" id="bCortes">📐 Manuscrito: buscar cortes</button>' + (S.P.some(function (p) { return p.giro; }) ? '<button class="btn linea" id="bGirarTodas">🔄 Las veo al revés: girar todas</button>' : '') + '</div>' +
+  $('dirCont').innerHTML = '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn linea" id="bCancelarA">‹ Cancelar</button><button class="btn oro" id="bOcr">✨ Detectar instrumentos</button><button class="btn oro" id="bMano">✋ A mano, hoja por hoja</button><button class="btn linea" id="bCortes">📐 Manuscrito: buscar cortes</button>' + (S.P.some(function (p) { return p.giro; }) ? '<button class="btn linea" id="bGirarTodas">🔄 Las veo al revés: girar todas</button>' : '') + '</div>' +
     (S.sugHojas && S.sugHojas.length && !S.partir ? '<div class="sug-partir"><b>✂ ' + (S.sugHojas.length === S.pdf.numPages ? 'Parece que cada hoja trae dos papeles' : 'Las hojas ' + resumenHojas(S.sugHojas) + ' parecen traer dos papeles') + '</b> (' + (S.sugerencia === 'v' ? 'uno encima del otro' : 'uno al lado del otro') + ').<button class="btn oro" id="bSugPartir">Partirlas en dos</button></div>' : '') +
     '<h2 class="sec">' + esc(S.o.titulo) + '<small>' + S.P.length + ' páginas' + (S.partir ? ' · hojas partidas' : '') + '</small></h2>' +
     '<button class="btn linea" id="bPartir" style="margin:0 0 10px">✂ ' + (S.partir ? 'Hojas partidas en dos · cambiar' : '¿Dos papeles en cada hoja?') + '</button>' +
@@ -3209,9 +3274,9 @@ function pintarAsistente(S) {
   S.P.forEach(function (p) { if (S.th && S.th[p.n]) pintarMini(p.n, girarCanvas(S.th[p.n], p.giro)); });
   $('bCancelarA').onclick = function () { S.cancelado = true; finSubida(S.o.id, false); };
   $('bOcr').onclick = function () { ocr(S); };
+  $('bMano').onclick = function () { aMano(S, 1); };
   $('bPartir').onclick = function () { elegirPartir(S); };
   if ($('bSugPartir')) $('bSugPartir').onclick = function () { partirHojas(S, S.sugerencia, S.sugHojas); };
-  $('bOrden').onclick = function () { repartirPorOrden(S); };
   $('bCortes').onclick = function () { detectarCortes(S, false); };
   if ($('bGirarTodas')) $('bGirarTodas').onclick = function () { S.P.forEach(function (p) { if (p.giro) p.giro = (p.giro + 180) % 360; }); pintarAsistente(S); };
   if ($('cEstA')) $('cEstA').onchange = function () { S.estampar = this.checked; };
@@ -3269,6 +3334,7 @@ function miniaturas(S) {
   }
   sig();
 }
+function volverAMano(S) { var f = S.trasMenu; S.trasMenu = null; if (f) f(); }
 function menuPagina(S, n) {
   var p = S.P[n - 1], sel = p.papeles.slice();
   var fam = {}; A.papeles.forEach(function (x) { (fam[x.familia] = fam[x.familia] || []).push(x.papel); });
@@ -3276,7 +3342,7 @@ function menuPagina(S, n) {
     panel('<h3>Página ' + n + '</h3><p class="s">¿Qué hay en esta página?</p>' +
       '<button class="opcion" data-m="lupa"><div class="ic">🔍</div><div><b>Ver la página en grande</b><span>Para leer bien el nombre del instrumento</span></div></button>' +
       (n > 1 ? '<button class="opcion' + (!p.inicio ? ' on' : '') + '" data-m="sigue"><div class="ic">↳</div><div><b>Sigue el papel anterior</b><span>Es la 2ª, 3ª… página del mismo instrumento</span></div></button>' : '') +
-      '<button class="opcion' + (p.inicio && !p.ignorar && !p.papeles.length ? ' on' : '') + '" data-m="empieza"><div class="ic">▸</div><div><b>Empieza un papel aquí</b><span>Aún sin decir de qué instrumento (luego «Repartir por orden»)</span></div></button>' +
+      '<button class="opcion' + (p.inicio && !p.ignorar && !p.papeles.length ? ' on' : '') + '" data-m="empieza"><div class="ic">▸</div><div><b>Empieza un papel aquí</b><span>Aún sin decir de qué instrumento</span></div></button>' +
       '<button class="opcion' + (p.inicio && p.ignorar ? ' on' : '') + '" data-m="ignorar"><div class="ic">⊘</div><div><b>Ignorar</b><span>Portada, anuncios, página en blanco…</span></div></button>' +
       '<button class="opcion" data-m="girar"><div class="ic">↻</div><div><b>Girar esta página</b><span>Si se ve de lado o al revés (un cuarto de vuelta cada vez)</span></div></button>' +
       (p.mitad ? '<button class="opcion" data-m="unir"><div class="ic">▯</div><div><b>Esta hoja no va partida</b><span>Volver a dejar la hoja ' + p.src + ' entera</span></div></button>'
@@ -3292,13 +3358,13 @@ function menuPagina(S, n) {
     $('panel').querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () {
       if (b.dataset.m === 'lupa') { verPaginaGrande(S, n); return; }
       if (b.dataset.m === 'girar') { p.giro = ((p.giro || 0) + 90) % 360; cerrarPanel(); pintarAsistente(S); return; }
-      if (/^partir|^unir/.test(b.dataset.m)) { cerrarPanel(); partirUna(S, p.src, b.dataset.m === 'unir' ? '' : b.dataset.m.slice(-1)); return; }
+      if (/^partir|^unir/.test(b.dataset.m)) { cerrarPanel(); S.partirManual = true; partirUna(S, p.src, b.dataset.m === 'unir' ? '' : b.dataset.m.slice(-1)); return; }
       if (b.dataset.m === 'sigue') { p.inicio = false; p.papeles = []; p.ignorar = false; }
       else if (b.dataset.m === 'empieza') { p.inicio = true; p.ignorar = false; p.papeles = []; }
       else { p.inicio = true; p.ignorar = true; p.papeles = []; }
-      cerrarPanel(); pintarAsistente(S);
+      cerrarPanel(); pintarAsistente(S); volverAMano(S);
     }; });
-    $('bOkPag').onclick = function () { if (sel.length) { p.inicio = true; p.ignorar = false; p.papeles = sel; } cerrarPanel(); pintarAsistente(S); };
+    $('bOkPag').onclick = function () { if (sel.length) { p.inicio = true; p.ignorar = false; p.papeles = sel; } cerrarPanel(); pintarAsistente(S); volverAMano(S); };
     $('bOtroPapel').onclick = function () {
       pedirTexto('Nombre del instrumento', '', 'Por ejemplo «Dulzaina 1ª» o «Clarinete 4º». Quedará en la lista para las siguientes obras.').then(function (v) {
         v = String(v || '').trim(); if (!v) return menuPagina(S, n);
@@ -3351,6 +3417,75 @@ function recortarObra(o) {
     toast(hechos ? 'Recortados ' + hechos + (hechos === 1 ? ' papel' : ' papeles') + ' ✓ · Las anotaciones que hubiera en ellos pueden quedar un poco movidas' : 'No había ningún papel con blanco que recortar', 6000);
   }).catch(function (e) { cargando(false); toast(e.message || 'No se ha podido', 4000); });
 }
+/* ---- Repartir a mano: las páginas van pasando en grande y al lado se elige de qué instrumento es cada una ---- */
+function aMano(S, n, varios) {
+  var cont = $('mano');
+  if (!cont) { cont = document.createElement('div'); cont.id = 'mano'; document.body.appendChild(cont); }
+  cont.classList.remove('oculto'); cont.style.display = '';
+  S.trasMenu = null;
+  var N = S.P.length; n = Math.max(1, Math.min(N, n));
+  var p = S.P[n - 1];
+  var fam = {}; A.papeles.forEach(function (x) { (fam[x.familia] = fam[x.familia] || []).push(x.papel); });
+  // el último instrumento elegido antes de esta página (para «sigue»)
+  var ant = null; for (var k = n - 2; k >= 0; k--) { var q = S.P[k]; if (q.inicio) { ant = q.ignorar ? 'nada (no sirve)' : (q.papeles.join(' + ') || 'sin instrumento'); break; } }
+  var viejo = cont.dataset.n === String(n) && cont.dataset.g === String(p.giro || 0) && $('mnHoja') ? $('mnHoja').querySelector('canvas') : null;
+  cont.dataset.n = n; cont.dataset.g = p.giro || 0;
+  var estado = !p.inicio ? '↳ sigue (' + (ant || '…') + ')' : p.ignorar ? '⊘ no sirve' : p.papeles.length ? '♪ ' + p.papeles.join(' + ') : 'sin elegir';
+  cont.innerHTML = '<div class="mn-cab"><button class="btn linea" id="mnFin">‹ Terminar</button><b>Página ' + (p.mitad ? p.src + (p.mitad === 1 ? ' (arriba/izq.)' : ' (abajo/dcha.)') : n) + ' de ' + N + ' · ' + esc(estado) + '</b>' +
+    '<button class="btn linea" id="mnAnt"' + (n <= 1 ? ' disabled' : '') + '>‹</button><button class="btn linea" id="mnSig">' + (n >= N ? 'Fin ✓' : '›') + '</button></div>' +
+    '<div class="mn-cuerpo"><div class="mn-hoja" id="mnHoja"><div style="color:#ddd;margin-top:40px">Cargando…</div></div><div class="mn-lista">' +
+    (n > 1 ? '<button class="opcion' + (!p.inicio ? ' on' : '') + '" data-mn="sigue"><div class="ic">↳</div><div><b>Sigue el papel anterior</b><span>' + esc(ant ? 'Otra página de: ' + ant : 'Es la 2ª, 3ª… página del mismo instrumento') + '</span></div></button>' : '') +
+    '<button class="opcion' + (p.inicio && p.ignorar ? ' on' : '') + '" data-mn="ignorar"><div class="ic">⊘</div><div><b>No sirve</b><span>Portada, guion, anuncios, página en blanco…</span></div></button>' +
+    '<div style="display:flex;gap:6px;margin:6px 0"><button class="btn linea" data-mn="girar" style="flex:1">↻ Girar</button>' + (p.mitad ? '<button class="btn linea" data-mn="unir" style="flex:1">▯ No va partida</button>' : '<button class="btn linea" data-mn="partirv" style="flex:1">⬒ Partir</button>') + '<button class="btn ' + (varios ? 'oro' : 'linea') + '" data-mn="varios" style="flex:1">♪♪ Varios</button></div>' +
+    (varios ? '<div class="grupo-papel" style="margin-top:10px;color:var(--oro)">Varios instrumentos en esta página: márcalos todos y pulsa «Siguiente ›»</div><button class="btn oro ancho" id="mnVaSig" style="margin:6px 0 4px">Siguiente ›</button>'
+      : '<div class="grupo-papel" style="margin-top:10px">Empieza el papel de… (toca y pasa a la siguiente)</div>') +
+    Object.keys(fam).map(function (f) {
+      return '<div class="grupo-papel">' + esc(f) + '</div><div class="mn-chips">' + fam[f].map(function (x) { return '<button class="' + (p.inicio && !p.ignorar && p.papeles.indexOf(x) > -1 ? 'on' : '') + '" data-mp="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+    }).join('') +
+    '<button class="opcion" id="mnOtro"><div class="ic">＋</div><div><b>Otro instrumento…</b><span>Si no está en la lista: escríbelo y quedará para las siguientes obras</span></div></button></div></div>';
+  if (viejo) { $('mnHoja').innerHTML = ''; $('mnHoja').appendChild(viejo); }
+  else enCola(S, function () { return conTiempo(dibujarPag(S, n, { ancho: Math.min(1800, Math.round(Math.max(700, $('mnHoja').clientWidth) * Math.min(window.devicePixelRatio || 1, 2))) }), 30000); }).then(function (c) {
+    if (!$('mnHoja') || S.P[n - 1] !== p) return;
+    var g = p.giro ? girarCanvas(c, p.giro) : c; $('mnHoja').innerHTML = ''; $('mnHoja').appendChild(g);
+  }).catch(function () { if ($('mnHoja')) $('mnHoja').innerHTML = '<div style="color:#ddd;margin-top:40px">No se ha podido dibujar la página</div>'; });
+  function siguiente() { if (n >= N) return terminar(); aMano(S, n + 1); }
+  function terminar() {
+    cont.style.display = 'none'; cont.innerHTML = ''; cont.dataset.n = ''; pintarAsistente(S);
+    var sin = S.P.filter(function (x) { return x.inicio && !x.ignorar && !x.papeles.length; }).length;
+    toast(sin ? sin + ' papeles sin instrumento: tócalos en la lista o vuelve a «✋ A mano»' : 'Listo. Revisa y pulsa «Subir».', 5000);
+  }
+  $('mnFin').onclick = terminar;
+  $('mnAnt').onclick = function () { aMano(S, n - 1); };
+  $('mnSig').onclick = siguiente;
+  cont.querySelectorAll('[data-mp]').forEach(function (b) { b.onclick = function () {
+    var x = b.dataset.mp;
+    if (!varios) { p.inicio = true; p.ignorar = false; p.papeles = [x]; return siguiente(); }
+    // varios: se marcan y desmarcan sin pasar de página
+    if (!p.inicio || p.ignorar) p.papeles = [];
+    p.inicio = true; p.ignorar = false;
+    var i = p.papeles.indexOf(x); if (i > -1) p.papeles.splice(i, 1); else p.papeles.push(x);
+    var y = cont.querySelector('.mn-lista').scrollTop; aMano(S, n, true); cont.querySelector('.mn-lista').scrollTop = y;
+  }; });
+  if ($('mnVaSig')) $('mnVaSig').onclick = siguiente;
+  cont.querySelectorAll('[data-mn]').forEach(function (b) { b.onclick = function () {
+    var m = b.dataset.mn;
+    if (m === 'sigue') { p.inicio = false; p.papeles = []; p.ignorar = false; return siguiente(); }
+    if (m === 'ignorar') { p.inicio = true; p.ignorar = true; p.papeles = []; return siguiente(); }
+    if (m === 'girar') { p.giro = ((p.giro || 0) + 90) % 360; return aMano(S, n); }
+    if (m === 'partirv' || m === 'unir') { S.partirManual = true; var src = p.src; partirUna(S, src, m === 'unir' ? '' : 'v'); var i = S.P.findIndex(function (x) { return x.src === src; }); return aMano(S, i + 1); }
+    if (m === 'varios') return aMano(S, n, !varios);
+  }; });
+  $('mnOtro').onclick = function () {
+    pedirTexto('Nombre del instrumento', '', 'Por ejemplo «Dulzaina 1ª» o «Clarinete 4º». Quedará en la lista para las siguientes obras.').then(function (v) {
+      v = String(v || '').trim(); if (!v) return;
+      cargando(true, 'Añadiendo…');
+      return api('nuevoPapel', { papel: v, familia: 'Otros' }).then(function (r) {
+        cargando(false); A.papeles = r.papeles; p.inicio = true; p.ignorar = false; p.papeles = [r.papel];
+        toast('«' + r.papel + '» añadido ✓'); siguiente();
+      }).catch(function (e) { cargando(false); toast(e.message === 'Failed to fetch' ? 'Sin conexión' : e.message, 4000); });
+    });
+  };
+}
 function verPaginaGrande(S, n) {
   var dv = $('docVisor'), cont = $('dvHojas'), p = S.P[n - 1] || {};
   cerrarPanel();
@@ -3380,12 +3515,15 @@ function ocr(S) {
     });
   }
   // En el ordenador se leen varias páginas a la vez (en el móvil, una: menos memoria)
-  var pc = window.innerWidth >= 760 && window.matchMedia && matchMedia('(pointer:fine)').matches, N = Math.min(S.paralelo || (pc ? 3 : 1), S.P.length);
+  // tantos lectores como el aparato aguante: núcleos del procesador y memoria
+  var pc = window.innerWidth >= 760 && window.matchMedia && matchMedia('(pointer:fine)').matches;
+  var nucleos = navigator.hardwareConcurrency || 2, mem = navigator.deviceMemory || (pc ? 8 : 3);
+  var N = Math.min(S.paralelo || (pc ? Math.max(2, Math.min(6, nucleos - 1, Math.floor(mem / 1.5))) : (nucleos >= 6 && mem >= 4 ? 2 : 1)), S.P.length);
   var ancho = pc ? 1600 : 1150;
   cargando(true, 'Preparando el lector…');
   cargarTess().then(function () { var L = []; for (var i = 0; i < N; i++) L.push(nuevoLector()); return Promise.all(L); }).then(function (lectores) {
     var k = 0, hechas = 0, t0 = Date.now(), saltadas = 0;
-    S.textos = {}; S.segundo = {};
+    S.textos = {}; S.segundo = {}; S.sinCab = {}; S.sinCabecera = 0; S.altoMusica = {};
     function aviso() {
       var seg = hechas > 3 ? Math.round((Date.now() - t0) / hechas * (S.P.length - hechas) / 1000) : 0;
       cargando(true, 'Leyendo páginas: ' + hechas + ' de ' + S.P.length + (seg > 5 ? ' · quedan unos ' + (seg > 90 ? Math.round(seg / 60) + ' min' : seg + ' s') : '') + '…');
@@ -3400,12 +3538,18 @@ function ocr(S) {
       // Hoja entera sin partir: además de arriba, se lee el centro (o el lado derecho si es apaisada) por si trae un segundo papel
       var entera = !p.mitad && S.buscarDos !== false;
       return enCola(S, function () { return conTiempo(dibujarPag(S, p.n, { ancho: p.corte === 'h' ? Math.round(ancho * 0.75) : ancho, fraccion: p.corte === 'v' ? 0.4 : entera ? 0.66 : 0.24 }), 30000); }).then(function (c) {
+        // Hoja que empieza directamente con música (nada escrito encima del primer pentagrama): es continuación, no hay nada que leer
+        var inf = {};
+        var sinCab = !p.mitad && S.saltarSinCabecera !== false && sinCabecera(c, entera ? c.height / 0.66 : c.height / 0.24, inf);
+        S.altoMusica = S.altoMusica || {}; if (inf.alto != null) S.altoMusica[p.n] = inf.alto;
+        if (sinCab) { S.textos[p.n] = ''; S.sinCab = S.sinCab || {}; S.sinCab[p.n] = 1; S.sinCabecera = (S.sinCabecera || 0) + 1; return; }
         if (!entera) return conTiempo(w.recognize(c), 40000).then(function (r) { S.textos[p.n] = r.data.text || ''; });
         var apaisada = c.width > c.height / 0.66, H = c.height / 0.66;
         var zonas = apaisada ? [[0, 0, c.width / 2, H * 0.24], [c.width / 2, 0, c.width / 2, H * 0.24]] : [[0, 0, c.width, H * 0.24], [0, H * 0.42, c.width, H * 0.22]];
         function trozo(z, marca) { var d = document.createElement('canvas'); d.width = Math.round(z[2]); d.height = Math.round(z[3]); d.getContext('2d').drawImage(c, -z[0], -z[1]); if (c.dataset.pagina) d.dataset.pagina = c.dataset.pagina + (marca || ''); return d; }
         // Solo se lee la segunda zona si hay sitio para otro papel (blanco en medio de la hoja, o columna libre si es apaisada): así no tarda el doble
-        var hueco = apaisada ? true : filasBlancas(trozo([0, H * 0.38, c.width, H * 0.24])) >= 0.15;
+        // apaisada: solo si hay una calle en blanco en el centro (dos papeles uno al lado del otro); si los pentagramas cruzan la hoja, es un solo papel
+        var hueco = apaisada ? columnasBlancas(trozo([c.width * 0.42, H * 0.26, c.width * 0.16, H * 0.38])) >= 0.12 : filasBlancas(trozo([0, H * 0.38, c.width, H * 0.24])) >= 0.15;
         return conTiempo(w.recognize(trozo(zonas[0])), 40000).then(function (r) { S.textos[p.n] = r.data.text || ''; return hueco ? conTiempo(w.recognize(trozo(zonas[1], '-centro')), 40000) : null; })
           .then(function (r) { if (r) { S.segundo = S.segundo || {}; S.segundo[p.n] = { texto: r.data.text || '', corte: apaisada ? 'h' : 'v' }; } });
       });
@@ -3433,7 +3577,7 @@ function ocr(S) {
       if (!hallados) return detectarCortes(S, true);    // no ha leído ningún instrumento: probablemente manuscrito
       pintarAsistente(S);
       var sin = S.P.filter(function (p) { return p.inicio && !p.ignorar && !p.papeles.length; }).length;
-      toast(hallados ? 'Detectados ' + hallados + ' papeles' + (sin ? ' · ' + sin + ' sin asignar: tócalos o usa «Repartir por orden»' : '. Revisa y sube.') + (saltadas ? ' (' + saltadas + ' páginas no se pudieron leer)' : '') : 'No he reconocido instrumentos. Usa «Repartir por orden» o márcalos a mano.', 6000);
+      toast(hallados ? 'Detectados ' + hallados + ' papeles' + (sin ? ' · ' + sin + ' sin asignar: tócalos o usa «✋ A mano»' : '. Revisa y sube.') + (saltadas ? ' (' + saltadas + ' páginas no se pudieron leer)' : '') : 'No he reconocido instrumentos. Usa «Repartir por orden» o márcalos a mano.', 6000);
     });
   }).catch(function () { cargando(false); toast('No se ha podido cargar el lector. Márcalos a mano.', 4500); });
 }
@@ -3442,7 +3586,17 @@ function ocr(S) {
 var MAX_GOOGLE = 60;
 function lectorGoogle(S) {
   if (!navigator.onLine || S.sinGoogle) return Promise.resolve();
-  var dudosas = S.P.filter(function (p) { return !p.mitad && S.textos[p.n] !== undefined && detectarPapeles(S.textos[p.n]) === null && !aprendido(S.textos[p.n]); }).slice(0, MAX_GOOGLE);
+  // Solo se mandan a Google las hojas que parecen el principio de un papel (repiten el título o tienen hueco arriba para él).
+  // Las de continuación no traen el nombre del instrumento: mandarlas solo hacía esperar.
+  function pal(t) { return norm(t || '').toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(function (x) { return x.length >= 4; }); }
+  var tit = pal(S.o && S.o.titulo);
+  function pareceInicio(p) {
+    var a = S.altoMusica && S.altoMusica[p.n];
+    if (a != null && a > 0.13) return true;                     // hueco grande encima de la música: ahí va el título
+    if (a == null) return true;                                  // no se ha podido medir: por si acaso, sí
+    var t = pal(S.textos[p.n]); return tit.length && tit.filter(function (x) { return t.indexOf(x) > -1; }).length / tit.length >= 0.5;
+  }
+  var dudosas = S.P.filter(function (p) { return !p.mitad && !(S.sinCab && S.sinCab[p.n]) && S.textos[p.n] !== undefined && detectarPapeles(S.textos[p.n]) === null && !aprendido(S.textos[p.n]) && pareceInicio(p); }).slice(0, MAX_GOOGLE);
   if (!dudosas.length) return Promise.resolve();
   var k = 0, hechas = 0, roto = false;
   function una() {
@@ -3456,7 +3610,7 @@ function lectorGoogle(S) {
       function (e) { if (/desconocida|NO_ADMIN|Solo la direcci|no ha respondido/i.test((e && e.message) || '')) roto = true; })   // motor antiguo o Google no responde: no se insiste
       .then(function () { hechas++; return una(); });
   }
-  return Promise.all([una(), una(), una()]);
+  return Promise.all([una(), una(), una(), una(), una()]);
 }
 // Lo que Atril aprende de tus correcciones (en este ordenador): una línea de la cabecera → sus papeles
 function lineaClave(l) { return norm(l).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
@@ -3489,16 +3643,19 @@ function aprender(S) {
 // Tras leer: las hojas cuyo centro (o lado derecho) repite el título o trae un instrumento llevan dos papeles → se parten,
 // y el texto leído allí pasa a ser la cabecera de la segunda mitad
 function partirSegunTexto(S) {
+  if (S.partirManual) return 0;          // el director ya ha dicho cuántos papeles hay en cada hoja: no se toca
   var Sg = S.segundo || {}, T = S.textos || {};
   function palabras(t) { return norm(t || '').toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(function (x) { return x.length >= 5; }); }
   var tit = palabras(S.o && S.o.titulo);
   var dos = S.P.filter(function (p) {
     var g = Sg[p.n]; if (p.mitad || !g || !g.texto) return false;
     var arriba = palabras(T[p.n]), centro = palabras(g.texto);
-    var repiteTitulo = centro.some(function (x) { return tit.indexOf(x) > -1 || (arriba.indexOf(x) > -1 && x.length >= 7); });
+    // el título tiene que repetirse casi entero en la segunda mitad (no basta una palabra suelta)
+    function cuantoTitulo(l) { return tit.length ? tit.filter(function (x) { return l.indexOf(x) > -1; }).length / tit.length : 0; }
+    var repiteTitulo = cuantoTitulo(centro) >= 0.6 || (!tit.length && centro.some(function (x) { return arriba.indexOf(x) > -1 && x.length >= 7; }));
     var instr = norm(g.texto).toUpperCase().split(/\n+/).some(function (l) { return l.replace(/[^A-Z ]/g, '').length >= 4 && detectarPapeles(l) !== null; });
     var instrArriba = norm(T[p.n] || '').toUpperCase().split(/\n+/).some(function (l) { return detectarPapeles(l) !== null; });
-    if (g.corte === 'h') return tit.length && centro.some(function (x) { return tit.indexOf(x) > -1; }) && arriba.some(function (x) { return tit.indexOf(x) > -1; }) && instr;
+    if (g.corte === 'h') return tit.length && cuantoTitulo(centro) >= 0.6 && cuantoTitulo(arriba) >= 0.6 && instr;
     return repiteTitulo && (instr || instrArriba);
   });
   if (!dos.length) return 0;
@@ -3627,6 +3784,7 @@ function pintarImport() {
   $('dirCont').innerHTML = '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn linea" id="bImpVolver">‹ Obras</button></div>' +
     '<h2 class="sec">Importar partituras<small>' + total + ' obras · ' + hechas + ' subidas' + (ya ? ' · ' + ya + ' ya estaban' : '') + '</small></h2>' +
     '<p style="margin:0 0 10px;font-size:14px;color:var(--suave,#666)">Revisa el nombre de cada carpeta y de cada obra (puedes cambiarlos). Luego pulsa <b>Siguiente obra</b>: se abre, Atril la lee y la trocea solo, repasas lo que salga en rojo y pulsas <b>Subir</b>. Al terminar vuelves aquí. Puedes dejarlo y seguir otro día.</p>' +
+    '<div class="opciones-fila" style="display:flex;gap:8px;margin:0 0 12px"><button class="btn ' + (!impAMano() ? 'oro' : 'linea') + '" data-impmodo="auto" style="flex:1">✨ Detectar solo</button><button class="btn ' + (impAMano() ? 'oro' : 'linea') + '" data-impmodo="mano" style="flex:1">✋ A mano, hoja por hoja</button></div>' +
     IMP.grupos.map(function (g) {
       var k = gi++;
       return '<div class="tarjeta" style="margin:10px 0;padding:10px 12px"><label style="display:flex;gap:8px;align-items:center"><span style="white-space:nowrap">📁 Carpeta:</span><input data-gen="' + k + '" value="' + esc(g.genero) + '" style="flex:1;padding:8px 10px;border:1px solid var(--linea);border-radius:10px;background:#fff;min-width:0;font-weight:600"></label>' +
@@ -3640,12 +3798,14 @@ function pintarImport() {
     }).join('') +
     '<div class="resumen"><div style="flex:1"><b>' + impQuedan() + '</b> por subir</div><button class="btn oro" id="bImpSig"' + (impQuedan() ? '' : ' disabled') + '>Siguiente obra ›</button></div>';
   $('bImpVolver').onclick = function () { dirObras(); };
+  $('dirCont').querySelectorAll('[data-impmodo]').forEach(function (b) { b.onclick = function () { localStorage.setItem('atril_imp_modo', b.dataset.impmodo); pintarImport(); }; });
   $('dirCont').querySelectorAll('[data-gen]').forEach(function (x) { x.onchange = function () { var g = IMP.grupos[+x.dataset.gen]; g.genero = x.value.trim() || g.genero; g.obras.forEach(function (o) { o.genero = g.genero; }); }; });
   function ob(v) { var a = v.split(':'); return IMP.grupos[+a[0]].obras[+a[1]]; }
   $('dirCont').querySelectorAll('[data-tit]').forEach(function (x) { x.onchange = function () { ob(x.dataset.tit).titulo = x.value.trim() || ob(x.dataset.tit).titulo; }; });
   $('dirCont').querySelectorAll('[data-marca]').forEach(function (x) { x.onchange = function () { ob(x.dataset.marca).marcada = x.checked; pintarImport(); }; });
   $('bImpSig').onclick = function () { impSiguiente(); };
 }
+function impAMano() { return localStorage.getItem('atril_imp_modo') === 'mano'; }
 function impSiguiente() {
   var o = null; IMP.grupos.some(function (g) { return g.obras.some(function (x) { if (x.marcada && x.estado !== 'hecha') { o = x; return true; } }); });
   if (!o) return toast('No queda ninguna obra marcada por subir');
@@ -3657,7 +3817,7 @@ function impSiguiente() {
     if (!obra) return toast('No encuentro la obra recién creada', 4000);
     IMP.actual = o;
     return conFotosEnPdf(o.files, o.titulo).then(function (fs) {
-      if (fs.length === 1) asistente(obra, fs[0], { auto: true }); else variosPdf(obra, fs);
+      if (fs.length === 1) asistente(obra, fs[0], impAMano() ? { mano: true } : { auto: true }); else variosPdf(obra, fs);
     });
   }).catch(function (e) { cargando(false); toast(e.message, 4500); });
 }
@@ -3934,8 +4094,8 @@ function detectarCortes(S, auto, listaTxt) {
       return;
     }
     pintarAsistente(S);
-    toast(auto ? 'No he podido leer los nombres (¿manuscrito?). He encontrado ' + n + ' papeles por la forma de las páginas: dime los instrumentos en orden.' : 'He encontrado ' + n + ' papeles. Revisa los cortes y di los instrumentos en orden.', 7000);
-    if (n) setTimeout(function () { repartirPorOrden(S); }, 500);
+    toast(auto ? 'No he podido leer los nombres (¿manuscrito?). He encontrado ' + n + ' papeles por la forma de las páginas: dime de qué instrumento es cada uno.' : 'He encontrado ' + n + ' papeles. Dime de qué instrumento es cada uno.', 7000);
+    if (n) setTimeout(function () { aMano(S, 1); }, 500);   // ahora se dice a mano de qué instrumento es cada papel
   }).catch(function () { cargando(false); toast('No he podido analizar las páginas', 4000); });
 }
 
