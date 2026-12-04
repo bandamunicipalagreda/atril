@@ -287,6 +287,11 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 .metro .figs button,.metro .comps button{min-width:40px}
 .metro .tramos .nota{vertical-align:-2px}
 .metro .marcar{margin-left:auto}
+.repro.metro.plegado{padding-top:8px;padding-bottom:8px}
+.repro.metro.plegado .play{width:40px;height:40px;font-size:17px}
+.repro.metro.plegado .ppm{font-size:26px}
+.repro.metro.plegado .rt>span{font-size:12px}
+.repro .plegar{font-size:16px}
 .video{display:flex;gap:14px;align-items:center;padding:10px;border-radius:14px;background:var(--crema);margin-top:10px;text-decoration:none;color:inherit}
 .video .play{width:64px;height:44px;border-radius:10px;background:var(--oscuro);display:grid;place-items:center;color:#ffffff;font-size:16px;flex:none}
 .video b{font-size:14.5px;display:block}
@@ -3039,7 +3044,7 @@ var FIG = { c: { q: 0.5, n: 'Corchea' }, n: { q: 1, n: 'Negra' }, np: { q: 1.5, 
 var COMPASES = ['2/4', '3/4', '4/4', '2/2', '3/8', '6/8', '9/8', '12/8', '5/4', '5/8', '7/8'];
 var M = { ctx: null, sonando: false, tramos: [], it: 0, seguido: true, compas: 1, pulso: 0, sub: 0, subdiv: 0, pct: 1, prox: 0, timer: null, toques: [],
   libre: { ppm: 100, figura: 'n', compas: '4/4' } };
-try { var _ml = JSON.parse(localStorage.getItem('atril_metro') || 'null'); if (_ml && _ml.ppm) M.libre = _ml; } catch (e) {}
+try { var _ml = JSON.parse(localStorage.getItem('atril_metro') || 'null'); if (_ml && _ml.ppm) M.libre = _ml; M.mini = !!localStorage.getItem('atril_metro_mini'); } catch (e) {}
 function guardarLibre() { try { localStorage.setItem('atril_metro', JSON.stringify(M.libre)); } catch (e) {} }
 // Dibujo de la figura (no todos los móviles tienen el símbolo de la blanca)
 function notaSvg(f, alto) {
@@ -3078,16 +3083,21 @@ function pintarMetro() {
     '<div class="rt"><div style="display:flex;align-items:center;gap:10px"><span class="ppm"><span class="fig">' + notaSvg(t.figura, 30) + '</span><small>=</small>' +
       (libre ? '<button class="num" id="mNum" aria-label="Escribir la velocidad">' + ppmEfectivo() + '</button>' : ppmEfectivo()) + '</span><span class="luz" id="mLuz"></span></div>' +
     '<span>' + esc(t.nombre || 'Tramo') + ' · ' + textoCompas(t) + ' · compás ' + M.compas + (faltan !== null && faltan <= 4 && faltan > 0 ? ' · cambio en ' + faltan : '') + '</span></div>' +
+    '<button class="cerrar plegar" id="mPlegar" aria-label="' + (M.mini ? 'Mostrar controles' : 'Hacer pequeño') + '">' + (M.mini ? '▴' : '▾') + '</button>' +
     '<button class="cerrar" id="mCerrar" aria-label="Cerrar">✕</button></div>' +
-    (libre ?
+    (M.mini ? '' : (libre ?
       '<div class="r3" style="margin-top:10px"><button data-mv="-5">−5</button><button data-mv="-1">−1</button><button data-mv="1">+1</button><button data-mv="5">+5</button><button id="mMarcar" class="marcar">👆 Marcar</button></div>' +
       '<div class="r3 figs" style="margin-top:8px">' + Object.keys(FIG).map(function (f) { return '<button data-mf="' + f + '" class="' + (t.figura === f ? 'on' : '') + '" aria-label="' + FIG[f].n + '">' + notaSvg(f, 22) + '</button>'; }).join('') + '</div>' +
       '<div class="r3 comps" style="margin-top:8px">' + COMPASES.map(function (c) { return '<button data-mc="' + c + '" class="' + (t.compas === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>'
       : '<div class="tramos">' + M.tramos.map(function (x, i) { return '<button class="' + (i === M.it ? 'on' : '') + '" data-tramo="' + i + '">c.' + x.desde + ' · ' + notaSvg(x.figura || 'n', 15) + '=' + x.ppm + (x.compas ? ' · ' + x.compas : '') + (x.nombre ? ' · ' + esc(x.nombre) : '') + '</button>'; }).join('') + '</div>') +
     '<div class="r3" style="margin-top:8px"><button id="mMenosPct" aria-label="Más lento">− 5 %</button><button id="mPct" class="' + (M.pct !== 1 ? 'on' : '') + '">' + (M.pct === 1 ? (libre ? 'Al 100 %' : 'Tempo original') : 'Al ' + Math.round(M.pct * 100) + ' % · volver') + '</button><button id="mMasPct" aria-label="Más rápido">+ 5 %</button>' +
     '<button id="mSub" class="' + (M.subdiv ? 'on' : '') + '">' + (M.subdiv ? 'Subdivisión en ' + M.subdiv : 'Sin subdivisión') + '</button>' +
-    (M.tramos.length > 1 ? '<button id="mSeguido" class="' + (M.seguido ? 'on' : '') + '">' + (M.seguido ? 'De seguido: cambia solo' : 'Solo este tramo') + '</button>' : '') + '</div>';
+    (M.tramos.length > 1 ? '<button id="mSeguido" class="' + (M.seguido ? 'on' : '') + '">' + (M.seguido ? 'De seguido: cambia solo' : 'Solo este tramo') + '</button>' : '') + '</div>');
+  $('repro').classList.toggle('plegado', !!M.mini);
   $('mCerrar').onclick = cerrarRepro;
+  // ▾ lo deja en una sola línea (sigue sonando) para ver la partitura; ▴ vuelve a sacar los botones
+  $('mPlegar').onclick = function () { M.mini = !M.mini; try { localStorage.setItem('atril_metro_mini', M.mini ? '1' : ''); } catch (e) {} pintarMetro(); };
+  if (M.mini) { $('mPlay').onclick = function () { if (M.sonando) pararMetro(); else arrancarMetro(); pintarMetro(); }; return; }
   $('mPlay').onclick = function () { if (M.sonando) pararMetro(); else arrancarMetro(); pintarMetro(); };
   $('mPct').onclick = function () { M.pct = 1; pintarMetro(); };
   $('mMenosPct').onclick = function () { M.pct = Math.max(0.4, Math.round((M.pct - 0.05) * 100) / 100); pintarMetro(); };
