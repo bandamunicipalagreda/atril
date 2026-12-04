@@ -86,6 +86,39 @@ h2.sec small{font-family:var(--sans);font-size:13px;color:var(--gris);font-weigh
 .lista>.obra:first-child{border-top:0}
 .buscar{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--linea);background:#fff;outline:none;margin-top:18px}
 .tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:18px;margin-bottom:12px}
+/* Mi asistencia */
+.ma-per{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.ma-per button{flex:1;min-width:0;padding:9px 6px;border-radius:12px;border:1px solid var(--linea);background:var(--papel);font:600 13.5px var(--sans);color:var(--texto)}
+.ma-per button.on{background:var(--negro,#1c1b16);color:var(--oro2,#e3d49b);border-color:transparent}
+.ma-res{display:flex;gap:10px}
+.ma-res .tarjeta{flex:1;text-align:center;padding:16px 10px;margin:0}
+.ma-anillo{width:96px;height:96px;margin:0 auto 6px;position:relative}
+.ma-anillo svg{transform:rotate(-90deg)}
+.ma-anillo b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 24px var(--serif)}
+.ma-res .n{font:600 17px var(--serif)}.ma-res .t{font-size:12.5px;color:var(--gris);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-weight:600}
+.ma-mes{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ma-mes b{font:600 19px var(--serif)}
+.ma-mes button{width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);background:var(--papel);font-size:20px;color:var(--texto)}
+.ma-mes button[disabled]{opacity:.3}
+.ma-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.ma-cal .ds{font-size:11px;color:var(--gris);font-weight:600;padding:4px 0}
+.ma-cal .d{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13.5px;position:relative;color:var(--texto)}
+.ma-cal .d.hoy{box-shadow:inset 0 0 0 1.5px var(--oro,#c9b46a)}
+.ma-cal .d.fue{background:#e3eedb;color:#2f4a17;font-weight:700}
+.ma-cal .d.falto{background:#f6e1dd;color:#8c2a1e;font-weight:700}
+.ma-cal .d.mixto{background:linear-gradient(135deg,#e3eedb 50%,#f6e1dd 50%);font-weight:700}
+.ma-cal .d i{display:flex;gap:2px;margin-top:2px;font-style:normal}
+.ma-cal .d i u{width:5px;height:5px;border-radius:50%;text-decoration:none}
+.ma-cal .d i u.a{background:#8a6d1e}.ma-cal .d i u.e{background:#2c5282}
+.ma-ley{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--gris);margin-top:12px}
+.ma-ley span{display:inline-flex;align-items:center;gap:5px}.ma-ley q{quotes:none;width:13px;height:13px;border-radius:4px;display:inline-block}
+.ma-ley u{width:7px;height:7px;border-radius:50%;display:inline-block}
+.ma-fila{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--linea)}
+.ma-fila:first-child{border-top:0}
+.ma-fila .fe{width:44px;text-align:center;flex:none}.ma-fila .fe b{display:block;font:600 20px var(--serif);line-height:1}.ma-fila .fe span{font-size:11px;color:var(--gris);text-transform:uppercase}
+.ma-fila .q{flex:1;min-width:0}.ma-fila .q b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ma-fila .q span{font-size:12.5px;color:var(--gris)}
+.ma-fila .si{color:var(--verde);font-weight:700;font-size:13px;white-space:nowrap}.ma-fila .no{color:var(--rojo);font-weight:700;font-size:13px;white-space:nowrap}
+.ma-priv{font-size:12.5px;color:var(--gris);text-align:center;margin:16px 10px 6px;line-height:1.5}
 .tarjeta h4{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:8px}
 .tarjeta p{font-size:14.5px;line-height:1.6;color:#404346;white-space:pre-line}
 .dato{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:14.5px}
@@ -251,6 +284,46 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 /* Paneles */
+/* ---- Modo concierto ---- */
+.esc-tabs{display:flex;gap:6px;background:rgba(0,0,0,.05);border-radius:14px;padding:4px;margin:16px 0 4px}
+.esc-tabs button{flex:1;border:0;border-radius:11px;padding:11px 8px;background:none;font:600 14.5px var(--sans);color:var(--texto)}
+.esc-tabs button.on{background:var(--papel);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.esc-tabs button.esc{background:linear-gradient(135deg,#1c1b16,#3a3628);color:#e3d49b}
+.escena{position:fixed;inset:0;z-index:25;background:radial-gradient(120% 80% at 50% 18%,#3a3527 0%,#1c1b16 55%,#0f0e0b 100%);color:#f7f4ec;display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch}
+.escena .esc-x{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(227,212,155,.3);background:rgba(0,0,0,.25);color:#e3d49b;font-size:22px;z-index:2}
+.escena .esc-cab{text-align:center;padding:calc(46px + env(safe-area-inset-top)) 24px 10px}
+.escena .esc-logo{width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(227,212,155,.35));animation:escLogo 1.1s cubic-bezier(.2,.7,.2,1) both}
+.escena .esc-k{font:600 11.5px var(--sans);letter-spacing:.32em;color:#c9b46a;margin-top:14px;animation:escSube .7s .35s both}
+.escena h1{font:600 38px/1.08 var(--serif);margin:8px 0 6px;color:#f7f4ec;animation:escSube .8s .45s both;text-wrap:balance}
+.escena .esc-q{color:#d9d3c2;font-size:14.5px;animation:escSube .8s .55s both}
+.escena .esc-raya{width:120px;height:1px;background:linear-gradient(90deg,transparent,#c9b46a,transparent);margin:18px auto 6px;animation:escRaya .9s .6s both}
+.escena .esc-l{padding:6px 18px calc(26px + env(safe-area-inset-bottom));max-width:620px;width:100%;margin:0 auto}
+.escena .esc-l p{text-align:center;font-size:13px;color:#a7a08c;margin:0 0 10px;animation:escSube .6s .7s both}
+.esc-o{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 14px;margin-bottom:8px;border-radius:16px;border:1px solid rgba(227,212,155,.16);background:rgba(255,255,255,.04);color:#f7f4ec;animation:escSube .5s both}
+.esc-o:active{background:rgba(227,212,155,.12)}
+.esc-o .n{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(227,212,155,.45);display:flex;align-items:center;justify-content:center;font:600 16px var(--serif);color:#e3d49b}
+.esc-o .t{flex:1;min-width:0}.esc-o .t b{display:block;font:600 18px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.esc-o .t span{font-size:12.5px;color:#a7a08c}
+.esc-o .f{color:#c9b46a;font-size:20px}
+.esc-o.sin{opacity:.5}
+.esc-listo{text-align:center;font-size:12.5px;color:#8f8a76;margin-top:12px}
+@keyframes escLogo{0%{opacity:0;filter:blur(14px) drop-shadow(0 0 0 rgba(227,212,155,0));transform:scale(.92)}100%{opacity:1;filter:blur(0) drop-shadow(0 0 28px rgba(227,212,155,.35));transform:none}}
+@keyframes escSube{0%{opacity:0;transform:translateY(10px);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes escRaya{0%{opacity:0;width:0}100%{opacity:1;width:120px}}
+@media (prefers-reduced-motion:reduce){.escena *{animation:none!important}}
+@media (orientation:landscape) and (max-height:560px){.escena .esc-cab{padding-top:16px}.escena .esc-logo{width:70px;height:70px}.escena h1{font-size:28px}}
+.esc-panel{position:fixed;top:0;bottom:0;left:0;width:min(330px,80vw);z-index:24;background:rgba(22,21,17,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f7f4ec;
+  display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);box-shadow:8px 0 30px rgba(0,0,0,.35)}
+.esc-panel.ver{transform:none}
+.esc-panel h4{font:600 11px var(--sans);letter-spacing:.24em;color:#c9b46a;margin:4px 6px 2px}
+.esc-panel .tt{font:600 19px var(--serif);margin:0 6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esc-panel .ls{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.esc-panel .esc-o{padding:10px;margin-bottom:6px;animation:none;background:rgba(255,255,255,.05)}
+.esc-panel .esc-o .t b{font-size:16px}.esc-panel .esc-o .n{width:28px;height:28px;font-size:14px}
+.esc-panel .esc-o.ahora{background:rgba(227,212,155,.2);border-color:#c9b46a}
+.esc-panel .esc-o.sig .f::after{content:' siguiente';font-size:11px;letter-spacing:.06em}
+.esc-panel .pie{display:flex;gap:6px;margin-top:8px}
+.esc-panel .pie button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(227,212,155,.25);background:rgba(0,0,0,.2);color:#e3d49b;font:600 13px var(--sans)}
+.esc-velo{position:fixed;inset:0;z-index:23;background:transparent}
 .velo{position:fixed;inset:0;background:rgba(17,18,18,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .panel{background:var(--papel);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:sube .22s ease}
 @keyframes sube{from{transform:translateY(30px);opacity:.4}}
@@ -549,11 +622,15 @@ nav button.com.on{background:linear-gradient(135deg,#4f5458,#3d4044);color:#f3df
   <section id="vNoticias" class="oculto"></section>
   <section id="vAfin" class="oculto"></section>
   <section id="vPerfil" class="oculto"></section>
+  <section id="vAsis" class="oculto"></section>
   <section id="vDir" class="oculto"></section>
 </div>
 
 <!-- VISOR -->
 <div class="docvisor oculto" id="docVisor"><div class="dv-barra"><button class="icono" id="dvCerrar" aria-label="Volver">‹</button><div class="dv-tit"><b id="dvTit"></b><span id="dvSub"></span></div><button class="icono dvz" id="dvMenos" aria-label="Reducir">−</button><span id="dvZnivel" class="dvzn">100 %</span><button class="icono dvz" id="dvMas" aria-label="Ampliar">＋</button><button class="icono" id="dvDescargar" aria-label="Descargar">⤓</button></div><div class="dv-hojas" id="dvHojas"></div></div>
+<div class="escena oculto" id="escena"></div>
+<div class="esc-velo oculto" id="escVelo"></div>
+<div class="esc-panel" id="escPanel" aria-hidden="true"></div>
 <div class="visor oculto" id="visor">
   <div class="barra"><button class="icono" id="bCerrar" aria-label="Volver">‹</button><div class="tit"><b id="vTit"></b><span id="vSub"></span></div><button class="icono" id="bPasar" aria-label="Cómo pasar las hojas">↔</button><button class="icono" id="bNoche" aria-label="Papel cálido">◐</button><button class="icono" id="bActuacion" aria-label="Modo actuación">⛶</button><button class="icono" id="bCompartir" aria-label="Imprimir o enviar">⇪</button></div>
   <div class="flotante"><button id="fEscribir" class="ancho" aria-label="Escribir">✎ Escribir</button><button id="fPasar" aria-label="Cómo pasar las hojas">↔</button><button id="fNoche" aria-label="Papel cálido">◐</button><button id="fSalir" aria-label="Salir de pantalla completa">✕</button></div>
@@ -841,7 +918,9 @@ function elegirMisHojas(o) {
         return sel.reduce(function (pr, h) {
           return pr.then(function () {
             return (docs[h.parte] ? Promise.resolve(docs[h.parte]) : PDFLib.PDFDocument.load(h.bytes, { ignoreEncryption: true }).then(function (d) { docs[h.parte] = d; return d; }))
-              .then(function (d) { return nuevo.copyPages(d, [h.pagina]); }).then(function (pg) { nuevo.addPage(pg[0]); });
+              .then(function (d) { return nuevo.copyPages(d, [h.pagina]); })
+              .catch(function () { return paginasComoImagen(h.bytes).then(function (d2) { docs[h.parte] = d2; return nuevo.copyPages(d2, [h.pagina]); }); })
+              .then(function (pg) { nuevo.addPage(pg[0]); });
           });
         }, Promise.resolve()).then(function () { return nuevo.save(); });
       });
@@ -1109,8 +1188,9 @@ function ir(v) {
   if (v === 'vInicio') marcarAvisosVistos('mensajes');
   if (v === 'vCal') marcarAvisosVistos('urgentes');
   if (v !== 'vAfin' && typeof pararAfinador === 'function') { pararAfinador(); pararTono(); }
-  ['vHome', 'vGuia', 'vCal', 'vInicio', 'vPrograma', 'vNoticias', 'vBiblio', 'vAfin', 'vPerfil', 'vDir'].forEach(function (x) { $(x).classList.toggle('oculto', x !== v); });
+  ['vHome', 'vGuia', 'vCal', 'vInicio', 'vPrograma', 'vNoticias', 'vBiblio', 'vAfin', 'vPerfil', 'vDir', 'vAsis'].forEach(function (x) { $(x).classList.toggle('oculto', x !== v); });
   if (v === 'vGuia') pintarGuia();
+  if (v === 'vAsis') abrirMiAsistencia();
   if (v === 'vHome') pintarPortada();
   marcarNav(); window.scrollTo(0, 0);
   if (v === 'vDir') abrirDireccion();
@@ -1310,7 +1390,9 @@ function pintarCalendario() {
 }
 function abrirPrograma(id) {
   var p = D.programas.find(function (x) { return x.id === id; }); if (!p) return ir('vCal');
-  $('vPrograma').innerHTML = cabCom(p.titulo, esc(cuando(p)), 'vCal') + '<main>' + bannerUrgente(p, false) +
+  var conEscena = p.tipo !== 'Ensayo' && p.obras.some(function (x) { return obra(x); });
+  $('vPrograma').innerHTML = cabCom(p.titulo, esc(cuando(p)), 'vCal') + '<main>' +
+    (conEscena ? '<div class="esc-tabs"><button class="on">Programa</button><button class="esc" data-escena="' + p.id + '">✦ Modo concierto</button></div>' : '') + bannerUrgente(p, false) +
     (bloqueCita(p) ? '<div class="tarjeta" style="margin-top:16px">' + bloqueCita(p) + '</div>' : '') + (p.pedirConfirmacion && p.fecha >= hoyIso() ? '<div class="lista" style="margin-top:16px">' + bloqueVienes(p) + '</div>' : '') +
     '<h2 class="sec">Obras <small>' + p.obras.length + '</small></h2><div class="lista">' +
     (p.obras.map(obra).filter(Boolean).map(function (o) { return filaObra(o, p.id); }).join('') || '<div class="vacio">Sin obras</div>') + '</div>' +
@@ -1513,6 +1595,88 @@ var GUIA_DIR = { t: 'Para el director y los administradores', p: [
   '<b>Aviso urgente:</b> desde el próximo programa, botón <b>⚠ Aviso urgente</b>. Puedes poner varios; se borran solos al día siguiente.',
   '<b>Músicos:</b> se dan de alta en la hoja de Google (pestaña Usuarios) y luego menú <b>🎼 Atril → Preparar la hoja</b>. En la app les mandas el código por WhatsApp, les asignas papeles y cambias su rol o cargo.',
   'Quien tenga el cargo <b>Dirección musical</b> ve la pestaña «Director»; los demás administradores, «Administrador». Pueden hacer lo mismo.'] };
+/* ---- Mi asistencia (perfil): sale de lo que marca el director en A tempo. Solo la ve cada músico ---- */
+var MA = { per: 'sem', mes: null, filtro: 'todo' };
+function diaLocal(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function abrirMiAsistencia(forzar) {
+  var g = null; try { g = JSON.parse(localStorage.getItem('atril_miasis') || 'null'); } catch (e) {}
+  if (g && g.u === (yo() && yo().id)) MA.datos = g.d; else MA.datos = null;
+  pintarMiAsistencia(!MA.datos);
+  api('miAsistencia', { forzar: !!forzar }).then(function (r) {
+    if (r.asistencia) { MA.datos = r.asistencia; try { localStorage.setItem('atril_miasis', JSON.stringify({ u: yo().id, d: r.asistencia })); } catch (e) {} MA.motivo = ''; }
+    else MA.motivo = r.motivo || 'noResponde';
+    if (vista === 'vAsis') pintarMiAsistencia(false);
+  }).catch(function () { MA.motivo = MA.datos ? '' : 'sinRed'; if (vista === 'vAsis') pintarMiAsistencia(false); });
+}
+function periodoMA(per) {
+  var h = new Date(), y = h.getFullYear(), m = h.getMonth();
+  if (per === 'sem') return { ini: m < 6 ? y + '-01-01' : y + '-07-01', fin: m < 6 ? y + '-06-30' : y + '-12-31', txt: (m < 6 ? '1.er' : '2.º') + ' semestre ' + y };
+  if (per === 'anio') return { ini: y + '-01-01', fin: y + '-12-31', txt: 'Año ' + y };
+  return { ini: '0000', fin: '9999', txt: 'Desde que hay datos' };
+}
+function anilloMA(si, total, color) {
+  var p = total ? si / total : 0, r = 42, c = 2 * Math.PI * r;
+  return '<div class="ma-anillo"><svg width="96" height="96"><circle cx="48" cy="48" r="' + r + '" fill="none" stroke="#ebe6d8" stroke-width="9"/>' +
+    '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg><b>' + (total ? Math.round(p * 100) + '%' : '—') + '</b></div>';
+}
+function pintarMiAsistencia(cargandoAhora) {
+  var d = MA.datos, P = periodoMA(MA.per), cabe = cab('Mi asistencia', 'Solo la ves tú', 'vPerfil');
+  if (!d) {
+    var msg = cargandoAhora ? '<div class="vacio">Cargando tu asistencia…</div>' :
+      MA.motivo === 'noEsta' ? '<div class="vacio">Todavía no tienes asistencia apuntada. Cuando el director pase lista en un ensayo o una actuación, te saldrá aquí.</div>' :
+      MA.motivo === 'sinConexion' ? '<div class="vacio">Tu asistencia aún no está disponible: falta unir Atril con la app de asistencia del director.</div>' :
+      '<div class="vacio">No se ha podido cargar. Revisa la conexión y vuelve a entrar.</div>';
+    $('vAsis').innerHTML = cabe + '<main>' + msg + '</main>'; return;
+  }
+  var en = function (x) { return x.f >= P.ini && x.f <= P.fin; };
+  var acts = d.acts.filter(en), ens = d.ens.filter(en);
+  var sa = acts.filter(function (x) { return x.fue; }).length, se = ens.filter(function (x) { return x.fue; }).length;
+  // calendario: mes elegido (por defecto, el del último evento del periodo, o el actual)
+  var todos = acts.map(function (x) { return Object.assign({ k: 'a' }, x); }).concat(ens.map(function (x) { return Object.assign({ k: 'e' }, x); }))
+    .sort(function (a, b) { return b.f.localeCompare(a.f); });
+  if (!MA.mes || MA.mes < P.ini.slice(0, 7) || MA.mes > P.fin.slice(0, 7)) {
+    var hm = diaLocal().slice(0, 7); MA.mes = todos.length ? (todos[0].f.slice(0, 7) > hm ? hm : todos[0].f.slice(0, 7)) : hm;
+  }
+  var primero = todos.length ? todos[todos.length - 1].f.slice(0, 7) : MA.mes, ultimo = diaLocal().slice(0, 7);
+  var minMes = P.ini === '0000' ? primero : (P.ini.slice(0, 7) > primero ? P.ini.slice(0, 7) : primero), maxMes = P.fin === '9999' || P.fin.slice(0, 7) > ultimo ? ultimo : P.fin.slice(0, 7);
+  var y = +MA.mes.slice(0, 4), m = +MA.mes.slice(5, 7) - 1, d1 = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate(), hueco = (d1.getDay() + 6) % 7;
+  var porDia = {}; todos.forEach(function (x) { if (x.f.slice(0, 7) === MA.mes) (porDia[+x.f.slice(8)] = porDia[+x.f.slice(8)] || []).push(x); });
+  var hoyTxt = diaLocal(), cel = '';
+  ['L', 'M', 'X', 'J', 'V', 'S', 'D'].forEach(function (x) { cel += '<div class="ds">' + x + '</div>'; });
+  for (var i = 0; i < hueco; i++) cel += '<div></div>';
+  for (var dd = 1; dd <= dias; dd++) {
+    var l = porDia[dd] || [], f = MA.mes + '-' + (dd < 10 ? '0' : '') + dd, cls = '';
+    if (l.length) { var fu = l.filter(function (x) { return x.fue; }).length; cls = fu === l.length ? 'fue' : fu ? 'mixto' : 'falto'; }
+    cel += '<div class="d ' + cls + (f === hoyTxt ? ' hoy' : '') + '"' + (l.length ? ' title="' + esc(l.map(function (x) { return (x.k === 'a' ? 'Actuación' : 'Ensayo') + ' · ' + x.l + (x.fue ? ' · fuiste' : ' · faltaste'); }).join('\n')) + '"' : '') + '>' + dd +
+      (l.length ? '<i>' + l.map(function (x) { return '<u class="' + x.k + '"></u>'; }).join('') + '</i>' : '') + '</div>';
+  }
+  var nombreMes = MESES_L[m].charAt(0).toUpperCase() + MESES_L[m].slice(1) + ' ' + y;
+  var lista = todos.filter(function (x) { return MA.filtro === 'todo' || x.k === MA.filtro; });
+  var filas = lista.map(function (x) {
+    var fe = new Date(x.f + 'T12:00:00');
+    return '<div class="ma-fila"><div class="fe"><b>' + fe.getDate() + '</b><span>' + MESES[fe.getMonth()] + '</span></div><div class="q"><b>' + esc(x.k === 'a' ? (x.t || 'Actuación') : 'Ensayo') + '</b><span>' + esc(x.l || '') + ' · ' + fe.getFullYear() + '</span></div>' +
+      (x.fue ? '<span class="si">✓ Fuiste</span>' : '<span class="no">✗ Faltaste</span>') + '</div>';
+  }).join('');
+  $('vAsis').innerHTML = cabe + '<main>' +
+    '<div class="ma-per">' + [['sem', 'Este semestre'], ['anio', 'Este año'], ['todo', 'Todo']].map(function (x) { return '<button data-maper="' + x[0] + '" class="' + (MA.per === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="ma-res"><div class="tarjeta"><div class="t">Actuaciones</div>' + anilloMA(sa, acts.length, '#8a6d1e') + '<div class="n">' + sa + ' de ' + acts.length + '</div><small style="color:var(--gris)">' + (acts.length - sa) + ' faltas</small></div>' +
+    '<div class="tarjeta"><div class="t">Ensayos</div>' + anilloMA(se, ens.length, '#2c5282') + '<div class="n">' + se + ' de ' + ens.length + '</div><small style="color:var(--gris)">' + (ens.length - se) + ' faltas</small></div></div>' +
+    '<p style="text-align:center;font-size:13px;color:var(--gris);margin:10px 0 0">' + esc(P.txt) + (MA.per === 'todo' && d.desde ? ' · desde ' + new Date(d.desde + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '</p>' +
+    '<h2 class="sec">Mi calendario</h2><div class="tarjeta"><div class="ma-mes"><button data-mames="-1"' + (MA.mes <= minMes ? ' disabled' : '') + ' aria-label="Mes anterior">‹</button><b>' + esc(nombreMes) + '</b><button data-mames="1"' + (MA.mes >= maxMes ? ' disabled' : '') + ' aria-label="Mes siguiente">›</button></div>' +
+    '<div class="ma-cal">' + cel + '</div>' +
+    '<div class="ma-ley"><span><q style="background:#e3eedb"></q>Fuiste</span><span><q style="background:#f6e1dd"></q>Faltaste</span><span><u style="background:#8a6d1e"></u>Actuación</span><span><u style="background:#2c5282"></u>Ensayo</span></div></div>' +
+    '<h2 class="sec">Una a una <small>' + lista.length + '</small></h2>' +
+    '<div class="ma-per">' + [['todo', 'Todo'], ['a', 'Actuaciones'], ['e', 'Ensayos']].map(function (x) { return '<button data-mafil="' + x[0] + '" class="' + (MA.filtro === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="tarjeta" style="padding:4px 16px">' + (filas || '<div class="vacio" style="margin:12px 0">Nada en este periodo.</div>') + '</div>' +
+    '<p class="ma-priv">🔒 Solo lo ves tú. Sale de la lista que pasa el director en la app de asistencia.<br>Si ves algo que no cuadra, díselo al director.</p>' +
+    '<div style="text-align:center;margin-bottom:24px"><button class="btn linea" id="bMaAct">↻ Actualizar</button></div></main>';
+  $('vAsis').querySelectorAll('[data-maper]').forEach(function (b) { b.onclick = function () { MA.per = b.dataset.maper; MA.mes = null; pintarMiAsistencia(false); }; });
+  $('vAsis').querySelectorAll('[data-mafil]').forEach(function (b) { b.onclick = function () { MA.filtro = b.dataset.mafil; pintarMiAsistencia(false); }; });
+  $('vAsis').querySelectorAll('[data-mames]').forEach(function (b) { b.onclick = function () {
+    var dd = new Date(y, m + (+b.dataset.mames), 1); MA.mes = dd.getFullYear() + '-' + ('0' + (dd.getMonth() + 1)).slice(-2); pintarMiAsistencia(false);
+  }; });
+  $('bMaAct').onclick = function () { toast('Actualizando…'); abrirMiAsistencia(true); };
+}
 function pintarGuia() {
   var l = GUIA.slice(); if (esJunta() || esAdmin()) l.push(GUIA_JUNTA); if (esAdmin()) l.push(GUIA_DIR);
   $('vGuia').innerHTML = cab('Guía de uso', 'Todo lo que puedes hacer con Atril', 'vPerfil') + '<main>' +
@@ -1762,6 +1926,7 @@ function pintarPerfil() {
     (!FB.apiKey ? '' : '<h2 class="sec">Avisos</h2><div class="tarjeta">' + (avisosActivos() ? '<div class="dato"><b>🔔 Activados en este aparato</b><span>ensayos, cambios y obras nuevas</span></div>' +
       '<button class="btn linea ancho" id="pProbarAvisos" style="margin-top:10px">Probar: enviarme un aviso</button><button class="btn linea ancho" id="pQuitarAvisos" style="margin-top:8px">Desactivar en este aparato</button>' :
       '<p>Te avisamos el día del ensayo, si cambia algo y cuando hay obras nuevas, aunque no tengas Atril abierto.</p><button class="btn negro ancho" id="pActAvisos" style="margin-top:12px">🔔 Activar avisos</button>') + '</div>') +
+    '<h2 class="sec">Mi asistencia</h2><button class="noticia vacia" data-ir="vAsis" style="text-align:left;border-style:solid;color:var(--texto)"><b>📅 Mi calendario de asistencia</b><br><small style="color:#8a8e93">Las actuaciones y ensayos a los que has ido y a los que has faltado. Solo lo ves tú.</small></button>' +
     '<h2 class="sec">Ayuda</h2><button class="noticia vacia" data-ir="vGuia" style="text-align:left;border-style:solid;color:var(--texto)"><b>📖 Guía de uso</b><br><small style="color:#8a8e93">Todo lo que puedes hacer con Atril, paso a paso, y el vídeo</small></button>' +
     '<h2 class="sec">Sugerencias</h2><div class="tarjeta"><p>¿Algo no funciona o se te ocurre una mejora? Cuéntaselo a la dirección.</p><button class="btn linea ancho" id="bSugerir" style="margin-top:12px">Enviar una sugerencia</button></div>' +
     '<h2 class="sec">Sesión</h2><div class="tarjeta"><p style="font-size:13.5px;color:var(--gris);margin:0 2px 12px">Tienes <b id="pAlm">…</b> guardadas en este móvil para usarlas sin internet.</p>' +
@@ -1978,6 +2143,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 function abrirObra(id, idParte, ctx) {
   obraActual = obra(id); if (!obraActual) return;
   progCtx = null;
+  if (ESC) { ESC.actual = id; if (!ctx) ctx = ESC.prog.id; }
   if (ctx) { var pr = D.programas.find(function (x) { return x.id === ctx; }); if (pr) { var ids = pr.obras.filter(function (x) { return obra(x); }); progCtx = { prog: pr, ids: ids, i: ids.indexOf(id) }; } }
   pedirPantallaEncendida();
   cerrarRepro();
@@ -2422,6 +2588,82 @@ function finTrazo() {
 }
 $('hojas').addEventListener('pointerup', finTrazo); $('hojas').addEventListener('pointercancel', finTrazo);
 
+/* =================== Modo concierto ===================
+   Portada a pantalla completa (logo, nombre y repertorio en el orden del director), cada obra a pantalla completa
+   con las anotaciones y la forma de pasar de cada músico, y un toque en el centro abre la lista para saltar a cualquiera. */
+var ESC = null;
+function abrirEscena(idProg) {
+  var p = D.programas.find(function (x) { return x.id === idProg; }); if (!p) return;
+  ESC = { prog: p, ids: p.obras.filter(function (x) { return obra(x); }), actual: null };
+  entrarPantallaCompleta(); pedirPantallaEncendida();
+  pintarEscena();
+  $('escena').classList.remove('oculto'); $('escena').scrollTop = 0;
+  precargarEscena();
+}
+function pintarEscena() {
+  var p = ESC.prog, d = fecha(p.fecha);
+  var cuandoTxt = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + (p.hora ? ' · ' + p.hora : '') + (p.lugar ? ' · ' + p.lugar : '');
+  $('escena').innerHTML = '<button class="esc-x" id="escSalir" aria-label="Salir">✕</button>' +
+    '<div class="esc-cab"><img class="esc-logo" src="' + LOGO_BANDA + '" alt=""><div class="esc-k">' + esc((D.banda || 'Banda Municipal').toUpperCase()) + '</div>' +
+    '<h1>' + esc(p.titulo) + '</h1><div class="esc-q">' + esc(cuandoTxt.charAt(0).toUpperCase() + cuandoTxt.slice(1)) + '</div><div class="esc-raya"></div></div>' +
+    '<div class="esc-l"><p>Repertorio · toca una obra para empezar</p>' + ESC.ids.map(function (id, i) { return filaEscena(id, i, false); }).join('') +
+    '<div class="esc-listo" id="escListo">Preparando las partituras…</div></div>';
+  $('escSalir').onclick = salirEscena;
+  $('escena').querySelectorAll('[data-esco]').forEach(function (b, i) { b.style.animationDelay = (0.75 + Math.min(i, 8) * 0.06) + 's'; b.onclick = function () { escenaObra(b.dataset.esco); }; });
+}
+function filaEscena(id, i, enPanel) {
+  var o = obra(id), mias = partesMias(o), ahora = ESC.actual === id, sig = ESC.actual && ESC.ids.indexOf(ESC.actual) + 1 === i;
+  return '<button class="esc-o' + (mias.length ? '' : ' sin') + (enPanel && ahora ? ' ahora' : '') + (enPanel && sig ? ' sig' : '') + '" data-esco="' + id + '"><span class="n">' + (i + 1) + '</span><span class="t"><b>' + esc(o.titulo) + '</b><span>' +
+    esc(mias.length ? (ahora ? 'Ahora' : [o.compositor].filter(Boolean).join('') || mias[0].papeles.join(', ')) : 'Sin papel para ti') + '</span></span><span class="f">' + (enPanel && ahora ? '♪' : '›') + '</span></button>';
+}
+// Descarga ya todos los papeles del concierto, para que cambiar de obra sea al momento y sin internet
+function precargarEscena() {
+  var l = []; ESC.ids.forEach(function (id) { var o = obra(id), m = partesMias(o); var e = elegidos()[o.id]; var pa = (e && o.partes.find(function (x) { return x.id === e; })) || m[0]; if (pa) l.push(pa); });
+  var hechas = 0, esc0 = ESC;
+  (function sig() {
+    if (ESC !== esc0) return;
+    if (!l.length) { if ($('escListo')) $('escListo').textContent = hechas ? '✓ ' + hechas + (hechas === 1 ? ' partitura lista' : ' partituras listas') + ', también sin internet' : ''; return; }
+    bytesParte(l.shift()).then(function () { hechas++; }, function () {}).then(sig);
+  })();
+}
+function escenaObra(id) {
+  ESC.actual = id; cerrarPanelEscena();
+  $('visor').classList.add('actuacion', 'en-escena'); entrarPantallaCompleta(); pedirPantallaEncendida();
+  abrirObra(id, null, ESC.prog.id);
+  $('escena').classList.add('oculto');
+  if (!localStorage.getItem('atril_esc_ayuda')) { localStorage.setItem('atril_esc_ayuda', '1'); setTimeout(function () { toast('Toca a los lados para pasar página y en el centro para ver la lista de obras', 5000); }, 900); }
+}
+function abrirPanelEscena() {
+  if (!ESC) return;
+  var p = ESC.prog;
+  $('escPanel').innerHTML = '<h4>MODO CONCIERTO</h4><div class="tt">' + esc(p.titulo) + '</div><div class="ls">' + ESC.ids.map(function (id, i) { return filaEscena(id, i, true); }).join('') + '</div>' +
+    '<div class="pie"><button id="escPortada">⌂ Portada</button><button id="escFin">Salir</button></div>';
+  $('escPanel').querySelectorAll('[data-esco]').forEach(function (b) { b.onclick = function () { if (b.dataset.esco === ESC.actual) return cerrarPanelEscena(); escenaObra(b.dataset.esco); }; });
+  $('escPortada').onclick = volverPortadaEscena; $('escFin').onclick = salirEscena;
+  $('escPanel').classList.add('ver'); $('escPanel').setAttribute('aria-hidden', 'false'); $('escVelo').classList.remove('oculto');
+  var a = $('escPanel').querySelector('.ahora'); if (a) a.scrollIntoView({ block: 'center' });
+}
+function cerrarPanelEscena() { $('escPanel').classList.remove('ver'); $('escPanel').setAttribute('aria-hidden', 'true'); $('escVelo').classList.add('oculto'); }
+$('escVelo').onclick = cerrarPanelEscena;
+function cerrarVisorEscena() {
+  // cierra la partitura sin salir de la pantalla completa
+  salirAnot(true); cerrarRepro(); docActual = null; maqId++; renderId++;
+  $('visor').classList.add('oculto'); $('visor').classList.remove('en-escena', 'controles'); $('hojas').innerHTML = '';
+}
+function volverPortadaEscena() {
+  cerrarPanelEscena(); cerrarVisorEscena(); $('visor').classList.remove('actuacion');
+  pintarEscena(); precargarEscena(); $('escena').classList.remove('oculto'); pedirPantallaEncendida();
+}
+function salirEscena() {
+  var id = ESC && ESC.prog.id;
+  cerrarPanelEscena(); ESC = null;
+  if (!$('visor').classList.contains('oculto')) { $('visor').classList.remove('en-escena'); $('bCerrar').click(); }
+  $('escena').classList.add('oculto'); salirPantallaCompleta(); soltarPantalla();
+  if (id && vista === 'vPrograma') abrirPrograma(id);
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-escena]'); if (b) abrirEscena(b.dataset.escena); });
+// La pantalla nunca se apaga mientras está en modo concierto (también si el móvil la suelta al volver de otra app)
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ESC) pedirPantallaEncendida(); });
 /* =================== Modo noche y modo actuación =================== */
 if (localStorage.getItem('atril_noche') === '1') $('visor').classList.add('noche');
 function alternarNoche() { var on = $('visor').classList.toggle('noche'); localStorage.setItem('atril_noche', on ? '1' : '0'); toast(on ? 'Papel cálido: menos brillo ◐' : 'Papel blanco'); }
@@ -2437,7 +2679,7 @@ function salirPantallaCompleta() {
   if (!pantallaCompleta) return; pantallaCompleta = false;
   try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
 }
-function onPantallaCompleta() { if (!document.fullscreenElement && !document.webkitFullscreenElement && pantallaCompleta) { pantallaCompleta = false; $('visor').classList.remove('actuacion'); remaquetar(); } }
+function onPantallaCompleta() { if (!document.fullscreenElement && !document.webkitFullscreenElement && pantallaCompleta) { pantallaCompleta = false; if (!ESC) $('visor').classList.remove('actuacion'); remaquetar(); } }
 document.addEventListener('fullscreenchange', onPantallaCompleta); document.addEventListener('webkitfullscreenchange', onPantallaCompleta);
 function ponerPantallaCompleta(aviso) {
   $('visor').classList.add('actuacion'); entrarPantallaCompleta(); pedirPantallaEncendida(); remaquetar();
@@ -2446,7 +2688,7 @@ function ponerPantallaCompleta(aviso) {
 }
 $('bActuacion').onclick = function () { salirAnot(true); ponerPantallaCompleta(true); };
 $('fEscribir').onclick = function (e) { e.stopPropagation(); $('visor').classList.remove('controles'); entrarAnot(); };
-$('fSalir').onclick = function () { salirAnot(true); $('visor').classList.remove('actuacion'); salirPantallaCompleta(); localStorage.removeItem('atril_completa'); remaquetar(); };
+$('fSalir').onclick = function () { if (ESC && $('visor').classList.contains('en-escena')) return volverPortadaEscena(); salirAnot(true); $('visor').classList.remove('actuacion'); salirPantallaCompleta(); localStorage.removeItem('atril_completa'); remaquetar(); };
 function pasar(dir) {
   zoomQuitar();
   var h = $('hojas'), i = diapoActual(), total = h.querySelectorAll('.diapo').length;
@@ -2469,6 +2711,7 @@ $('hojas').addEventListener('click', function (e) {
     if (Z.z > 1.01 && !Z.auto) return verControles();     // ampliada a mano: tocar no pasa página
     if (x > 0.7) return pasar(1);
     if (x < 0.3) return pasar(-1);
+    if (ESC && $('visor').classList.contains('en-escena')) { verControles(true); return abrirPanelEscena(); }
     return verControles();
   }
   if (e.target.closest('.hoja')) entrarAnot();
@@ -4052,7 +4295,9 @@ function subirVarios(V) {
         nuevo = d;
         return g.items.reduce(function (pr, it) {
           return pr.then(function () { return PDFLib.PDFDocument.load(it.bytes, { ignoreEncryption: true }); })
-            .then(function (src) { return nuevo.copyPages(src, src.getPageIndices()); }).then(function (ps) { ps.forEach(function (pg) { nuevo.addPage(pg); }); paginas += ps.length; });
+            .then(function (src) { return nuevo.copyPages(src, src.getPageIndices()); })
+            .catch(function () { return paginasComoImagen(it.bytes).then(function (d) { return nuevo.copyPages(d, d.getPageIndices()); }); })   // PDF que pdf-lib no entiende
+            .then(function (ps) { ps.forEach(function (pg) { nuevo.addPage(pg); }); paginas += ps.length; });
         }, Promise.resolve());
       }).then(function () { return V.estampar ? estamparPapel(nuevo, g.papeles.join(', ')) : null; })
         .then(function () { return nuevo.save(); })
@@ -4290,13 +4535,23 @@ function subirRangos(S) {
   });
   var hechos = 0;
   $('bSubirA').setAttribute('disabled', ''); $('prog').classList.remove('oculto'); $('resumen').querySelector('b').textContent = 'Preparando…';
-  cargarPdfLib().then(function () { return PDFLib.PDFDocument.load(S.bytes, { ignoreEncryption: true }); }).then(function (src) {
+  cargarPdfLib().then(function () {
+    // Algunos PDF (de tiendas online, con marca de agua…) traen fallos que pdf-lib no entiende: entonces cada página se pasa como imagen
+    return PDFLib.PDFDocument.load(S.bytes, { ignoreEncryption: true }).then(function (d) { return d.getPageCount() === S.pdf.numPages ? d : null; }, function () { return null; });
+  }).then(function (src) {
     var listos = [];
     function sig() {
       if (hechos >= R.length) return subirCola(S.o, listos);
       var r = R[hechos];
       $('resumen').querySelector('div').firstChild.textContent = '';
       $('resumen').querySelector('b').textContent = 'Preparando ' + (hechos + 1) + ' de ' + R.length;
+      var hecho = src ? copiarPapel(r).catch(function () { return papelComoImagen(S, r); }) : papelComoImagen(S, r);
+      return hecho.then(function (bytes) {
+        listos.push({ papeles: r.papeles, paginas: r.pags.length, bytes: bytes });
+        hechos++; return sig();
+      });
+    }
+    function copiarPapel(r) {
       return PDFLib.PDFDocument.create().then(function (nuevo) {
         var idx = r.pags.map(function (n) { return n - 1; }), fuentes = idx.map(function (i) { return ((S.P[i] || {}).src || i + 1) - 1; });
         // Recortar el blanco solo si TODAS las páginas del papel van a media hoja (si no, la última página de un papel largo saldría ampliada)
@@ -4313,13 +4568,48 @@ function subirRangos(S) {
           });
           return S.estampar ? estamparPapel(nuevo, r.papeles.join(', ')) : null;
         }).then(function () { return nuevo.save(); });
-      }).then(function (bytes) {
-        listos.push({ papeles: r.papeles, paginas: r.pags.length, bytes: bytes });
-        hechos++; return sig();
       });
     }
     return sig();
   }).catch(function (e) { errorSubida(S.o, e); });
+}
+// Plan B para un PDF entero: lo abre con el visor y hace un PDF nuevo con cada página como imagen
+function paginasComoImagen(bytes) {
+  return pdfjsLib.getDocument({ data: new Uint8Array(bytes).slice(0) }).promise.then(function (pdf) {
+    return PDFLib.PDFDocument.create().then(function (nuevo) {
+      var i = 0;
+      function una() {
+        if (++i > pdf.numPages) return nuevo;
+        return pdf.getPage(i).then(function (pg) {
+          var v = pg.getViewport({ scale: 1 }), e = 2200 / Math.max(v.width, v.height), vp = pg.getViewport({ scale: e }), c = document.createElement('canvas');
+          c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          return pg.render({ canvasContext: x, viewport: vp }).promise.then(function () { return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.86); }); })
+            .then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return nuevo.embedJpg(ab); })
+            .then(function (img) { nuevo.addPage([v.width, v.height]).drawImage(img, { x: 0, y: 0, width: v.width, height: v.height }); });
+        }).then(una);
+      }
+      return una();
+    });
+  });
+}
+// Plan B: dibuja cada página del papel (o su mitad) como imagen nítida y hace un PDF con ellas
+function papelComoImagen(S, r) {
+  return PDFLib.PDFDocument.create().then(function (nuevo) {
+    var i = 0;
+    function una() {
+      if (i >= r.pags.length) return (S.estampar ? estamparPapel(nuevo, r.papeles.join(', ')) : Promise.resolve()).then(function () { return nuevo.save(); });
+      var n = r.pags[i++], vp = S.P[n - 1] || {};
+      return dibujarPag(S, n, { lado: 2200 }).then(function (c) {
+        if (vp.giro) c = girarCanvas(c, vp.giro);
+        return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.86); }).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return nuevo.embedJpg(ab); }).then(function (img) {
+          var esc = 842 / Math.max(c.width, c.height), w = c.width * esc, h = c.height * esc;
+          nuevo.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h });
+        });
+      }).then(una);
+    }
+    return una();
+  });
 }
 
 /* ---- Programas ---- */
@@ -4416,9 +4706,9 @@ function editarPrograma(id) {
       '<div class="campo" id="gLimC" style="margin-top:8px' + (p.pedirConfirmacion ? '' : ';display:none') + '"><label>Responder antes de (opcional)</label><input type="date" id="gLim" value="' + esc(p.limite || '') + '"></div>' +
       (id && p.pedirConfirmacion ? '<button class="btn oro ancho" id="bVerResp" style="margin-top:6px">Ver quién viene</button>' : '') +
       (id && p.fecha >= hoyIso() ? '<button class="btn linea ancho wa" id="bWaProg" style="margin-top:8px">Compartir en WhatsApp</button><button class="btn urg ancho" id="bUrgente" style="margin-top:8px">⚠ Aviso urgente a la banda</button>' + (p.urgentes || (p.urgente ? [p.urgente] : [])).map(function (a, k) { return '<div class="urg-actual"><b>Aviso puesto ' + hace(a.fecha) + ':</b> ' + esc(a.texto) + ' · ' + (k ? '' : '<a id="bWaUrg" style="text-decoration:underline;cursor:pointer">WhatsApp</a> · ') + '<a data-quitarurg="' + esc(a.id || '') + '" style="text-decoration:underline;cursor:pointer">Quitar</a></div>'; }).join('') : '') + '</div>' +
-      '<h2 class="sec">Obras <small>en orden · ' + p.obras.length + '</small></h2><div class="lista">' + (p.obras.map(function (oid, i) {
+      '<h2 class="sec">Obras <small>en orden · ' + p.obras.length + '</small></h2><p style="font-size:13px;color:var(--gris);margin:-6px 4px 10px">Ponlas en el orden en que se tocan (↑ ↓). En el «Modo concierto» los músicos las ven así, pero pueden saltar a cualquiera.</p><div class="lista">' + (p.obras.map(function (oid, i) {
         var o = A.obras.find(function (x) { return x.id === oid; }); if (!o) return '';
-        return '<div class="obra" style="cursor:default"><div class="icobra">' + (i + 1) + '</div><div class="info"><div class="t">' + esc(o.titulo) + '</div><div class="s">' + (o.publicada ? 'Publicada' : 'Borrador: los músicos no la verán hasta publicarla') + '</div></div><button class="mini" data-sube="' + i + '">↑</button><button class="mini" data-quita="' + i + '">✕</button></div>';
+        return '<div class="obra" style="cursor:default"><div class="icobra">' + (i + 1) + '</div><div class="info"><div class="t">' + esc(o.titulo) + '</div><div class="s">' + (o.publicada ? 'Publicada' : 'Borrador: los músicos no la verán hasta publicarla') + '</div></div><button class="mini" data-sube="' + i + '" aria-label="Subir"' + (i ? '' : ' disabled') + '>↑</button><button class="mini" data-baja="' + i + '" aria-label="Bajar"' + (i < p.obras.length - 1 ? '' : ' disabled') + '>↓</button><button class="mini" data-quita="' + i + '">✕</button></div>';
       }).join('') || '<div class="vacio" style="border:0">Añade obras de abajo</div>') + '</div>' +
       bloqueAnadirObras(p, id) +
       '<div style="margin-top:16px"><button class="btn negro ancho" id="bGuardarProg">Guardar programa</button>' + (id ? '<button class="btn rojo ancho" id="bBorrarProg" style="margin-top:6px">Borrar programa</button>' : '') + '</div>';
@@ -4446,6 +4736,7 @@ function editarPrograma(id) {
     };
     $('dirCont').querySelectorAll('[data-quita]').forEach(function (b) { b.onclick = function () { leer(); p.obras.splice(+b.dataset.quita, 1); pintar(); }; });
     $('dirCont').querySelectorAll('[data-sube]').forEach(function (b) { b.onclick = function () { leer(); var i = +b.dataset.sube; if (i > 0) { var t = p.obras[i]; p.obras[i] = p.obras[i - 1]; p.obras[i - 1] = t; } pintar(); }; });
+    $('dirCont').querySelectorAll('[data-baja]').forEach(function (b) { b.onclick = function () { leer(); var i = +b.dataset.baja; if (i < p.obras.length - 1) { var t = p.obras[i]; p.obras[i] = p.obras[i + 1]; p.obras[i + 1] = t; } pintar(); }; });
     $('bGuardarProg').onclick = function () {
       leer(); if (!p.titulo) return toast('Pon un título'); if (!p.fecha) return toast('Pon la fecha');
       var antes = id ? A.programas.find(function (x) { return x.id === id; }) : null;
@@ -4580,7 +4871,11 @@ function dirMusicos(q) {
     var dlg = $('dlg');
     if (dlg && !dlg.classList.contains('oculto')) { if ($('dlgNo')) $('dlgNo').click(); return armar(); }
     if (!$('velo').classList.contains('oculto')) { cerrarPanel(); return armar(); }
+    if (ESC && $('escPanel').classList.contains('ver')) { cerrarPanelEscena(); return armar(); }
+    if (ESC && !$('visor').classList.contains('oculto')) { volverPortadaEscena(); return armar(); }
+    if (ESC) { salirEscena(); return armar(); }
     if (!$('visor').classList.contains('oculto')) { $('bCerrar').click(); return armar(); }
+    if (!$('app').classList.contains('oculto') && (vista === 'vAsis' || vista === 'vGuia')) { ir('vPerfil'); return armar(); }
     if (!$('app').classList.contains('oculto') && vista && vista !== 'vHome') { ir('vHome'); return armar(); }
     armar();
     preguntar('¿Salir de Atril?', 'Has pulsado «atrás». ¿Quieres salir de la app?', 'Salir').then(function (ok) {
