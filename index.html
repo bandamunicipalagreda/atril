@@ -274,8 +274,19 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 .tabla-res td{padding:9px 4px;border-top:1px solid var(--linea);vertical-align:middle}
 .barrita{height:8px;border-radius:9px;background:var(--crema);overflow:hidden;min-width:60px}
 .barrita i{display:block;height:100%;background:var(--verde)}
-.fila-tempo{display:grid;grid-template-columns:70px 70px 70px 1fr 34px;gap:6px;margin-bottom:6px}
-.fila-tempo input{padding:10px 8px;border-radius:10px;border:1px solid var(--linea);width:100%;min-width:0}
+.fila-tempo{border:1px solid var(--linea);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;gap:6px}
+.fila-tempo .ft1{display:grid;grid-template-columns:62px 1fr 12px 62px;gap:6px;align-items:center}
+.fila-tempo .ft2{display:grid;grid-template-columns:62px 1fr 34px;gap:6px}
+.fila-tempo .igual{text-align:center;font-weight:600}
+.fila-tempo select{font-size:13px!important;padding:10px 2px 10px 6px!important}
+.fila-tempo input,.fila-tempo select{padding:10px 8px;border-radius:10px;border:1px solid var(--linea);width:100%;min-width:0;background:#fff;font-size:15px}
+.metro .ppm{display:inline-flex;align-items:center;gap:4px}
+.metro .ppm .fig{color:#fff;display:inline-flex}.metro .ppm small{font-size:20px;margin:0 2px}
+.metro .ppm .num{font:inherit;color:#fff;background:none;border-bottom:2px dashed rgba(227,212,155,.5);padding:0 2px;line-height:1}
+.metro .r3 .nota{vertical-align:middle}
+.metro .figs button,.metro .comps button{min-width:40px}
+.metro .tramos .nota{vertical-align:-2px}
+.metro .marcar{margin-left:auto}
 .video{display:flex;gap:14px;align-items:center;padding:10px;border-radius:14px;background:var(--crema);margin-top:10px;text-decoration:none;color:inherit}
 .video .play{width:64px;height:44px;border-radius:10px;background:var(--oscuro);display:grid;place-items:center;color:#ffffff;font-size:16px;flex:none}
 .video b{font-size:14.5px;display:block}
@@ -285,6 +296,12 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 
 /* Paneles */
 /* ---- Modo concierto ---- */
+.cit-lista{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--linea);border-radius:14px;margin-top:8px;background:var(--papel)}
+.cit-lista h4{margin:0;padding:8px 12px 4px;font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--gris);position:sticky;top:0;background:var(--papel)}
+.cit-m{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--linea);cursor:pointer;font-size:15px}
+.cit-m .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--linea);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;flex:none}
+.cit-m.on .ck{background:var(--negro,#1c1b16);border-color:transparent;color:#e3d49b}
+.cit-aviso{font-size:14px;line-height:1.5}
 .esc-tabs{display:flex;gap:6px;background:rgba(0,0,0,.05);border-radius:14px;padding:4px;margin:16px 0 4px}
 .esc-tabs button{flex:1;border:0;border-radius:11px;padding:11px 8px;background:none;font:600 14.5px var(--sans);color:var(--texto)}
 .esc-tabs button.on{background:var(--papel);box-shadow:0 1px 4px rgba(0,0,0,.1)}
@@ -951,10 +968,28 @@ function vistasObra() { try { return JSON.parse(localStorage.getItem('atril_vist
 function esNueva(o) { return o.fechaPublicacion && !vistasObra()[o.id]; }
 function marcarVista(o) { var v = vistasObra(); v[o.id] = 1; localStorage.setItem('atril_vistas', JSON.stringify(v)); }
 
+/* =================== Siempre la última versión ===================
+   Solo al abrir la app o volver a ella se mira si hay versión nueva (una consulta mínima). Si la hay, se recarga sola,
+   pero nunca en mitad de algo: ni en el modo concierto, ni con una partitura abierta, ni escribiendo, ni descargando. */
+var hayVersionNueva = false, recargando = false, T_ARRANQUE = Date.now();
+function momentoSeguro() {
+  if (ESC || obraActual || descargando) return false;
+  if (document.hidden) return true;                    // no la está mirando: se recarga sin que lo note
+  if (Date.now() - T_ARRANQUE < 8000) return true;     // acaba de abrirla
+  var f = document.activeElement;
+  return ['vHome', 'vCal', 'vInicio', 'vPerfil', 'vNoticias', 'vBiblio', 'vGuia', 'vAsis', 'vPrograma'].indexOf(vista) > -1 && !(f && /INPUT|TEXTAREA|SELECT/.test(f.tagName));
+}
+function recargarSiToca() { if (hayVersionNueva && !recargando && momentoSeguro()) { recargando = true; location.reload(); } }
+function vigilarVersion(reg) {
+  var habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (habia) { hayVersionNueva = true; recargarSiToca(); } habia = true; });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); recargarSiToca(); });
+  setInterval(recargarSiToca, 5000);
+}
 /* =================== Arranque =================== */
 function arrancar() {
   abrirDB().then(function () {
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(vigilarVersion).catch(function () {});
     if (!codigo) return mostrarLogin();
     guardado.put('codigo', codigo);
     guardado.get('datos').then(function (d) {
@@ -1218,7 +1253,7 @@ function pendientesCal() {
   var hoy = hoyIso(), n = 0, vistos = avisosVistos();
   D.programas.forEach(function (p) {
     if (p.fecha < hoy) return;
-    if (p.pedirConfirmacion && !p.miRespuesta && !(p.limite && p.limite < hoy)) n++;
+    if (pideVienes(p) && !p.miRespuesta && !(p.limite && p.limite < hoy)) n++;
     (p.urgentes || (p.urgente ? [p.urgente] : [])).forEach(function (a) { if (vistos.indexOf(claveAviso(p, a)) < 0) n++; });
   });
   return n;
@@ -1262,7 +1297,8 @@ function bannerInstalar() {
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) return '';
   if (promptInstalar) return '<div class="instalar"><div><b>Instala Atril</b>Tendrás el icono en tu pantalla</div><button id="bInstalar">Instalar</button></div>';
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) return '<div class="instalar"><div><b>Instala Atril</b>Pulsa Compartir ⇪ y «Añadir a pantalla de inicio»</div></div>';
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) return '<div class="instalar"><div><b>Instala Atril en tu iPhone</b>En Safari: Compartir ⇪ → «Añadir a pantalla de inicio», y ábrela desde el icono. Sin instalar, el iPhone puede borrar tus partituras guardadas y no te llegan los avisos.</div></div>';
+  if (/android/i.test(navigator.userAgent)) return '<div class="instalar"><div><b>Instala Atril</b>En Chrome: menú ⋮ → «Instalar aplicación», y ábrela desde el icono.</div></div>';
   return '';
 }
 function pintarInicio() {
@@ -1367,7 +1403,7 @@ function pintarCalendario() {
   var hoy = hoyIso();
   var futuros = D.programas.filter(function (p) { return p.fecha >= hoy; });
   var pasados = D.programas.filter(function (p) { return p.fecha < hoy; }).slice(-12).reverse();
-  var pend = futuros.filter(function (p) { return p.pedirConfirmacion && !p.miRespuesta && !(p.limite && p.limite < hoy); }).length;
+  var pend = futuros.filter(function (p) { return pideVienes(p) && !p.miRespuesta && !(p.limite && p.limite < hoy); }).length;
   var h = cabCom('Actuaciones y ensayos', futuros.length ? futuros.length + (futuros.length === 1 ? ' actuación o ensayo' : ' actuaciones y ensayos') + (pend ? ' · ' + pend + ' sin contestar' : '') : 'Ensayos y actuaciones');
   h += '<main>' + futuros.map(function (p) { return bannerUrgente(p, true); }).join('');
   if (futuros.length) {
@@ -1393,7 +1429,7 @@ function abrirPrograma(id) {
   var conEscena = p.tipo !== 'Ensayo' && p.obras.some(function (x) { return obra(x); });
   $('vPrograma').innerHTML = cabCom(p.titulo, esc(cuando(p)), 'vCal') + '<main>' +
     (conEscena ? '<div class="esc-tabs"><button class="on">Programa</button><button class="esc" data-escena="' + p.id + '">✦ Modo concierto</button></div>' : '') + bannerUrgente(p, false) +
-    (bloqueCita(p) ? '<div class="tarjeta" style="margin-top:16px">' + bloqueCita(p) + '</div>' : '') + (p.pedirConfirmacion && p.fecha >= hoyIso() ? '<div class="lista" style="margin-top:16px">' + bloqueVienes(p) + '</div>' : '') +
+    (bloqueCita(p) ? '<div class="tarjeta" style="margin-top:16px">' + bloqueCita(p) + '</div>' : '') + (pideVienes(p) && p.fecha >= hoyIso() ? '<div class="lista" style="margin-top:16px">' + bloqueVienes(p) + '</div>' : '') + avisoNoCitado(p) +
     '<h2 class="sec">Obras <small>' + p.obras.length + '</small></h2><div class="lista">' +
     (p.obras.map(obra).filter(Boolean).map(function (o) { return filaObra(o, p.id); }).join('') || '<div class="vacio">Sin obras</div>') + '</div>' +
     // El director o administrador puede mandar un aviso urgente de cualquier ensayo o actuación que venga, no solo del próximo
@@ -1511,90 +1547,165 @@ function abrirSugerencia() {
 
 /* =================== Guía de uso =================== */
 var GUIA = [
-  { t: 'Instalar y entrar', p: [
-    'Abre el enlace de Atril en <b>Chrome</b> (en iPhone, en <b>Safari</b>).',
-    'Menú de los tres puntos → <b>Instalar aplicación</b>. En iPhone: Compartir → <b>Añadir a pantalla de inicio</b>.',
-    'Ábrela desde su icono y escribe tu <b>código de 4 cifras</b>. Te lo da el director y solo se pide la primera vez.',
-    'Si cambias de móvil o se borra la app, vuelve a instalarla y entra con tu código: lo tendrás todo igual.'] },
-  { t: 'Inicio', p: [
-    'Es lo primero que ves al abrir: el saludo, los <b>avisos</b> que no has visto y <b>lo próximo</b> (ensayo o actuación).',
-    'Contesta <b>«¿Vienes?»</b> con <b>Sí, voy</b> o <b>No puedo</b> ahí mismo.',
-    'Toca <b>lo próximo</b> para ver sus obras y abrir tu papel.',
-    'En <b>Accesos rápidos</b> tienes el Afinador, todo el Repertorio y las Noticias.'] },
-  { t: 'Partituras', p: [
-    'Arriba, las obras del próximo ensayo o concierto; después, las <b>nuevas o cambiadas</b>; y abajo, <b>todo el repertorio</b> con buscador.',
-    'Solo te salen <b>tus papeles</b> (los eliges en Perfil).',
-    'Si en una obra hay varios papeles para ti, Atril te pregunta cuál vas a tocar y lo recuerda. Lo cambias con el botón <b>Papel</b>.'] },
-  { t: 'Leer y pasar página', p: [
-    '<b>Desliza</b> hacia el lado para pasar de página. En tableta y en horizontal ves dos páginas a la vez. Si prefieres las hojas <b>una debajo de otra</b>, toca <b>↔</b> arriba.',
-    'Botón de <b>pantalla completa</b> (arriba): no se ve ningún botón. Toca a los lados para pasar página y en el centro para que aparezcan un momento (escribir, papel cálido, salir, ampliar).',
-    '<b>Ampliar:</b> abre la partitura con dos dedos (o con los botones <b>＋ −</b> de la derecha). Con un dedo la mueves. <b>Ajustar</b> vuelve a la página entera. Puedes ampliar, escribir y luego reducir.',
-    'El botón <b>◐</b> pone el <b>papel cálido</b>: la partitura en color crema y con menos brillo. Cansa menos la vista en ensayos largos y deslumbra menos de noche.',
-    'Con un <b>pedal</b> o teclado bluetooth también pasas página (flechas).',
-    'La pantalla no se apaga mientras tienes una partitura abierta.'] },
-  { t: 'Anotar la partitura', p: [
-    'Pulsa <b>Anotar</b>: tienes <b>bolígrafo</b> (varios colores y grosores), <b>subrayador</b>, <b>texto</b> y <b>goma</b>.',
-    'Con <b>T Texto</b> tocas donde quieres la nota y la escribes con el teclado («Comienzan las flautas en anacrusa»). Arrástrala con el dedo y hazla más grande o más pequeña con <b>A+ A−</b>.',
-    'El subrayador se endereza solo si trazas casi recto. La flecha <b>deshace</b> lo último.',
-    'Pulsa <b>Hecho</b> al terminar. Tus anotaciones son solo tuyas y te salen en todos tus aparatos.'] },
-  { t: 'Metrónomo', p: [
-    '<b>Con los tempos del director:</b> salen por tramos (por ejemplo, «c.1 · 60 · Introducción»). Empieza a tocar a la vez que el metrónomo: cuenta los compases y <b>cambia de tempo solo</b> al llegar al tramo siguiente. Avisa unos compases antes.',
-    '¿Te paras? Toca el tramo para volver a empezar desde ahí, o elige <b>«Solo este tramo»</b> para quedarte en un tempo fijo.',
-    '<b>Libre:</b> si la obra no tiene tempos, pon tú la velocidad con <b>−5 / +5</b> y los pulsos por compás.',
-    'Para estudiar, bájalo con <b>−5 %</b> y ve subiendo hasta el <b>tempo original</b>.'] },
-  { t: 'Escuchar audios y vídeos', p: [
-    'Pulsa <b>Escuchar</b> para oír la grabación que haya puesto el director mientras lees.',
-    'Puedes ponerla <b>más lenta</b>, retroceder 5 segundos o <b>repetir un trozo</b> (marcas el principio y el final).',
-    'Los <b>vídeos de YouTube</b> se ven en una <b>ventanita en la esquina</b> para no tapar la partitura. Con el botón de las flechitas la haces más grande. Necesitan internet.',
-    'En <b>Sobre la obra</b> tienes las indicaciones del director, las notas para tu sección y todas las grabaciones.'] },
-  { t: 'Imprimir', p: [
-    'Con <b>Imprimir</b> sacas tu papel en papel o en PDF.',
-    'Si prefieres recibir las obras nuevas por correo, ponlo en <b>Perfil → Correo</b>.',
-    'Si quieres, pon tu móvil en <b>Perfil → Móvil</b>: así el director o la junta te pueden escribir por WhatsApp directamente. Es opcional y solo lo ven ellos.'] },
-  { t: 'Afinador', p: [
-    'Está en <b>Inicio → Accesos rápidos</b>.',
-    'Pulsa <b>Empezar</b> y toca una nota larga y estable. La aguja en el centro y en verde = afinado.',
-    'Elige tu instrumento (<b>Do, Si♭, Mi♭ o Fa</b>) para ver la nota como la lees en tu papel.'] },
+  { t: 'Instalar Atril bien (muy importante)', p: [
+    'Atril no se descarga de la Play Store ni de la App Store: se instala desde el enlace que te manda el director. Bien instalada queda <b>igual que una app normal</b>, con su icono, a pantalla completa, con avisos y con tus partituras guardadas sin conexión.',
+    '<b>📱 Android</b><br>1. Abre el enlace con <b>Google Chrome</b> (no desde dentro de WhatsApp: pulsa ⋮ → «Abrir en Chrome»).<br>2. Si sale el aviso <b>Instalar Atril</b>, púlsalo. Si no, menú de los tres puntos <b>⋮</b> → <b>Instalar aplicación</b> (o «Añadir a pantalla de inicio» → Instalar).<br>3. Te aparece el icono de Atril con las demás apps. <b>Ábrela siempre desde ese icono.</b>',
+    '<b>🍎 iPhone y iPad</b><br>1. Abre el enlace con <b>Safari</b> (con Chrome u otro navegador no se puede instalar en iPhone). Si lo abres desde WhatsApp, pulsa el icono de la brújula o «Abrir en Safari».<br>2. Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba ⇪, abajo en el centro; en algunos iPhone está en el menú ⋯).<br>3. Baja y pulsa <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>.<br>4. Cierra Safari y <b>abre Atril desde su icono</b>.',
+    '⚠️ <b>Ojo en iPhone:</b> si usas Atril solo desde Safari, sin instalarla, el iPhone <b>puede borrar tus partituras guardadas y tus anotaciones</b> cuando pasa un tiempo sin abrirla, y <b>no te llegan los avisos</b>. Instalada en la pantalla de inicio no pasa: úsala siempre desde el icono.',
+    '¿Cómo sé si está bien instalada? Al abrirla no se ve la barra de direcciones del navegador arriba, ocupa toda la pantalla y en Inicio ya no te sale el aviso «Instala Atril».',
+    'Escribe tu <b>código de 4 cifras</b> y pulsa Entrar. Te lo da el director y solo se pide la primera vez.',
+    'La primera vez sale el <b>Aviso de privacidad</b>: léelo y pulsa Entendido. Si aún no tienes papel, elige qué tocas (puedes marcar varios).',
+    'Abajo tienes Inicio, Agenda, Partituras y Banda. Tu perfil está en el circulito con tus iniciales, arriba a la derecha.',
+    'Si cambias de móvil o se borra la app, vuelve a instalarla y entra con tu código: lo tendrás todo igual, anotaciones incluidas.'] },
+  { t: 'Inicio y «¿Vienes?»', p: [
+    'Es lo primero que ves al abrir: el saludo, los avisos que no has visto y lo próximo que tiene la banda.',
+    'La banda roja de arriba te dice si tienes avisos urgentes o mensajes nuevos. Tócala para leerlos.',
+    'Contesta <b>«¿Vienes?»</b> con ✓ Sí, voy o ✗ No puedo. Si no puedes, puedes añadir una explicación («llego tarde», «tengo turno»…). Solo la ve el director y se borra 24 horas después de que la lea.',
+    '¿Te has equivocado? Pulsa el otro botón y se cambia al momento.',
+    'Toca lo próximo para ver sus obras en orden y abrir tu papel.',
+    'En Accesos rápidos tienes Mensajes, Afinador, Repertorio y Noticias.'] },
   { t: 'Agenda: actuaciones y ensayos', p: [
-    'En <b>Agenda</b> están todas las actuaciones y ensayos, ordenados por meses: día, hora, lugar, <b>citación</b> y <b>uniforme</b>.',
-    'Contesta <b>«¿Vienes?»</b> en cada uno y, si quieres, añade una explicación para el director («llego tarde», «tengo turno»…). Los que te faltan por contestar salen con borde dorado.',
-    'Los <b>avisos urgentes</b> salen en rojo y se quitan solos al día siguiente.',
-    'Abajo, en <b>Ya pasados</b>, tienes los anteriores.',
-    'El número rojo de la pestaña Agenda es lo que te falta por contestar o ver.'] },
+    'En Agenda están todas las actuaciones y ensayos, por meses: día, hora, lugar, <b>citación ⏰</b> (a qué hora y dónde se queda) y <b>uniforme 👔</b>.',
+    'Los que te faltan por contestar tienen el borde dorado. El número rojo de la pestaña es lo que te falta por contestar o ver.',
+    'Los avisos urgentes salen arriba en rojo y se quitan solos al día siguiente.',
+    'Toca uno para ver sus obras y abrir tu papel. En las actuaciones con obras tienes además la pestaña <b>✦ Modo concierto</b>.',
+    'Abajo, en Ya pasados, están los anteriores.'] },
+  { t: '✦ Modo concierto', p: [
+    'Para actuaciones, conciertos y procesiones: Agenda → toca la actuación → pestaña <b>✦ Modo concierto</b> (arriba).',
+    'Se abre a pantalla completa una portada con el logo de la banda, el nombre del concierto y el <b>repertorio en el orden del director</b>. Mientras la ves, se descargan todas las partituras para que vayan sin internet.',
+    'Toca la obra que vais a tocar: se abre directamente a pantalla completa, con <b>tus anotaciones</b>, tu forma de pasar hojas (de lado o hacia abajo) y el zoom.',
+    'Toca a los <b>lados</b> para pasar página. Toca en el <b>centro</b> para abrir a la izquierda la lista de obras: la que suena está marcada y la siguiente señalada, pero puedes saltar a <b>cualquiera</b> (en una procesión se repite o se salta una sin problema).',
+    'Con el toque en el centro también salen los botones: ✎ Escribir, ↔ forma de pasar, ◐ papel cálido, ＋ − para ampliar y ✕ para volver a la portada.',
+    'La pantalla no se apaga en ningún momento. Para terminar: lista → <b>Salir</b>, o el botón atrás del móvil.'] },
+  { t: 'Partituras', p: [
+    'En Partituras solo te salen <b>tus papeles</b>. «Todo descargado» quiere decir que ya puedes tocar sin internet.',
+    'Arriba, las obras del próximo ensayo o concierto; después, las nuevas o cambiadas; y abajo, todo el repertorio con buscador.',
+    'Si en una obra hay más de un papel para ti, Atril te pregunta cuál vas a tocar y lo recuerda. Lo cambias con el botón 🎼 Papel.'] },
+  { t: 'Leer y pasar página', p: [
+    'Desliza hacia el lado para pasar de página. Si prefieres las hojas <b>una debajo de otra</b>, toca el botón <b>↔</b> de arriba y cambia a <b>↕</b>: Atril lo recuerda en tu móvil.',
+    'Con el móvil tumbado o en tableta ves dos páginas a la vez.',
+    '⛶ Pantalla completa: no se ve ningún botón. Toca a los lados para pasar página y en el centro para que aparezcan un momento.',
+    'Ampliar: abre la partitura con dos dedos (o ＋ −). Con un dedo la mueves. Ajustar vuelve a la página entera.',
+    '◐ Papel cálido: color crema y menos brillo. Cansa menos la vista y deslumbra menos de noche.',
+    'Con un pedal o teclado bluetooth también pasas página (flechas).',
+    'La pantalla no se apaga mientras tienes una partitura abierta.',
+    'En la pestaña <b>Sobre la obra</b>: compositor, duración, indicaciones del director, las notas para tu sección y Escúchala.'] },
+  { t: 'Anotar la partitura', p: [
+    'Pulsa <b>✎ Anotar</b>: tienes bolígrafo (colores y grosores), subrayador, texto y goma.',
+    'Con T Texto tocas donde quieres la nota y la escribes («Comienzan las flautas en anacrusa»). Arrástrala con el dedo y cámbiale el tamaño con A+ A−.',
+    'El subrayador se endereza solo si trazas casi recto. La flecha ↶ deshace lo último.',
+    'Pulsa Hecho al terminar. Tus anotaciones son solo tuyas, te salen en todos tus aparatos y también en el Modo concierto. Si anotas sin internet, se suben solas después.'] },
+  { t: 'Tu papel mal o tu propia partitura', p: [
+    'Si a tu papel le faltan hojas o tiene hojas de otro: abre la obra → <b>🎼 Papel → Elegir yo mis hojas</b>. Salen todas las hojas de la obra; toca las tuyas <b>en orden</b> (se numeran 1, 2, 3…) y pulsa «Guardar como mi papel». Se avisa a la dirección para que lo corrija para todos.',
+    'Para usar un PDF tuyo (por ejemplo pasado a limpio con MuseScore: Archivo → Exportar → PDF): <b>🎼 Papel → Añadir mi propia partitura</b>, elige el PDF, escribe qué papel es y pulsa «Subir y tocar con esta». Solo la ves tú.',
+    'El papel de la banda no se borra: vuelves a él con 🎼 Papel → el de la banda → Tocar este papel. Para borrar la tuya: ábrela → 🗑 Quitar esta partitura mía.'] },
+  { t: 'Metrónomo', p: [
+    'Con los tempos del director, por tramos («c.1 · 132 · Allegro vivo»). Con «De seguido» cambia de tempo solo al llegar al tramo siguiente.',
+    '¿Te paras? Toca el tramo para empezar desde ahí, o elige «Solo este tramo».',
+    'Sale como en la partitura: la figura y la velocidad (♩ = 120, 𝅗𝅥. = 60…) y el compás. El primer golpe de cada compás suena más fuerte.',
+    'Si la obra no tiene tempos, elige tú la <b>figura</b> (corchea, negra, negra con puntillo, blanca o blanca con puntillo) y el <b>compás</b> (2/4, 3/4, 6/8…). La velocidad: toca el número para escribirla, usa −5 −1 +1 +5, o pulsa <b>👆 Marcar</b> varias veces al ritmo que quieras.',
+    '<b>Subdivisión</b>: marca también las partes pequeñas con un clic más suave (en 2, en 3 o en 4). Muy útil en 6/8 y en tempos lentos.',
+    'Para estudiar, bájalo con −5 % y ve subiendo hasta el tempo original.'] },
+  { t: 'Escuchar, imprimir y afinar', p: [
+    '<b>🎧 Escuchar</b>: la grabación mientras lees. Puedes ponerla más lenta, retroceder 5 segundos o repetir un trozo.',
+    'Los vídeos de YouTube salen en una ventanita en la esquina (necesitan internet).',
+    '<b>⎙ Imprimir</b>: tu papel en papel o en PDF. Si prefieres las obras nuevas por correo, actívalo en Perfil → Correo.',
+    '<b>Afinador</b> (Inicio → Accesos rápidos): elige Do, Si♭, Mi♭ o Fa, pulsa Empezar y toca una nota larga. Aguja en el centro y en verde = afinado.'] },
+  { t: '📅 Mi asistencia', p: [
+    'Perfil → <b>📅 Mi calendario de asistencia</b>.',
+    'Arriba ves cuántas actuaciones y ensayos has ido de los que ha habido (por ejemplo «16 de 20») y el porcentaje. Elige Este semestre, Este año o Todo.',
+    'El calendario, mes a mes: <b>verde</b> = fuiste, <b>rojo</b> = faltaste. El puntito dorado es actuación y el azul, ensayo.',
+    'Debajo, la lista una a una con ✓ Fuiste o ✗ Faltaste.',
+    '<b>Solo lo ves tú.</b> Sale de la lista que pasa el director en la app de asistencia. Si ves algo que no cuadra, díselo al director.'] },
   { t: 'Banda: noticias, mensajes y documentos', p: [
-    'Los <b>mensajes</b> del director o la junta se quedan una semana.',
-    'En <b>Noticias</b> está lo que se cuece en la banda.',
-    'En <b>Documentos</b> puedes consultar los estatutos, las actas y el reglamento. Se abren en la app y se pueden descargar con ⤓.',
-    'También verás <b>quién es quién</b>: director y junta directiva.',
-    'El número rojo de la pestaña Banda indica lo que aún no has visto.'] },
-  { t: 'Perfil y avisos', p: [
-    'Tu perfil está en el <b>circulito con tu inicial</b>, arriba a la derecha.',
-    '<b>Mis papeles:</b> elige qué papeles tocas.',
-    '<b>Correo:</b> si quieres recibir las obras nuevas para imprimirlas.',
-    '<b>Avisos:</b> pulsa <b>Activar avisos</b> para que te lleguen al momento los ensayos, cambios y avisos urgentes. Hazlo en cada aparato que uses.',
-    '<b>Sugerencias:</b> cuéntale a la dirección si algo falla o se te ocurre una mejora.'] },
+    'Noticias de la banda (las fijadas salen arriba).',
+    'Mensajes del director o de la junta: se quedan una semana.',
+    'Documentos: estatutos, actas, reglamento. Se abren en la app y se descargan con ⤓.',
+    'Quién es quién: director y junta directiva.'] },
+  { t: 'Perfil, avisos y sugerencias', p: [
+    'Mis papeles: Cambiar mis papeles (puedes elegir varios).',
+    'Móvil (opcional): para que el director o la junta te escriban por WhatsApp. Solo lo ven ellos y lo quitas cuando quieras.',
+    '<b>Avisos</b>: pulsa 🔔 Activar avisos y permite las notificaciones, en cada aparato. Con «Probar» compruebas que llegan.',
+    'Si no te llegan: abre Atril (se vuelve a apuntar sola); si sigue, Desactivar y Activar otra vez. En Samsung: Ajustes → Aplicaciones → Chrome → Notificaciones activadas y Batería «Sin restricciones». En iPhone, Atril tiene que estar instalada en la pantalla de inicio.',
+    'Sugerencias: cuéntale a la dirección si algo falla o se te ocurre una mejora.'] },
   { t: 'Sin internet', p: [
-    'Abre Atril con WiFi antes del ensayo: se descargan tus partituras.',
-    'En el ensayo funciona <b>sin conexión</b>: tus partituras, tus anotaciones y los audios de estudio que ya hayas escuchado.',
-    'Si anotas sin internet, se guarda y se sube solo cuando vuelvas a tener conexión.',
-    'Los vídeos de YouTube sí necesitan internet.'] }
+    'Abre Atril con WiFi antes del ensayo o del concierto: se descargan tus partituras.',
+    'Sin conexión funcionan tus partituras, tus anotaciones, el Modo concierto y los audios que ya hayas escuchado.',
+    'Lo que hagas sin internet (anotar, contestar) se sube solo cuando vuelvas a tener conexión. Los vídeos de YouTube sí necesitan internet.'] }
 ];
-var GUIA_JUNTA = { t: 'Para la junta directiva', p: [
-  'En la pestaña <b>Junta</b> publicas <b>noticias</b> (se pueden fijar arriba) y mandas <b>mensajes</b> a toda la banda o solo a un instrumento.',
-  'Los mensajes llegan como aviso al móvil y se quedan una semana en la pestaña Banda.',
-  'En <b>Banda › Documentos</b> subes los estatutos, actas o reglamento (en PDF) para que los consulte toda la banda.'] };
-var GUIA_DIR = { t: 'Para el director y los administradores', p: [
-  'Si en las hojas vienen <b>dos papeles</b> (uno encima del otro o uno al lado del otro), «✨ Detectar instrumentos» las parte solo. También puedes partirlas tú con «✂ ¿Dos papeles en cada hoja?» o tocando una hoja → «Partir esta hoja».',
-  '<b>Subir una obra:</b> Director → Obras → <b>＋ Nueva obra</b>. Pon el título, elige la <b>carpeta</b> (Procesiones, Pasodobles… o <b>＋ Nueva carpeta</b>) y pulsa <b>Guardar datos</b> → <b>Subir PDF</b> → <b>Detectar instrumentos</b>. Revisa los papeles, pulsa <b>Subir</b> y luego <b>Publicar</b>.',
-  '¿Los papeles vienen ya separados, un PDF por instrumento? Usa <b>📁 Subir varios PDF a la vez</b> (o <b>📂 Subir una carpeta</b> en el ordenador): el instrumento se saca del nombre de cada archivo.',
-  '<b>Manuscritos:</b> si no reconoce los nombres, endereza las páginas que estén de lado, busca dónde empieza cada papel y te pide el <b>listado de instrumentos en orden</b> (se puede pegar). Marca «Escribir el instrumento arriba» para que se lea bien.',
-  'En Drive todo queda ordenado: <b>Atril - Partituras › carpeta › obra</b>. Si cambias la carpeta de una obra, se mueve sola.',
-  'En la obra puedes añadir <b>tempos para el metrónomo</b> (por tramos), audios de estudio, vídeos de YouTube e indicaciones.',
-  '<b>Ensayos y actuaciones:</b> Programas → <b>＋ Nuevo programa</b>. Fecha, hora, lugar, citación, uniforme, obras y si quieres <b>preguntar «¿Vienes?»</b>. Al publicar, les llega el aviso.',
-  'Con <b>Ver quién viene</b> ves las respuestas. Puedes recordar solo a quien no ha contestado.',
-  '<b>Aviso urgente:</b> desde el próximo programa, botón <b>⚠ Aviso urgente</b>. Puedes poner varios; se borran solos al día siguiente.',
-  '<b>Músicos:</b> se dan de alta en la hoja de Google (pestaña Usuarios) y luego menú <b>🎼 Atril → Preparar la hoja</b>. En la app les mandas el código por WhatsApp, les asignas papeles y cambias su rol o cargo.',
-  'Quien tenga el cargo <b>Dirección musical</b> ve la pestaña «Director»; los demás administradores, «Administrador». Pueden hacer lo mismo.'] };
+var GUIA_JUNTA = [
+  { t: 'Junta: noticias', p: [
+    'Pestaña <b>Junta</b> → <b>Publicar una noticia</b>: título y texto. Queda en Atril para que todos la lean (invitaciones, asambleas, viajes, cenas…).',
+    'Puedes <b>fijarla</b> para que salga siempre arriba. Al publicarla, a los músicos les llega un aviso.',
+    'Para cambiarla o quitarla: Banda → Noticias → la noticia → Editar o Borrar.'] },
+  { t: 'Junta: avisos a la banda', p: [
+    'Pestaña Junta → <b>Enviar un aviso</b>: escribe el mensaje y en <b>Para</b> elige Toda la banda o un instrumento.',
+    'Pulsa <b>📣 Enviar ahora</b>: llega como notificación al móvil, firmado como «Junta directiva» con tu nombre, y queda una semana en Banda → Mensajes.',
+    'Arriba ves cuántos músicos tienen los avisos activados. A los demás no les llega la notificación, pero lo ven en Atril. Si quieres llegar a todos, usa también <b>Mandar por WhatsApp</b> (al grupo).',
+    'Si quieres que quede escrito más tiempo, publícalo como noticia.'] },
+  { t: 'Junta: documentos', p: [
+    'Banda → Documentos → <b>＋ Subir documento</b>: elige el PDF, ponle título y categoría (Estatutos, Actas, Reglamento…).',
+    'Toda la banda lo puede abrir y descargar desde Atril.'] }
+];
+var GUIA_DIR = [
+  { t: 'Actuaciones para unos pocos (Día de las Damas…)', p: [
+    'Al crear o editar un programa, en <b>¿A quién se cita?</b> viene marcado <b>Toda la banda</b>. Si solo van algunos, pulsa <b>Solo algunos músicos</b> y marca quién va (puedes buscar por nombre o instrumento).',
+    'Todos la ven en la agenda, pero a los no citados no se les pregunta «¿Vienes?», no les llegan los avisos y <b>no les cuenta como falta</b>. «Ver quién viene» solo cuenta a los citados.',
+    'Da igual dónde lo marques: lo que pongas en Atril pasa a A tempo y al revés.'
+  ] },
+  { t: 'Director: qué puedes hacer', p: [
+    'Con el cargo <b>Dirección musical</b> te sale la pestaña <b>Director</b>: Obras, Programas, Músicos y Avisos.',
+    'Tienes los mismos permisos que los administradores (su guía va a continuación). Lo único que solo ves tú son los motivos de quien dice que no va.',
+    'Tu papel en las obras es <b>Guion / Director</b>.'] },
+  { t: 'Director: ensayos y actuaciones', p: [
+    'Director → <b>Programas</b> → <b>＋ Nuevo programa</b>: título, tipo (Ensayo, Concierto u Otro), fecha, hora y lugar.',
+    '<b>Citación</b> (a qué hora se queda) y <b>Lugar de citación</b> si es otro sitio. <b>Uniforme</b>: toca las prendas (Polo, Camisa, Corbata, Americana, Abrigo).',
+    '<b>Preguntar «¿Vienes?»</b>: cada músico contesta Sí o No. El día del ensayo se avisa solo a quien no ha contestado. Si quieres, pon «Responder antes de».',
+    '<b>Obras</b>: añádelas con ＋ (o con los atajos «Las 3 obras de…» y «Las últimas usadas») y ponlas <b>en orden de actuación con ↑ ↓</b>. La ✕ la quita del programa.',
+    'Ese orden es el que ven los músicos en el <b>✦ Modo concierto</b>, solo como orientación: pueden saltar a cualquier obra.',
+    'Pulsa <b>Guardar programa</b>: a los músicos les llega el aviso y les sale en la Agenda.',
+    'Lo que crees aquí aparece también en A tempo para pasar lista. Y lo que crees en A tempo (con hora, citación y uniforme) aparece aquí: solo te falta poner las obras.'] },
+  { t: 'Director: quién viene', p: [
+    'En el programa → <b>Ver quién viene</b>: vienen, no vienen y sin responder, y una barra por instrumento («Clarinete 7 de 16»).',
+    'No vienen: con su motivo. 🔒 Solo lo ves tú y se borra 24 horas después de leerlo.',
+    'Al final: <b>Recordárselo ahora</b> (notificación) o <b>por WhatsApp</b>, solo a quien no ha contestado.'] },
+  { t: 'Director: avisos', p: [
+    '<b>Aviso urgente</b> (cambio de última hora): en el programa o en la Agenda, ⚠ Aviso urgente a la banda. Llega al momento a todos menos a quien no va, sale arriba en rojo y se borra solo al día siguiente.',
+    'Director → <b>Avisos</b>: mensaje a toda la banda o a un instrumento → 📣 Enviar ahora. Queda una semana en Banda → Mensajes.',
+    '<b>Compartir en WhatsApp</b> (en el programa) manda el programa con citación y uniforme al grupo de la banda.'] },
+  { t: 'Director: sugerencias y correcciones', p: [
+    'En Director → Avisos, abajo, están las <b>Sugerencias recibidas</b>: lo que escriben los músicos y los avisos de «Elegir yo mis hojas» (qué papel hay que corregir).',
+    'Para corregir una obra desde la partitura: pestaña Sobre la obra → <b>✏️ Editar esta obra</b>.'] }
+];
+var GUIA_ADMIN = [
+  { t: 'Administración: subir una obra', p: [
+    'Mejor en el ordenador (mismo enlace, en Chrome): ves las hojas más grandes y tienes «Subir una carpeta entera» e «Importar un archivo completo».',
+    'Admin (o Director) → <b>Obras</b> → <b>＋ Nueva obra</b>: título, compositor, arreglista y carpeta (Pasodobles, Procesiones… o ＋ Nueva carpeta). Si quieres: duración, indicaciones, notas por sección, vídeos y tempos. Pulsa <b>Guardar datos</b>.',
+    '<b>Tempos para el metrónomo</b>: un tramo por cada cambio de tempo. En cada uno: desde qué compás, la figura y la velocidad tal como vienen en la partitura (por ejemplo, blanca con puntillo = 60), el compás (3/4, 6/8…) y un nombre («Trío», «Vals 2»). Los músicos lo oyen así, con el acento en la primera parte.',
+    'Elige cómo vienen las partituras: <b>📄 Subir PDF o fotos y repartir</b> (todos los instrumentos juntos), <b>📁 Subir varios PDF</b> (uno por instrumento: el instrumento sale del nombre del archivo) o <b>📂 Subir una carpeta</b>.',
+    'Se aceptan <b>fotos JPG o PNG</b> (cada foto, una hoja) y también <b>PDF protegidos</b> de tiendas online: Atril los pasa a imagen nítida solo, no hace falta desbloquearlos.',
+    'Al terminar, pulsa <b>Publicar para toda la banda</b>: les llega el aviso de obra nueva. Mientras está en Borrador, los músicos no la ven.'] },
+  { t: 'Administración: repartir un PDF por instrumentos', p: [
+    '<b>✨ Detectar instrumentos</b>: Atril lee el nombre en cada hoja y las reparte solo. Revísalo.',
+    '<b>✋ A mano, hoja por hoja</b>: ves una hoja y al lado los instrumentos. Toca el instrumento con el que empieza; «Sigue el papel anterior» para las hojas 2.ª y 3.ª; «No sirve» para portadas. <b>♪♪ Varios</b> si en la hoja hay más de un instrumento.',
+    'También puedes tocar la primera hoja de cada papel en la cuadrícula y decir qué instrumento es. Marca como Ignorar portadas y anuncios.',
+    '<b>✂ ¿Dos papeles en cada hoja?</b>: Uno por hoja, Todas uno encima del otro, Todas uno al lado del otro, o <b>Solo unas hojas</b> («desde la hoja 2 hasta la 9»).',
+    'Si un instrumento no existe: <b>＋ Otro instrumento…</b>. Se coloca solo en su familia; los que queden en Otros los colocas con <b>⇅ Poner los de «Otros» en su familia</b>.',
+    '«Escribir el instrumento arriba de cada página» ayuda en manuscritos. «Recortar los márgenes en blanco» hace que los papeles de media hoja se vean grandes.',
+    'Si se corta la subida al cambiar de pantalla, vuelve a Atril: sigue sola donde se quedó.'] },
+  { t: 'Administración: corregir una obra', p: [
+    'Obras → la obra: cambia los datos y pulsa Guardar datos (los papeles no se tocan).',
+    '<b>Cambiar PDF</b> al lado de un papel: pones el bueno y solo cambia ese.',
+    'Quitar un papel, ✂ Recortar el blanco, 🎧 Subir audio (MP3), Retirar (dejar en borrador) o Borrar obra.'] },
+  { t: 'Administración: músicos', p: [
+    'Alta: en la hoja de Google Atril - Datos, pestaña Usuarios, escribe nombre e instrumento → menú <b>🎼 Atril → Preparar la hoja</b> (se le crea el código).',
+    'Admin → <b>Músicos</b>: <b>WhatsApp</b> (le mandas el enlace y su código), <b>♪</b> sus papeles, <b>★</b> su cargo y permisos (Músico, Junta directiva, Administrador), <b>↻</b> código nuevo si lo ha perdido.',
+    'Baja: en la hoja, casilla De baja. Ya no puede entrar, pero no se borra nada.'] },
+  { t: 'Administración: copias y actualizaciones', p: [
+    'Atril hace copia de seguridad sola cada semana (hoja y app) y copia cada noche las partituras nuevas, en Drive → Atril - Copias de seguridad.',
+    'Antes de un cambio grande: hoja → 🎼 Atril → 💾 Hacer copia de seguridad ahora. Para volver atrás: ♻️ Restaurar una copia de seguridad.',
+    'Actualizar: Code.gs en Extensiones → Apps Script, y luego Implementar → Gestionar implementaciones → ✏️ → <b>Nueva versión</b> (nunca «Nueva implementación»). Los archivos de la app, en GitHub (repositorio atril).'] }
+];
 /* ---- Mi asistencia (perfil): sale de lo que marca el director en A tempo. Solo la ve cada músico ---- */
 var MA = { per: 'sem', mes: null, filtro: 'todo' };
 function diaLocal(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -1678,8 +1789,12 @@ function pintarMiAsistencia(cargandoAhora) {
   $('bMaAct').onclick = function () { toast('Actualizando…'); abrirMiAsistencia(true); };
 }
 function pintarGuia() {
-  var l = GUIA.slice(); if (esJunta() || esAdmin()) l.push(GUIA_JUNTA); if (esAdmin()) l.push(GUIA_DIR);
-  $('vGuia').innerHTML = cab('Guía de uso', 'Todo lo que puedes hacer con Atril', 'vPerfil') + '<main>' +
+  // Cada uno ve su guía: músico; junta = músico + junta; administrador = músico + administración; director = músico + director (+ administración, porque tiene sus permisos)
+  var l = GUIA.slice(), quien = 'Músico';
+  if (esJunta()) { l = l.concat(GUIA_JUNTA); quien = 'Músico y junta directiva'; }
+  if (esDirector()) { l = l.concat(GUIA_DIR, GUIA_ADMIN); quien = 'Músico y director'; }
+  else if (esAdmin()) { l = l.concat(GUIA_ADMIN); quien = 'Músico y administrador'; }
+  $('vGuia').innerHTML = cab('Guía de uso', 'Tu guía: ' + quien, 'vPerfil') + '<main>' +
     '<div class="guia-video"><video src="guia-atril.mp4" poster="guia-atril.jpg" controls playsinline preload="none"></video><small>Vídeo guía (4 min) · necesita internet</small></div>' +
     l.map(function (s, i) { return '<details class="guia-sec"><summary><span class="n">' + (i + 1) + '</span>' + s.t + '</summary><ol>' + s.p.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></details>'; }).join('') +
     '<p class="guia-pie">¿Dudas? Pregunta al director o usa «Enviar una sugerencia» en tu perfil.</p></main>';
@@ -1839,8 +1954,14 @@ function abrirUrgente(idProg) {
 /* ---- ¿Vienes? ---- */
 var vistaPrograma = null;
 var TXT_R = { 'Sí': '✓ Sí, voy', 'No': '✗ No puedo', 'Duda': '? No lo sé' };
+// Si a una actuación solo van algunos músicos, a los demás no se les pregunta y no les cuenta como falta
+function pideVienes(p) { return p.pedirConfirmacion && p.citado !== false; }
+function avisoNoCitado(p) {
+  if (!p.nCitados) return '';
+  return '<div class="tarjeta cit-aviso" style="margin-top:16px">👥 <b>Solo van algunos músicos</b> (' + p.nCitados + ').' + (p.citado === false ? ' No estás citado: no tienes que contestar y no te cuenta como falta.' : ' Tú estás citado.') + '</div>';
+}
 function bloqueVienes(p) {
-  if (!p.pedirConfirmacion || p.fecha < hoyIso()) return '';
+  if (!pideVienes(p) || p.fecha < hoyIso()) return '';
   var r = p.miRespuesta, lim = p.limite ? fecha(p.limite) : null, tarde = p.limite && p.limite < hoyIso();
   return '<div class="vienes"><div class="q">¿Vienes?' + (lim ? '<small>' + (tarde ? 'El plazo acabó el ' : 'Responde antes del ') + lim.getDate() + ' ' + MESES[lim.getMonth()] + '</small>' : '') + '</div>' +
     '<div class="vbtn">' + ['Sí', 'No'].map(function (x) {
@@ -1850,16 +1971,17 @@ function bloqueVienes(p) {
 }
 // Fila corta para la pantalla de Inicio: fecha, título y los botones Sí / No
 function filaProxima(p) {
-  var d = fecha(p.fecha), r = p.miRespuesta, pide = p.pedirConfirmacion && p.fecha >= hoyIso();
+  var d = fecha(p.fecha), r = p.miRespuesta, pide = pideVienes(p) && p.fecha >= hoyIso();
   return '<div class="fprox' + (pide && !r ? ' falta' : '') + (p.fecha < hoyIso() ? ' pasado' : '') + '"><div class="fp-top" data-prog="' + p.id + '"><div class="fechab peq ' + (p.tipo === 'Ensayo' ? 'ensayo' : '') + '"><b>' + d.getDate() + '</b><span>' + MESES[d.getMonth()] + '</span></div>' +
     '<div class="fp-t"><small>' + esc(p.tipo) + '</small><b>' + esc(p.titulo) + '</b><span>' + esc(cuando(p)) + '</span>' +
+    (p.nCitados ? '<span class="fp-u">👥 ' + (p.citado === false ? 'Solo algunos músicos · no estás citado' : 'Solo algunos músicos · estás citado') + '</span>' : '') +
     (p.citacion || (p.uniforme || []).length ? '<span class="fp-u">' + (p.citacion ? '⏰ Citación ' + esc(p.citacion) : '') + (p.citacion && (p.uniforme || []).length ? ' · ' : '') + ((p.uniforme || []).length ? '👔 ' + esc(textoUniforme(p.uniforme)) : '') + '</span>' : '') +
     '</div><div class="fp-fl">›</div></div>' +
     (pide ? '<div class="fp-v vbtn">' + (r ? '' : '<span>¿Vienes?</span>') + ['Sí', 'No'].map(function (x) {
       return '<button class="' + { 'Sí': 'si', 'No': 'no' }[x] + (r && r.respuesta === x ? ' on' : '') + '" data-vienes="' + p.id + '" data-r="' + x + '">' + TXT_R[x] + '</button>'; }).join('') + '</div>' : '') + '</div>';
 }
 function pildoraVienes(p) {
-  if (!p.pedirConfirmacion || p.fecha < hoyIso()) return '';
+  if (!pideVienes(p) || p.fecha < hoyIso()) return '';
   return p.miRespuesta ? '<span class="pres ' + p.miRespuesta.respuesta + '">' + TXT_R[p.miRespuesta.respuesta] + '</span>' : '<span class="pres falta">¿Vienes?</span>';
 }
 function responderVienes(idProg, respuesta, comentario) {
@@ -2461,6 +2583,19 @@ function dibujarTrazo(x, t, W, H) {
   x.save(); x.lineCap = t.t === 'hl' ? 'butt' : 'round'; x.lineJoin = 'round'; x.strokeStyle = t.c; x.fillStyle = t.c; x.lineWidth = Math.max(1, t.w * W);
   if (t.t === 'hl') { x.globalAlpha = 0.4; x.globalCompositeOperation = 'multiply'; }
   if (p.length === 1) { x.beginPath(); x.arc(p[0][0] * W, p[0][1] * H, x.lineWidth / 2, 0, Math.PI * 2); x.fill(); x.restore(); return; }
+  if (t.t === 'pen' && p[0].length > 2) {
+    // Con lápiz: cada tramo con su grosor según cuánto se apretó (de un poco menos a bastante más que el grosor elegido)
+    var base = x.lineWidth, g = function (pr) { return Math.max(0.6, base * (0.45 + 1.1 * (pr == null ? 0.5 : pr))); };
+    var mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ((a[2] == null ? .5 : a[2]) + (b[2] == null ? .5 : b[2])) / 2]; };
+    var desde = p[0];
+    for (var k = 1; k < p.length; k++) {
+      var hasta = k < p.length - 1 ? mid(p[k], p[k + 1]) : p[k];
+      x.beginPath(); x.lineWidth = g(p[k][2]); x.moveTo(desde[0] * W, desde[1] * H);
+      x.quadraticCurveTo(p[k][0] * W, p[k][1] * H, hasta[0] * W, hasta[1] * H); x.stroke();
+      desde = hasta;
+    }
+    x.restore(); return;
+  }
   x.beginPath(); x.moveTo(p[0][0] * W, p[0][1] * H);
   for (var i = 1; i < p.length - 1; i++) { var mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2; x.quadraticCurveTo(p[i][0] * W, p[i][1] * H, mx * W, my * H); }
   x.lineTo(p[p.length - 1][0] * W, p[p.length - 1][1] * H); x.stroke(); x.restore();
@@ -2564,8 +2699,12 @@ $('hojas').addEventListener('pointerdown', function (e) {
     });
     return;
   }
-  T.trazo = { c: c, pag: pag, t: { t: T.herr === 'fosfo' ? 'hl' : 'pen', c: T.color[T.herr], w: GROSOR[T.herr][T.grosor[T.herr]], p: [q] } };
-  pintarTinta(pag, T.trazo.t);
+  var lapiz = e.pointerType === 'pen' && T.herr !== 'fosfo';
+  T.trazo = { c: c, pag: pag, lapiz: lapiz, t: { t: T.herr === 'fosfo' ? 'hl' : 'pen', c: T.color[T.herr], w: GROSOR[T.herr][T.grosor[T.herr]], p: [conPresion(q, e, lapiz)] } };
+  pintarTinta(pag);
+  // foto de lo que ya hay: mientras escribes solo se dibuja el trazo nuevo encima (va pegado a la punta)
+  try { var fc = document.createElement('canvas'); fc.width = c.width; fc.height = c.height; fc.getContext('2d').drawImage(c, 0, 0); T.trazo.foto = fc; } catch (x) {}
+  pintarVivo(T.trazo);
 });
 $('hojas').addEventListener('pointermove', function (e) {
   if (!T.on || !T.trazo) return; e.preventDefault();
@@ -2574,11 +2713,24 @@ $('hojas').addEventListener('pointermove', function (e) {
   if (T.trazo.goma) return borrarEn(T.trazo.c, T.trazo.pag, q);
   if (T.trazo.mover) { var tm = T.trazo; tm.t.p = [[Math.max(0, Math.min(0.98, q[0] - tm.d[0])), Math.max(0, Math.min(0.98, q[1] - tm.d[1]))]]; tm.movido = true;
     if (!tm.rf) tm.rf = requestAnimationFrame(function () { tm.rf = 0; pintarTinta(tm.pag); }); return; }
-  var p = T.trazo.t.p, u = p[p.length - 1];
-  if (Math.abs(q[0] - u[0]) + Math.abs(q[1] - u[1]) < 0.0025) return;
-  p.push(q);
-  if (!T.trazo.rf) T.trazo.rf = requestAnimationFrame(function () { if (T.trazo) { T.trazo.rf = 0; pintarTinta(T.trazo.pag, T.trazo.t); } });
+  // el lápiz manda muchos más puntos de los que llegan: se recogen todos para que las curvas salgan redondas
+  var tr = T.trazo, p = tr.t.p, evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [], min = tr.lapiz ? 0.0012 : 0.0025;
+  if (!evs.length) evs = [e];
+  evs.forEach(function (ev) {
+    var qq = puntoEn(tr.c, ev), u = p[p.length - 1];
+    if (Math.abs(qq[0] - u[0]) + Math.abs(qq[1] - u[1]) < min) return;
+    p.push(conPresion(qq, ev, tr.lapiz));
+  });
+  if (!tr.rf) tr.rf = requestAnimationFrame(function () { tr.rf = 0; if (T.trazo === tr) pintarVivo(tr); });
 });
+function conPresion(q, e, lapiz) { if (lapiz && e.pressure > 0) q.push(Math.round(Math.min(1, e.pressure) * 100) / 100); return q; }
+function pintarVivo(tr) {
+  if (!tr.foto) return pintarTinta(tr.pag, tr.t);
+  var c = tr.c, W = c.clientWidth, H = c.clientHeight, x = c.getContext('2d');
+  if (c.width !== tr.foto.width) return pintarTinta(tr.pag, tr.t);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.drawImage(tr.foto, 0, 0);
+  x.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); dibujarTrazo(x, tr.t, W, H);
+}
 function finTrazo() {
   var tr = T.trazo; T.trazo = null; if (!tr || tr.goma) return;
   if (tr.mover) { if (tr.movido) guardarAnot(); pintarTinta(tr.pag); return; }
@@ -2880,69 +3032,129 @@ document.addEventListener('keydown', function (e) {
   else if (['ArrowLeft', 'ArrowUp', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); pasar(-1); }
 });
 
-/* =================== Metrónomo por tramos =================== */
-var M = { ctx: null, sonando: false, tramos: [], it: 0, seguido: true, compas: 1, pulso: 0, pct: 1, ppmLibre: 100, pulsosLibre: 4, prox: 0, timer: null };
-var PCTS = [1, 0.9, 0.75, 0.6, 0.5];
-function tramoActual() { return M.tramos.length ? M.tramos[M.it] : { desde: 1, ppm: M.ppmLibre, pulsos: M.pulsosLibre, nombre: 'Tempo libre' }; }
+/* =================== Metrónomo por tramos ===================
+   Como en la partitura: figura = velocidad (♩ = 120, 𝅗𝅥. = 60…) y compás (3/4, 6/8…). El acento va en la primera parte;
+   la subdivisión (opcional) marca las partes pequeñas con un clic más suave. */
+var FIG = { c: { q: 0.5, n: 'Corchea' }, n: { q: 1, n: 'Negra' }, np: { q: 1.5, n: 'Negra con puntillo' }, b: { q: 2, n: 'Blanca' }, bp: { q: 3, n: 'Blanca con puntillo' } };
+var COMPASES = ['2/4', '3/4', '4/4', '2/2', '3/8', '6/8', '9/8', '12/8', '5/4', '5/8', '7/8'];
+var M = { ctx: null, sonando: false, tramos: [], it: 0, seguido: true, compas: 1, pulso: 0, sub: 0, subdiv: 0, pct: 1, prox: 0, timer: null, toques: [],
+  libre: { ppm: 100, figura: 'n', compas: '4/4' } };
+try { var _ml = JSON.parse(localStorage.getItem('atril_metro') || 'null'); if (_ml && _ml.ppm) M.libre = _ml; } catch (e) {}
+function guardarLibre() { try { localStorage.setItem('atril_metro', JSON.stringify(M.libre)); } catch (e) {} }
+// Dibujo de la figura (no todos los móviles tienen el símbolo de la blanca)
+function notaSvg(f, alto) {
+  var hueca = f === 'b' || f === 'bp', punto = f === 'np' || f === 'bp', a = alto || 30;
+  return '<svg class="nota" viewBox="0 0 ' + (punto ? 22 : 16) + ' 30" width="' + Math.round(a * (punto ? 22 : 16) / 30) + '" height="' + a + '" aria-label="' + FIG[f].n + '">' +
+    '<ellipse cx="7" cy="24" rx="5.6" ry="4" transform="rotate(-22 7 24)" fill="' + (hueca ? 'none' : 'currentColor') + '" stroke="currentColor" stroke-width="' + (hueca ? 1.8 : 1) + '"/>' +
+    '<line x1="12" y1="23" x2="12" y2="2" stroke="currentColor" stroke-width="1.6"/>' +
+    (f === 'c' ? '<path d="M12 2 C13 8 19 10 16 17" fill="none" stroke="currentColor" stroke-width="1.8"/>' : '') +
+    (punto ? '<circle cx="18.5" cy="24" r="1.9" fill="currentColor"/>' : '') + '</svg>';
+}
+// Golpes por compás según el compás y la figura (6/8 con negra con puntillo → 2; 3/4 con blanca con puntillo → 1)
+function golpes(t) {
+  if (!t.compas) return Math.max(1, t.pulsos || 4);
+  var p = t.compas.split('/'), q = +p[0] * 4 / +p[1], g = q / FIG[t.figura || 'n'].q;
+  return Math.max(1, Math.abs(g - Math.round(g)) < 0.01 ? Math.round(g) : Math.round(g));
+}
+function subAuto(t) { return /p$/.test(t.figura || 'n') ? 3 : 2; }
+function tramoActual() {
+  if (M.tramos.length) { var x = M.tramos[M.it]; return { desde: x.desde, ppm: x.ppm, pulsos: x.pulsos, compas: x.compas || '', figura: x.figura || 'n', nombre: x.nombre }; }
+  return { desde: 1, ppm: M.libre.ppm, compas: M.libre.compas, figura: M.libre.figura, nombre: 'Tempo libre' };
+}
 function ppmEfectivo() { return Math.round(tramoActual().ppm * M.pct); }
 $('bMetro').onclick = function () {
   if ($('repro').dataset.modo === 'metro') return;
   cerrarRepro();
   M.tramos = (obraActual.tempos || []).slice().sort(function (a, b) { return a.desde - b.desde; });
-  M.it = 0; M.compas = M.tramos.length ? M.tramos[0].desde : 1; M.pulso = 0;
+  M.it = 0; M.compas = M.tramos.length ? M.tramos[0].desde : 1; M.pulso = 0; M.sub = 0;
   $('repro').className = 'repro metro'; $('repro').dataset.modo = 'metro';
   pintarMetro(); mostrarRepro(true);
 };
+function textoCompas(t) { return t.compas ? t.compas : (t.pulsos == 1 ? 'a uno' : (t.pulsos || 4) + ' pulsos'); }
 function pintarMetro() {
-  var t = tramoActual(), sig = M.tramos[M.it + 1];
+  var t = tramoActual(), sig = M.tramos[M.it + 1], libre = !M.tramos.length;
   var faltan = M.seguido && sig ? sig.desde - M.compas : null;
   $('repro').innerHTML = '<div class="r1"><button class="play" id="mPlay" aria-label="Empezar">' + (M.sonando ? '❚❚' : '▶') + '</button>' +
-    '<div class="rt"><div style="display:flex;align-items:center;gap:10px"><span class="ppm"><small>♩ =</small>' + ppmEfectivo() + '</span><span class="luz" id="mLuz"></span></div>' +
-    '<span>' + esc(t.nombre || 'Tramo') + ' · ' + (t.pulsos == 1 ? 'a uno' : t.pulsos + ' pulsos') + ' · compás ' + M.compas + (faltan !== null && faltan <= 4 && faltan > 0 ? ' · cambio en ' + faltan : '') + '</span></div>' +
+    '<div class="rt"><div style="display:flex;align-items:center;gap:10px"><span class="ppm"><span class="fig">' + notaSvg(t.figura, 30) + '</span><small>=</small>' +
+      (libre ? '<button class="num" id="mNum" aria-label="Escribir la velocidad">' + ppmEfectivo() + '</button>' : ppmEfectivo()) + '</span><span class="luz" id="mLuz"></span></div>' +
+    '<span>' + esc(t.nombre || 'Tramo') + ' · ' + textoCompas(t) + ' · compás ' + M.compas + (faltan !== null && faltan <= 4 && faltan > 0 ? ' · cambio en ' + faltan : '') + '</span></div>' +
     '<button class="cerrar" id="mCerrar" aria-label="Cerrar">✕</button></div>' +
-    (M.tramos.length ? '<div class="tramos">' + M.tramos.map(function (x, i) { return '<button class="' + (i === M.it ? 'on' : '') + '" data-tramo="' + i + '">c.' + x.desde + ' · ' + x.ppm + (x.nombre ? ' · ' + esc(x.nombre) : '') + '</button>'; }).join('') + '</div>'
-      : '<div class="r3" style="margin-top:10px"><button id="mMenos">− 5</button><button id="mMas">+ 5</button><button id="mPulsos">' + M.pulsosLibre + ' por compás</button></div>') +
-    '<div class="r3" style="margin-top:8px"><button id="mMenosPct" aria-label="Más lento">− 5 %</button><button id="mPct" class="' + (M.pct !== 1 ? 'on' : '') + '">' + (M.pct === 1 ? 'Tempo original' : 'Al ' + Math.round(M.pct * 100) + ' % · volver al original') + '</button><button id="mMasPct" aria-label="Más rápido">+ 5 %</button>' +
+    (libre ?
+      '<div class="r3" style="margin-top:10px"><button data-mv="-5">−5</button><button data-mv="-1">−1</button><button data-mv="1">+1</button><button data-mv="5">+5</button><button id="mMarcar" class="marcar">👆 Marcar</button></div>' +
+      '<div class="r3 figs" style="margin-top:8px">' + Object.keys(FIG).map(function (f) { return '<button data-mf="' + f + '" class="' + (t.figura === f ? 'on' : '') + '" aria-label="' + FIG[f].n + '">' + notaSvg(f, 22) + '</button>'; }).join('') + '</div>' +
+      '<div class="r3 comps" style="margin-top:8px">' + COMPASES.map(function (c) { return '<button data-mc="' + c + '" class="' + (t.compas === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>'
+      : '<div class="tramos">' + M.tramos.map(function (x, i) { return '<button class="' + (i === M.it ? 'on' : '') + '" data-tramo="' + i + '">c.' + x.desde + ' · ' + notaSvg(x.figura || 'n', 15) + '=' + x.ppm + (x.compas ? ' · ' + x.compas : '') + (x.nombre ? ' · ' + esc(x.nombre) : '') + '</button>'; }).join('') + '</div>') +
+    '<div class="r3" style="margin-top:8px"><button id="mMenosPct" aria-label="Más lento">− 5 %</button><button id="mPct" class="' + (M.pct !== 1 ? 'on' : '') + '">' + (M.pct === 1 ? (libre ? 'Al 100 %' : 'Tempo original') : 'Al ' + Math.round(M.pct * 100) + ' % · volver') + '</button><button id="mMasPct" aria-label="Más rápido">+ 5 %</button>' +
+    '<button id="mSub" class="' + (M.subdiv ? 'on' : '') + '">' + (M.subdiv ? 'Subdivisión en ' + M.subdiv : 'Sin subdivisión') + '</button>' +
     (M.tramos.length > 1 ? '<button id="mSeguido" class="' + (M.seguido ? 'on' : '') + '">' + (M.seguido ? 'De seguido: cambia solo' : 'Solo este tramo') + '</button>' : '') + '</div>';
   $('mCerrar').onclick = cerrarRepro;
   $('mPlay').onclick = function () { if (M.sonando) pararMetro(); else arrancarMetro(); pintarMetro(); };
   $('mPct').onclick = function () { M.pct = 1; pintarMetro(); };
   $('mMenosPct').onclick = function () { M.pct = Math.max(0.4, Math.round((M.pct - 0.05) * 100) / 100); pintarMetro(); };
   $('mMasPct').onclick = function () { M.pct = Math.min(1.2, Math.round((M.pct + 0.05) * 100) / 100); pintarMetro(); };
+  // Subdivisión: no → la natural de la figura (2, o 3 si lleva puntillo) → las otras → no
+  $('mSub').onclick = function () { var a = subAuto(t), orden = [0, a].concat([2, 3, 4].filter(function (x) { return x !== a; })); M.subdiv = orden[(orden.indexOf(M.subdiv) + 1) % orden.length]; pintarMetro(); };
   if ($('mSeguido')) $('mSeguido').onclick = function () { M.seguido = !M.seguido; pintarMetro(); };
-  $('repro').querySelectorAll('[data-tramo]').forEach(function (b) { b.onclick = function () { M.it = +b.dataset.tramo; M.compas = M.tramos[M.it].desde; M.pulso = 0; pintarMetro(); }; });
-  if ($('mMenos')) {
-    $('mMenos').onclick = function () { M.ppmLibre = Math.max(30, M.ppmLibre - 5); pintarMetro(); };
-    $('mMas').onclick = function () { M.ppmLibre = Math.min(240, M.ppmLibre + 5); pintarMetro(); };
-    $('mPulsos').onclick = function () { M.pulsosLibre = M.pulsosLibre % 6 + 1; pintarMetro(); };
+  $('repro').querySelectorAll('[data-tramo]').forEach(function (b) { b.onclick = function () { M.it = +b.dataset.tramo; M.compas = M.tramos[M.it].desde; M.pulso = 0; M.sub = 0; pintarMetro(); }; });
+  if (libre) {
+    var fija = function (v) { M.libre.ppm = Math.max(20, Math.min(300, Math.round(v))); M.pct = 1; guardarLibre(); pintarMetro(); };
+    $('repro').querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () { fija(M.libre.ppm + +b.dataset.mv); }; });
+    $('repro').querySelectorAll('[data-mf]').forEach(function (b) { b.onclick = function () { M.libre.figura = b.dataset.mf; if (M.subdiv) M.subdiv = subAuto(M.libre); M.pulso = 0; M.sub = 0; guardarLibre(); pintarMetro(); }; });
+    $('repro').querySelectorAll('[data-mc]').forEach(function (b) { b.onclick = function () {
+      M.libre.compas = b.dataset.mc;
+      // en 6/8, 9/8 y 12/8 lo normal es marcar negras con puntillo; en 2/2, blancas
+      if (/^(6|9|12)\/8$/.test(M.libre.compas) && M.libre.figura === 'n') M.libre.figura = 'np';
+      else if (!/^(6|9|12)\/8$/.test(M.libre.compas) && M.libre.figura === 'np' && !/\/8$/.test(M.libre.compas)) M.libre.figura = 'n';
+      if (M.libre.compas === '2/2' && M.libre.figura === 'n') M.libre.figura = 'b';
+      M.pulso = 0; M.sub = 0; guardarLibre(); pintarMetro(); }; });
+    $('mNum').onclick = function () {
+      pedirTexto('Velocidad', String(M.libre.ppm), 'Pulsaciones por minuto (de 20 a 300)').then(function (v) { v = parseInt(v, 10); if (v) fija(v); });
+      var i = $('dlgIn'); if (i) { i.setAttribute('inputmode', 'numeric'); i.blur(); i.focus(); i.select(); }
+    };
+    // Marcar: toca al ritmo y se pone esa velocidad (con 3 o 4 toques basta)
+    $('mMarcar').onclick = function () {
+      var ahora = performance.now();
+      if (M.toques.length && ahora - M.toques[M.toques.length - 1] > 2000) M.toques = [];
+      M.toques.push(ahora); if (M.toques.length > 6) M.toques.shift();
+      if (M.toques.length >= 2) { var d = (M.toques[M.toques.length - 1] - M.toques[0]) / (M.toques.length - 1); fija(60000 / d); }
+      var b = $('mMarcar'); if (b) b.textContent = M.toques.length < 2 ? '👆 Sigue tocando' : '👆 Marcar';
+    };
   }
 }
 function arrancarMetro() {
   try { M.ctx = M.ctx || new (window.AudioContext || window.webkitAudioContext)(); M.ctx.resume(); } catch (e) { return toast('Este aparato no permite el metrónomo'); }
-  M.sonando = true; M.pulso = 0; M.prox = M.ctx.currentTime + 0.12;
+  M.sonando = true; M.pulso = 0; M.sub = 0; M.prox = M.ctx.currentTime + 0.12;
   pedirPantallaEncendida();
   M.timer = setInterval(programarClics, 25);
 }
 function pararMetro() { M.sonando = false; clearInterval(M.timer); M.timer = null; }
 function programarClics() {
   while (M.sonando && M.prox < M.ctx.currentTime + 0.12) {
-    var t = tramoActual(), fuerte = M.pulso === 0;
-    clic(M.prox, fuerte);
-    (function (cuando, f) { setTimeout(function () { var l = $('mLuz'); if (!l) return; l.className = 'luz ' + (f ? 'fuerte' : 'on'); setTimeout(function () { l.className = 'luz'; }, 90); }, Math.max(0, (cuando - M.ctx.currentTime) * 1000)); })(M.prox, fuerte);
-    M.prox += 60 / ppmEfectivo();
-    M.pulso++;
-    if (M.pulso >= t.pulsos) {
-      M.pulso = 0; M.compas++;
-      var sig = M.tramos[M.it + 1];
-      if (M.seguido && sig && M.compas >= sig.desde) M.it++;
-      setTimeout(function () { if ($('repro').dataset.modo === 'metro') pintarMetro(); }, Math.max(0, (M.prox - M.ctx.currentTime) * 1000));
+    var t = tramoActual(), n = M.subdiv || 1;
+    if (M.sub === 0) {
+      var fuerte = M.pulso === 0;
+      clic(M.prox, fuerte ? 2 : 1);
+      (function (cuando, f) { setTimeout(function () { var l = $('mLuz'); if (!l) return; l.className = 'luz ' + (f ? 'fuerte' : 'on'); setTimeout(function () { l.className = 'luz'; }, 90); }, Math.max(0, (cuando - M.ctx.currentTime) * 1000)); })(M.prox, fuerte);
+    } else clic(M.prox, 0);
+    M.prox += 60 / ppmEfectivo() / n;
+    M.sub++;
+    if (M.sub >= n) {
+      M.sub = 0; M.pulso++;
+      if (M.pulso >= golpes(t)) {
+        M.pulso = 0; M.compas++;
+        var sig = M.tramos[M.it + 1];
+        if (M.seguido && sig && M.compas >= sig.desde) M.it++;
+        setTimeout(function () { if ($('repro').dataset.modo === 'metro') pintarMetro(); }, Math.max(0, (M.prox - M.ctx.currentTime) * 1000));
+      }
     }
   }
 }
-function clic(cuando, fuerte) {
+// nivel: 2 = primera parte del compás, 1 = las demás partes, 0 = subdivisión (más suave)
+function clic(cuando, nivel) {
+  if (nivel === true) nivel = 2; else if (nivel === false) nivel = 1;
   var o = M.ctx.createOscillator(), g = M.ctx.createGain();
-  o.frequency.value = fuerte ? 1500 : 1000; o.connect(g); g.connect(M.ctx.destination);
-  g.gain.setValueAtTime(0.0001, cuando); g.gain.exponentialRampToValueAtTime(fuerte ? 0.9 : 0.5, cuando + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, cuando + 0.05);
+  o.frequency.value = nivel === 2 ? 1500 : nivel === 1 ? 1000 : 800; o.connect(g); g.connect(M.ctx.destination);
+  g.gain.setValueAtTime(0.0001, cuando); g.gain.exponentialRampToValueAtTime(nivel === 2 ? 0.9 : nivel === 1 ? 0.5 : 0.18, cuando + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, cuando + (nivel ? 0.05 : 0.03));
   o.start(cuando); o.stop(cuando + 0.06);
 }
 
@@ -3170,7 +3382,7 @@ function dirObras() {
 function editarObra(id) {
   var o = id ? A.obras.find(function (x) { return x.id === id; }) : { titulo: '', compositor: '', arreglista: '', genero: '', duracion: '', indicaciones: '', notasSeccion: '', videos: [], partes: [], publicada: false };
   var vids = o.videos.length ? o.videos.slice() : [{ titulo: '', url: '' }];
-  var tps = (o.tempos || []).map(function (t) { return { desde: t.desde, ppm: t.ppm, pulsos: t.pulsos, nombre: t.nombre }; });
+  var tps = (o.tempos || []).map(function (t) { return { desde: t.desde, ppm: t.ppm, pulsos: t.pulsos, compas: t.compas || (t.pulsos ? t.pulsos + '/4' : '4/4'), figura: t.figura || 'n', nombre: t.nombre }; });
   function campo(k, et, ph) { return '<div class="campo"><label>' + et + '</label><input data-k="' + k + '" value="' + esc(o[k]) + '" placeholder="' + (ph || '') + '"></div>'; }
   function campoCarpeta(v) {
     var l = (A.carpetas || ['Procesiones', 'Pasodobles', 'Marchas', 'Villancicos', 'Obras de concierto', 'Himnos']).slice();
@@ -3185,7 +3397,7 @@ function editarObra(id) {
     '<div class="campo"><label>Indicaciones del director</label><textarea data-k="indicaciones" placeholder="Tempo, carácter, repeticiones…">' + esc(o.indicaciones) + '</textarea></div>' +
     '<div class="campo"><label>Notas por sección (una por línea)</label><textarea data-k="notasSeccion" placeholder="Trompetas: el solo del trío, piano.&#10;Percusión: el bombo solo en los fuertes.&#10;Todos: atentos al rit. final.">' + esc(o.notasSeccion) + '</textarea></div>' +
     '<div class="campo"><label>Vídeos de referencia</label><div id="vids"></div><button class="btn linea" id="bMasVid" style="margin-top:6px;padding:9px 12px">＋ Otro vídeo</button></div>' +
-    '<div class="campo"><label>Tempos para el metrónomo</label><div style="font-size:12.5px;color:var(--gris);margin:0 4px 8px">Desde el compás · pulsos por minuto · pulsos por compás · nombre del tramo</div><div id="tps"></div><button class="btn linea" id="bMasTempo" style="margin-top:6px;padding:9px 12px">＋ Otro tramo</button></div>' +
+    '<div class="campo"><label>Tempos para el metrónomo</label><div style="font-size:12.5px;color:var(--gris);margin:0 4px 8px">Desde qué compás · figura = velocidad (como en la partitura: ♩ = 120, 𝅗𝅥. = 60…) · compás (3/4, 6/8…) · nombre del tramo</div><div id="tps"></div><button class="btn linea" id="bMasTempo" style="margin-top:6px;padding:9px 12px">＋ Otro tramo</button></div>' +
     '<button class="btn negro ancho" id="bGuardarObra">Guardar datos</button></div>' +
     (id ? '<h2 class="sec">Partituras <small>' + o.partes.length + ' papeles</small></h2><div class="tarjeta">' +
       (o.partes.slice().sort(function (a, b) { return a.papeles[0].localeCompare(b.papeles[0], 'es'); }).map(function (p) {
@@ -3211,13 +3423,18 @@ function editarObra(id) {
   pintarVids();
   function pintarTps() {
     $('tps').innerHTML = tps.map(function (t, i) {
-      return '<div class="fila-tempo"><input inputmode="numeric" data-tp="desde" data-i="' + i + '" value="' + (t.desde || '') + '" placeholder="Compás"><input inputmode="numeric" data-tp="ppm" data-i="' + i + '" value="' + (t.ppm || '') + '" placeholder="♩ ="><input inputmode="numeric" data-tp="pulsos" data-i="' + i + '" value="' + (t.pulsos || '') + '" placeholder="Pulsos"><input data-tp="nombre" data-i="' + i + '" value="' + esc(t.nombre || '') + '" placeholder="Intro, Vals 1…"><button class="mini" data-quitatp="' + i + '">✕</button></div>';
-    }).join('') || '<p style="font-size:13px;color:var(--gris);margin:0 4px">Sin tempos. Ej.: compás 1 · 60 · 4 · Introducción</p>';
-    $('tps').querySelectorAll('[data-tp]').forEach(function (x) { x.oninput = function () { tps[+x.dataset.i][x.dataset.tp] = x.value; }; });
+      var comps = COMPASES.indexOf(t.compas) > -1 || !t.compas ? COMPASES : COMPASES.concat([t.compas]);
+      return '<div class="fila-tempo"><div class="ft1"><input inputmode="numeric" data-tp="desde" data-i="' + i + '" value="' + (t.desde || '') + '" placeholder="Comp."><select data-tp="figura" data-i="' + i + '">' +
+        Object.keys(FIG).map(function (f) { return '<option value="' + f + '"' + ((t.figura || 'n') === f ? ' selected' : '') + '>' + FIG[f].n + '</option>'; }).join('') +
+        '</select><span class="igual">=</span><input inputmode="numeric" data-tp="ppm" data-i="' + i + '" value="' + (t.ppm || '') + '" placeholder="120"></div>' +
+        '<div class="ft2"><select data-tp="compas" data-i="' + i + '">' + comps.map(function (c) { return '<option' + ((t.compas || '4/4') === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' +
+        '<input data-tp="nombre" data-i="' + i + '" value="' + esc(t.nombre || '') + '" placeholder="Intro, Vals 1…"><button class="mini" data-quitatp="' + i + '">✕</button></div></div>';
+    }).join('') || '<p style="font-size:13px;color:var(--gris);margin:0 4px">Sin tempos. Ej.: desde el compás 1 · ♩ = 120 · 4/4 · Introducción</p>';
+    $('tps').querySelectorAll('[data-tp]').forEach(function (x) { x.oninput = x.onchange = function () { tps[+x.dataset.i][x.dataset.tp] = x.value; }; });
     $('tps').querySelectorAll('[data-quitatp]').forEach(function (x) { x.onclick = function () { tps.splice(+x.dataset.quitatp, 1); pintarTps(); }; });
   }
   pintarTps();
-  $('bMasTempo').onclick = function () { var u = tps[tps.length - 1]; tps.push({ desde: '', ppm: u ? u.ppm : '', pulsos: u ? u.pulsos : 4, nombre: '' }); pintarTps(); };
+  $('bMasTempo').onclick = function () { var u = tps[tps.length - 1]; tps.push({ desde: '', ppm: u ? u.ppm : '', figura: u ? u.figura : 'n', compas: u ? u.compas : '4/4', nombre: '' }); pintarTps(); };
   $('bMasVid').onclick = function () { vids.push({ titulo: '', url: '' }); pintarVids(); };
   $('oCarpeta').onchange = function () {
     var sel = this; if (sel.value !== '__nueva') return;
@@ -3232,7 +3449,7 @@ function editarObra(id) {
     var datos = { id: id || '' };
     $('dirCont').querySelectorAll('[data-k]').forEach(function (x) { datos[x.dataset.k] = x.value.trim(); });
     datos.videos = vids.filter(function (v) { return v.url.trim(); });
-    datos.tempos = tps.filter(function (t) { return Number(t.ppm) > 0; }).map(function (t) { return { desde: Number(t.desde) || 1, ppm: Number(t.ppm), pulsos: Number(t.pulsos) || 4, nombre: (t.nombre || '').trim() }; });
+    datos.tempos = tps.filter(function (t) { return Number(t.ppm) > 0; }).map(function (t) { return { desde: Number(t.desde) || 1, ppm: Number(t.ppm), figura: t.figura || 'n', compas: t.compas || '4/4', pulsos: Number(t.pulsos) || 4, nombre: (t.nombre || '').trim() }; });
     if (!datos.titulo) return toast('Pon el título');
     cargando(true, 'Guardando…');
     api('guardarObra', { obra: datos }).then(function (r) { return cargarAdmin().then(function () { cargando(false); toast('Guardado ✓'); editarObra(r.id); sincronizar(false); }); })
@@ -4617,13 +4834,14 @@ function dirProgramas() {
   var l = A.programas.slice().sort(function (a, b) { return b.fecha.localeCompare(a.fecha); });
   $('dirCont').innerHTML = '<div style="margin-top:16px"><button class="btn oro ancho" id="bNuevoProg">＋ Nuevo programa</button></div><div style="margin-top:12px">' + (l.map(function (p) {
     var d = fecha(p.fecha);
-    return '<div class="programa" data-eprog="' + p.id + '"><div class="fechab ' + (p.tipo === 'Ensayo' ? 'ensayo' : '') + '"><b>' + d.getDate() + '</b><span>' + MESES[d.getMonth()] + '</span></div><div style="flex:1;min-width:0"><div class="t">' + esc(p.titulo) + '</div><div class="s">' + esc(p.tipo) + ' · ' + p.obras.length + ' obras' + (p.fecha < hoyIso() ? ' · pasado' : '') + '</div>' + resumenResp(p) + '</div><div class="flecha">›</div></div>';
+    return '<div class="programa" data-eprog="' + p.id + '"><div class="fechab ' + (p.tipo === 'Ensayo' ? 'ensayo' : '') + '"><b>' + d.getDate() + '</b><span>' + MESES[d.getMonth()] + '</span></div><div style="flex:1;min-width:0"><div class="t">' + esc(p.titulo) + '</div><div class="s">' + esc(p.tipo) + ' · ' + p.obras.length + ' obras' + ((p.citados || []).length ? ' · 👥 ' + p.citados.length + ' citados' : '') + (p.fecha < hoyIso() ? ' · pasado' : '') + '</div>' + resumenResp(p) + '</div><div class="flecha">›</div></div>';
   }).join('') || '<div class="vacio">Aún no hay programas.</div>') + '</div>';
   $('bNuevoProg').onclick = function () { editarPrograma(null); };
   $('dirCont').querySelectorAll('[data-eprog]').forEach(function (b) { b.onclick = function () { editarPrograma(b.dataset.eprog); }; });
 }
 function respuestasDe(idProg) {
-  var activos = A.usuarios.filter(function (u) { return u.activo; }), porU = {};
+  var pr = A.programas.find(function (x) { return x.id === idProg; }) || {}, cit = pr.citados || [];
+  var activos = A.usuarios.filter(function (u) { return u.activo && (!cit.length || cit.indexOf(u.id) > -1); }), porU = {};
   A.respuestas.filter(function (r) { return r.programa === idProg; }).forEach(function (r) { porU[r.usuario] = r; });
   return activos.map(function (u) { return { u: u, r: porU[u.id] || null }; });
 }
@@ -4693,6 +4911,22 @@ function bloqueAnadirObras(p, id) {
 }
 function editarPrograma(id) {
   var p = id ? JSON.parse(JSON.stringify(A.programas.find(function (x) { return x.id === id; }))) : { titulo: '', tipo: 'Ensayo', fecha: hoyIso(), hora: '', lugar: '', obras: [], pedirConfirmacion: true, limite: '' };
+  p.citados = p.citados || []; var verCit = p.citados.length > 0, buscaCit = '';
+  // ¿A quién se cita? Toda la banda (lo normal) o solo algunos músicos (Día de las Damas…)
+  function bloqueCitados() {
+    var h = '<div class="campo"><label>¿A quién se cita?</label><div class="selchips" id="gCit"><button type="button" data-cit="todos" class="' + (verCit ? '' : 'on') + '">Toda la banda</button><button type="button" data-cit="algunos" class="' + (verCit ? 'on' : '') + '">Solo algunos músicos</button></div>' +
+      '<p style="font-size:13px;color:var(--gris);margin:6px 2px 0" id="gCitRes">' + textoCit() + '</p>';
+    if (!verCit) return h + '</div>';
+    var grupos = {}, t = normaliza(buscaCit);
+    A.usuarios.filter(function (u) { return u.activo; }).forEach(function (u) { (grupos[u.instrumento || 'Sin instrumento'] = grupos[u.instrumento || 'Sin instrumento'] || []).push(u); });
+    h += '<input id="gCitBusca" placeholder="Buscar músico o instrumento…" value="' + esc(buscaCit) + '" style="margin-top:10px"><div class="cit-lista">' +
+      Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'es'); }).map(function (g) {
+        var l = grupos[g].filter(function (u) { return !t || normaliza(u.nombre + ' ' + g).indexOf(t) > -1; }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+        return l.length ? '<h4>' + esc(g) + '</h4>' + l.map(function (u) { return '<div class="cit-m' + (p.citados.indexOf(u.id) > -1 ? ' on' : '') + '" data-cm="' + u.id + '"><span class="ck">✓</span>' + esc(u.nombre) + '</div>'; }).join('') : '';
+      }).join('') + '</div>';
+    return h + '</div>';
+  }
+  function textoCit() { var n = p.citados.length; return !verCit ? 'Está citada toda la banda.' : n ? n + (n === 1 ? ' músico citado' : ' músicos citados') + '. Los demás la ven en la agenda, pero no se les pregunta y no les cuenta como falta.' : 'Marca a los músicos que van.'; }
   function pintar() {
     var obras = A.obras.slice().sort(function (a, b) { return a.titulo.localeCompare(b.titulo, 'es'); });
     $('dirCont').innerHTML = '<div style="margin-top:16px"><button class="btn linea" id="bVolverProg">‹ Programas</button></div><h2 class="sec">' + (id ? 'Editar programa' : 'Nuevo programa') + '</h2>' +
@@ -4702,6 +4936,7 @@ function editarPrograma(id) {
       '<div class="dos"><div class="campo"><label>Hora</label><input type="time" id="gHora" value="' + esc(p.hora) + '"></div><div class="campo"><label>Lugar</label><input id="gLugar" value="' + esc(p.lugar) + '" placeholder="Local de ensayo"></div></div>' +
       '<div class="dos"><div class="campo"><label>Citación (opcional)</label><input type="time" id="gCita" value="' + esc(p.citacion || '') + '"></div><div class="campo"><label>Lugar de citación</label><input id="gLugarCita" value="' + esc(p.lugarCitacion || '') + '" placeholder="Si es otro sitio"></div></div>' +
       '<div class="campo" id="gUnifC"' + (p.tipo === 'Ensayo' ? ' style="display:none"' : '') + '><label>Uniforme</label><div class="selchips" id="gUnif">' + UNIFORME.map(function (x) { return '<button type="button" data-u="' + x + '" class="' + ((p.uniforme || []).indexOf(x) > -1 ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>' +
+      bloqueCitados() +
       '<div class="interruptor" id="gConf"><div><b>Preguntar «¿Vienes?»</b><br><span style="font-size:12.5px;color:var(--gris)">Cada músico responde Sí o No. El día del ensayo se avisa a quien no haya contestado.</span></div><div class="sw ' + (p.pedirConfirmacion ? 'on' : '') + '"></div></div>' +
       '<div class="campo" id="gLimC" style="margin-top:8px' + (p.pedirConfirmacion ? '' : ';display:none') + '"><label>Responder antes de (opcional)</label><input type="date" id="gLim" value="' + esc(p.limite || '') + '"></div>' +
       (id && p.pedirConfirmacion ? '<button class="btn oro ancho" id="bVerResp" style="margin-top:6px">Ver quién viene</button>' : '') +
@@ -4735,14 +4970,25 @@ function editarPrograma(id) {
       $('dirCont').querySelectorAll('.grupo-anade').forEach(function (g) { g.style.display = t ? 'none' : ''; });
     };
     $('dirCont').querySelectorAll('[data-quita]').forEach(function (b) { b.onclick = function () { leer(); p.obras.splice(+b.dataset.quita, 1); pintar(); }; });
+    $('gCit').onclick = function (e) { var b = e.target.closest('[data-cit]'); if (!b) return; leer(); verCit = b.dataset.cit === 'algunos'; if (!verCit) p.citados = []; var y = window.scrollY; pintar(); window.scrollTo(0, y); };
+    if ($('gCitBusca')) $('gCitBusca').oninput = function () {
+      buscaCit = this.value; var t = normaliza(buscaCit);
+      $('dirCont').querySelectorAll('.cit-m').forEach(function (b) { b.style.display = !t || normaliza(b.textContent + ' ' + (b.parentNode && '')).indexOf(t) > -1 || normaliza(prevGrupo(b)).indexOf(t) > -1 ? '' : 'none'; });
+    };
+    function prevGrupo(b) { var e = b.previousElementSibling; while (e && e.tagName !== 'H4') e = e.previousElementSibling; return e ? e.textContent : ''; }
+    $('dirCont').querySelectorAll('[data-cm]').forEach(function (b) { b.onclick = function () {
+      var i = p.citados.indexOf(b.dataset.cm); if (i > -1) p.citados.splice(i, 1); else p.citados.push(b.dataset.cm);
+      b.classList.toggle('on', i < 0); $('gCitRes').textContent = textoCit();
+    }; });
     $('dirCont').querySelectorAll('[data-sube]').forEach(function (b) { b.onclick = function () { leer(); var i = +b.dataset.sube; if (i > 0) { var t = p.obras[i]; p.obras[i] = p.obras[i - 1]; p.obras[i - 1] = t; } pintar(); }; });
     $('dirCont').querySelectorAll('[data-baja]').forEach(function (b) { b.onclick = function () { leer(); var i = +b.dataset.baja; if (i < p.obras.length - 1) { var t = p.obras[i]; p.obras[i] = p.obras[i + 1]; p.obras[i + 1] = t; } pintar(); }; });
     $('bGuardarProg').onclick = function () {
       leer(); if (!p.titulo) return toast('Pon un título'); if (!p.fecha) return toast('Pon la fecha');
+      if (verCit && !p.citados.length) return toast('Marca a los músicos citados, o elige «Toda la banda»');
       var antes = id ? A.programas.find(function (x) { return x.id === id; }) : null;
       var cambiado = antes && (antes.fecha !== p.fecha || antes.hora !== p.hora || antes.lugar !== p.lugar || (antes.citacion || '') !== (p.citacion || '') || (antes.lugarCitacion || '') !== (p.lugarCitacion || '')) && p.fecha >= hoyIso();
       cargando(true, 'Guardando…');
-      api('guardarPrograma', { programa: { id: id || '', titulo: p.titulo, tipo: p.tipo, fecha: p.fecha, hora: p.hora, lugar: p.lugar, obras: p.obras, pedirConfirmacion: p.pedirConfirmacion, limite: p.limite, citacion: p.citacion || '', lugarCitacion: p.lugarCitacion || '', uniforme: p.tipo === 'Ensayo' ? [] : (p.uniforme || []) } })
+      api('guardarPrograma', { programa: { id: id || '', titulo: p.titulo, tipo: p.tipo, fecha: p.fecha, hora: p.hora, lugar: p.lugar, obras: p.obras, pedirConfirmacion: p.pedirConfirmacion, limite: p.limite, citacion: p.citacion || '', lugarCitacion: p.lugarCitacion || '', uniforme: p.tipo === 'Ensayo' ? [] : (p.uniforme || []), citados: verCit ? p.citados : [] } })
         .then(cargarAdmin).then(function () {
           cargando(false); toast('Programa guardado ✓'); dirProgramas(); sincronizar(false);
           if (cambiado && A.avisosListos) preguntar('¿Avisar a toda la banda?', 'Has cambiado la fecha, la hora, el lugar o la citación.', 'Avisar').then(function (ok) { if (ok)

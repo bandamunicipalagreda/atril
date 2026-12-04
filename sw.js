@@ -1,5 +1,5 @@
 /* Atril · funcionamiento sin conexión */
-const VERSION = 'atril-v23';
+const VERSION = 'atril-v29';
 const BASE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png'];
 const EXTERNOS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('.mp4')) return;                        // el vídeo guía no se guarda (pesa mucho)
   if (url.origin === location.origin) {
     // la app: primero internet (para tener la última versión), si no, lo guardado
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })
       .catch(() => caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
     return;
   }
