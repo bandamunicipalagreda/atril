@@ -1052,6 +1052,8 @@ var FB = self.ATRIL_FIREBASE || {};
 function avisosPosibles() { return !!(FB.apiKey && FB.vapidKey && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window); }
 function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
 function instalada() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+// el móvil cree que tiene avisos, pero en la hoja de Atril ya no está su código (por eso no le llegaban)
+function avisosPerdidos() { var tk = localStorage.getItem('atril_aviso_token'); return !!(D && D.misAvisos && tk && D.misAvisos.indexOf(tk) < 0); }
 function avisosActivos() { return avisosPosibles() && Notification.permission === 'granted' && !!localStorage.getItem('atril_aviso_token'); }
 function cargarScript(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 function activarAvisos() {
@@ -1064,7 +1066,7 @@ function activarAvisos() {
     return navigator.serviceWorker.ready;
   }).then(function (reg) { return tokenAvisos(reg); }).then(function (token) {
     if (!token) throw new Error('No se ha obtenido el permiso');
-    return api('registrarAviso', { token: token, aparato: (esIOS() ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Ordenador') }).then(function () { localStorage.setItem('atril_aviso_token', token); localStorage.setItem('atril_aviso_revisado', String(Date.now())); });
+    return api('registrarAviso', { token: token, aparato: (esIOS() ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Ordenador') }).then(function () { if (D) { D.misAvisos = (D.misAvisos || []).concat([token]); } localStorage.removeItem('atril_no_avisos'); localStorage.setItem('atril_aviso_token', token); localStorage.setItem('atril_aviso_revisado', String(Date.now())); });
   }).then(function () { cargando(false); toast('🔔 Avisos activados'); pintarPerfil(); pintarInicio(); })
     .catch(function (e) { cargando(false); toast(e.message === 'Sin permiso' ? 'No has dado permiso para los avisos' : 'No se han podido activar: ' + e.message, 5000); });
 }
@@ -1090,6 +1092,7 @@ function revisarAvisos() {
       return api('registrarAviso', { token: token, aparato: (esIOS() ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Ordenador') }).then(function () {
         if (tk && tk !== token) api('quitarAviso', { token: tk }).catch(function () {});
         localStorage.setItem('atril_aviso_token', token); localStorage.setItem('atril_aviso_revisado', String(Date.now()));
+        if (D) { D.misAvisos = (D.misAvisos || []).concat([token]); if (vista === 'vPerfil') pintarPerfil(); }
       });
     }).catch(function () { /* se intentará la próxima vez */ });
   } catch (e) { /* nunca molesta */ }
@@ -1106,7 +1109,7 @@ function bloqueMensajes() {
 }
 function bannerAvisos() {
   if (!avisosPosibles() && !(esIOS() && !instalada() && FB.apiKey)) return '';
-  if (avisosActivos() || localStorage.getItem('atril_no_avisos') || (window.Notification && Notification.permission === 'denied')) return '';
+  if ((avisosActivos() && !avisosPerdidos()) || localStorage.getItem('atril_no_avisos') || (window.Notification && Notification.permission === 'denied')) return '';
   return '<div class="instalar" style="background:#eeeff0;border-color:#d7d8da"><div><b>🔔 Activa los avisos</b>Te avisaremos de ensayos, cambios y obras nuevas</div><button id="bActAvisos">Activar</button><button id="bNoAvisos" style="background:none;color:var(--gris);padding:9px 4px">✕</button></div>';
 }
 function sincronizar(primeraVez) {
@@ -2050,9 +2053,10 @@ function pintarPerfil() {
     '<h2 class="sec">Móvil <small>opcional</small></h2><div class="tarjeta"><div class="campo"><label>Tu número de móvil</label><input id="pTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="612 345 678" value="' + esc(telBonito(u.telefono)) + '"></div>' +
     '<p style="font-size:13px;color:var(--gris);margin:2px 2px 10px">Solo lo ven el director y la junta, para escribirte por WhatsApp desde Atril. Si no lo pones, los mensajes llegan por el grupo de la banda. Puedes quitarlo cuando quieras.</p>' +
     '<button class="btn negro ancho" id="bGuardarTel">' + (u.telefono ? 'Guardar' : 'Guardar mi móvil') + '</button>' + (u.telefono ? '<button class="btn linea ancho" id="bQuitarTel" style="margin-top:8px">Quitar mi móvil</button>' : '') + '</div>' +
-    (!FB.apiKey ? '' : '<h2 class="sec">Avisos</h2><div class="tarjeta">' + (avisosActivos() ? '<div class="dato"><b>🔔 Activados en este aparato</b><span>ensayos, cambios y obras nuevas</span></div>' +
+    (!FB.apiKey ? '' : '<h2 class="sec">Avisos</h2><div class="tarjeta">' + (avisosActivos() && !avisosPerdidos() ? '<div class="dato"><b>🔔 Activados en este aparato</b><span>ensayos, cambios y obras nuevas</span></div>' +
       '<button class="btn linea ancho" id="pProbarAvisos" style="margin-top:10px">Probar: enviarme un aviso</button><button class="btn linea ancho" id="pQuitarAvisos" style="margin-top:8px">Desactivar en este aparato</button>' :
-      '<p>Te avisamos el día del ensayo, si cambia algo y cuando hay obras nuevas, aunque no tengas Atril abierto.</p><button class="btn negro ancho" id="pActAvisos" style="margin-top:12px">🔔 Activar avisos</button>') + '</div>') +
+      (avisosActivos() ? '<p><b>⚠ Este móvil tenía los avisos activados, pero Atril ya no lo tiene apuntado</b> (pasa al reinstalar la app o si Google cambia el código del móvil). Vuelve a activarlos:</p>' :
+      '<p>Te avisamos el día del ensayo, si cambia algo y cuando hay obras nuevas, aunque no tengas Atril abierto.</p>') + '<button class="btn negro ancho" id="pActAvisos" style="margin-top:12px">🔔 ' + (avisosActivos() ? 'Volver a activar los avisos' : 'Activar avisos') + '</button>') + '</div>') +
     '<h2 class="sec">Mi asistencia</h2><button class="noticia vacia" data-ir="vAsis" style="text-align:left;border-style:solid;color:var(--texto)"><b>📅 Mi calendario de asistencia</b><br><small style="color:#8a8e93">Las actuaciones y ensayos a los que has ido y a los que has faltado. Solo lo ves tú.</small></button>' +
     '<h2 class="sec">Ayuda</h2><button class="noticia vacia" data-ir="vGuia" style="text-align:left;border-style:solid;color:var(--texto)"><b>📖 Guía de uso</b><br><small style="color:#8a8e93">Todo lo que puedes hacer con Atril, paso a paso, y el vídeo</small></button>' +
     '<h2 class="sec">Sugerencias</h2><div class="tarjeta"><p>¿Algo no funciona o se te ocurre una mejora? Cuéntaselo a la dirección.</p><button class="btn linea ancho" id="bSugerir" style="margin-top:12px">Enviar una sugerencia</button></div>' +
@@ -3344,7 +3348,11 @@ function cargarAdmin() {
   return api('adminDatos').then(function (r) { A = r; guardado.put('admin', { de: yo().id, A: r }).catch(function () {}); return r; });
 }
 // ¿Se está editando algo en Administración? (entonces no se repinta por detrás)
-function dirEditando() { return !!document.querySelector('#dirCont input:not(#bBuscaObra), #dirCont textarea, #dirCont select, #velo:not(.oculto)'); }
+function dirEditando() {
+  // en Avisos el cuadro del mensaje está siempre: solo cuenta como «editando» si ya has escrito algo
+  if (dirTab === 'avisos' && !document.querySelector('#velo:not(.oculto)')) return !!($('aTxt') && $('aTxt').value.trim());
+  return !!document.querySelector('#dirCont input:not(#bBuscaObra), #dirCont textarea, #dirCont select, #velo:not(.oculto)');
+}
 function abrirDireccion() {
   if (esJunta()) return abrirJunta();
   if (!esAdmin()) return;
