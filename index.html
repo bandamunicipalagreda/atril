@@ -172,7 +172,7 @@ h2.sec small{font-family:var(--sans);font-size:13px;color:var(--gris);font-weigh
 .contador.ver{opacity:1}
 .visor.actuacion .contador{display:block!important;bottom:calc(14px + env(safe-area-inset-bottom))}
 .herr{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;background:rgba(33,35,37,.94);border:1px solid rgba(212,170,72,.25);border-radius:20px;display:flex;justify-content:space-around;padding:8px}
-.herr button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--oro2);font-size:10.5px;padding:6px 8px;border-radius:12px;min-width:58px}
+.herr button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--oro2);font-size:10.5px;padding:6px 6px;border-radius:12px;min-width:50px}
 .herr button span{font-size:19px;line-height:1}
 .herr button.prox{opacity:.4}
 .sobre{flex:1;overflow:auto;background:var(--crema);padding:20px 18px 40px}
@@ -307,6 +307,26 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 .cit-m .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--linea);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;flex:none}
 .cit-m.on .ck{background:var(--negro,#1c1b16);border-color:transparent;color:#e3d49b}
 .cit-aviso{font-size:14px;line-height:1.5}
+.rec-ed{position:fixed;inset:0;z-index:80;background:#1d1e20;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.rec-top{color:#e3d49b;text-align:center;font-weight:600;padding:6px 0 10px}
+.rec-zona{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.rec-hoja{position:relative;background:#fff;touch-action:none}
+.rec-hoja canvas{display:block;width:100%;height:100%;opacity:.55}
+.rec-caja{position:absolute;outline:2px solid #d4aa48;box-shadow:0 0 0 9999px rgba(0,0,0,.45);cursor:move;touch-action:none}
+.rec-caja i{position:absolute;width:30px;height:30px;border:4px solid #e3d49b;background:transparent}
+.rec-caja i[data-e="0"]{left:-6px;top:-6px;border-right:0;border-bottom:0}.rec-caja i[data-e="1"]{right:-6px;top:-6px;border-left:0;border-bottom:0}
+.rec-caja i[data-e="2"]{right:-6px;bottom:-6px;border-left:0;border-top:0}.rec-caja i[data-e="3"]{left:-6px;bottom:-6px;border-right:0;border-top:0}
+.lamina{position:absolute;inset:0;transform-origin:50% 50%}
+.lamina canvas:not(.tinta){display:block;width:100%;height:100%}
+.rec-giro{display:flex;align-items:center;gap:8px;padding-top:12px;color:#e3d49b}
+.rec-giro button{width:42px;height:42px;border-radius:12px;background:#2c2e31;color:#e3d49b;font-size:20px;flex:none}
+.rec-giro button.auto{width:auto;padding:0 12px;font-size:14px;font-weight:600}
+.rec-giro input{flex:1;accent-color:#d4aa48}.rec-giro span{min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.rec-bot{display:flex;gap:8px;padding-top:12px}.rec-bot .btn{flex:1;padding:12px 6px;font-size:14px}
+.btn small{display:block;font-size:11.5px;font-weight:400;line-height:1.3;opacity:.85;margin-top:3px;white-space:normal}
+.btn.modo{flex:1 1 100%;flex-direction:column;text-align:center;gap:0}
+[data-impmodo]{flex-direction:column;gap:0}
+.carga-lenta{margin:16px auto 0;max-width:420px;background:#fff;padding:18px 20px;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.18);font-size:14px;line-height:1.5;font-weight:400;text-align:center;opacity:.95}
 .esc-tabs{display:flex;gap:6px;background:rgba(0,0,0,.05);border-radius:14px;padding:4px;margin:16px 0 4px}
 .esc-tabs button{flex:1;border:0;border-radius:11px;padding:11px 8px;background:none;font:600 14.5px var(--sans);color:var(--texto)}
 .esc-tabs button.on{background:var(--papel);box-shadow:0 1px 4px rgba(0,0,0,.1)}
@@ -582,7 +602,7 @@ nav button span{font-size:19px;line-height:1}
 nav button.on{background:var(--oscuro2);color:var(--oro2)}
 .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,10px);background:var(--oscuro);color:var(--oro2);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;width:max-content;max-width:88%;text-align:center}
 .toast.ver{opacity:1;transform:translate(-50%,0)}
-.cargando{position:fixed;inset:0;background:rgba(247,244,236,.75);z-index:70;display:grid;place-items:center;font-weight:600;color:var(--oscuro)}
+.cargando{position:fixed;inset:0;background:rgba(247,244,236,.75);z-index:70;display:grid;place-items:center;align-content:center;padding:20px;font-weight:600;color:var(--oscuro)}
 @media (min-width:900px){.cab{border-radius:0 0 28px 28px}}
 
 /* ===== Tema «Turquesa y gris» (moderno) ===== */
@@ -680,6 +700,7 @@ nav button.com.on{background:linear-gradient(135deg,#4f5458,#3d4044);color:#f3df
     <button id="bEscuchar"><span>🎧</span>Escuchar</button>
     <button id="bMetro"><span>⏱</span>Metrónomo</button>
     <button id="bAnotar"><span>✎</span>Anotar</button>
+    <button id="bRecortar"><span>✂</span>Recortar</button>
     <button id="bImprimir"><span>⎙</span>Imprimir</button>
   </div>
 </div>
@@ -699,7 +720,26 @@ var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function toast(t, ms) { var e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('ver'); }, ms || 2800); }
-function cargando(si, txt) { $('cargando').textContent = txt || 'Un momento…'; $('cargando').classList.toggle('oculto', !si); }
+function cargando(si, txt) { CARGA.t = Date.now(); CARGA.txt = txt || 'Un momento…'; CARGA.aviso = false; $('cargando').textContent = CARGA.txt; $('cargando').classList.toggle('oculto', !si); }
+// Si algo se queda parado mucho rato (casi siempre un PDF raro), se dice qué pasa en vez de parecer que la app va mal
+var CARGA = { t: 0, txt: '', aviso: false };
+setInterval(function () {
+  var el = $('cargando'); if (!el || el.classList.contains('oculto') || CARGA.aviso || Date.now() - CARGA.t < 45000) return;
+  CARGA.aviso = true;
+  var pdf = typeof ASIS !== 'undefined' && ASIS && !ASIS.cancelado;
+  el.innerHTML = esc(CARGA.txt) + '<div class="carga-lenta"><b>⏳ Está tardando más de lo normal.</b> ' +
+    (pdf ? 'Seguramente <b>el PDF tiene algo raro</b>: una portada hecha con Word con muchos dibujos, páginas dañadas o un escaneo enorme. ' +
+      'Puedes esperar un poco más o cancelar y <b>revisar el PDF</b>: quítale la portada o las páginas que no son música y vuelve a subirlo.'
+      : 'Puede ser la conexión o un archivo muy grande. Puedes esperar un poco más o dejarlo.') +
+    '<div style="margin-top:12px;display:flex;gap:8px;justify-content:center"><button class="btn linea" id="bSeguirEsp">Seguir esperando</button><button class="btn oro" id="bDejarEsp">' + (pdf ? 'Cancelar y revisar el PDF' : 'Dejar de esperar') + '</button></div></div>';
+  $('bSeguirEsp').onclick = function () { CARGA.t = Date.now(); CARGA.aviso = false; el.textContent = CARGA.txt; };
+  $('bDejarEsp').onclick = function () {
+    if (pdf) { ASIS.cancelado = true; }
+    el.classList.add('oculto');
+    toast(pdf ? 'Cancelado. Revisa el PDF (quita la portada o las hojas raras) y vuelve a subirlo.' : 'Vale. Si lo necesitas, vuelve a intentarlo en un rato.', 6000);
+    if (pdf && typeof dirObras === 'function') { try { dirObras(); } catch (e) {} }
+  };
+}, 5000);
 var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 function fecha(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -1598,7 +1638,12 @@ var GUIA = [
     'Con un pedal o teclado bluetooth también pasas página (flechas).',
     'La pantalla no se apaga mientras tienes una partitura abierta.',
     'En la pestaña <b>Sobre la obra</b>: compositor, duración, indicaciones del director, las notas para tu sección y Escúchala.'] },
+  { t: 'Recortar el blanco', p: [
+    'Si tu papel tiene mucho blanco en los bordes, pulsa <b>✂ Recortar</b> (abajo, en la partitura). <b>Recortar y enderezar solo</b> lo hace en todas las páginas (también endereza las hojas torcidas); con <b>Ajustar a mano</b> arrastras las esquinas y giras la hoja con la barra de abajo.',
+    'Solo cambia cómo lo ves tú, y se guarda con tus anotaciones: te sale igual en el móvil y en la tablet. La partitura no se toca y tus anotaciones siguen en su sitio. Para volver a la hoja entera: ✂ Recortar › Quitar el recorte.'
+  ] },
   { t: 'Anotar la partitura', p: [
+    'Con <b>lápiz digital</b> (Apple Pencil, S Pen…) puedes apoyar la mano, que no pinta. Con el bolígrafo, cuanto más aprietas, más gruesa sale la línea.',
     'Pulsa <b>✎ Anotar</b>: tienes bolígrafo (colores y grosores), subrayador, texto y goma.',
     'Con T Texto tocas donde quieres la nota y la escribes («Comienzan las flautas en anacrusa»). Arrástrala con el dedo y cámbiale el tamaño con A+ A−.',
     'El subrayador se endereza solo si trazas casi recto. La flecha ↶ deshace lo último.',
@@ -1689,13 +1734,14 @@ var GUIA_ADMIN = [
   { t: 'Administración: subir una obra', p: [
     'Mejor en el ordenador (mismo enlace, en Chrome): ves las hojas más grandes y tienes «Subir una carpeta entera» e «Importar un archivo completo».',
     'Admin (o Director) → <b>Obras</b> → <b>＋ Nueva obra</b>: título, compositor, arreglista y carpeta (Pasodobles, Procesiones… o ＋ Nueva carpeta). Si quieres: duración, indicaciones, notas por sección, vídeos y tempos. Pulsa <b>Guardar datos</b>.',
+    '¿Subiste un papel como el instrumento que no era? En la obra, junto a ese papel, pulsa <b>Cambiar instrumento</b> y marca el bueno. Las anotaciones de los músicos no se pierden.',
     '<b>Tempos para el metrónomo</b>: un tramo por cada cambio de tempo. En cada uno: desde qué compás, la figura y la velocidad tal como vienen en la partitura (por ejemplo, blanca con puntillo = 60), el compás (3/4, 6/8…) y un nombre («Trío», «Vals 2»). Los músicos lo oyen así, con el acento en la primera parte.',
     'Elige cómo vienen las partituras: <b>📄 Subir PDF o fotos y repartir</b> (todos los instrumentos juntos), <b>📁 Subir varios PDF</b> (uno por instrumento: el instrumento sale del nombre del archivo) o <b>📂 Subir una carpeta</b>.',
     'Se aceptan <b>fotos JPG o PNG</b> (cada foto, una hoja) y también <b>PDF protegidos</b> de tiendas online: Atril los pasa a imagen nítida solo, no hace falta desbloquearlos.',
     'Al terminar, pulsa <b>Publicar para toda la banda</b>: les llega el aviso de obra nueva. Mientras está en Borrador, los músicos no la ven.'] },
   { t: 'Administración: repartir un PDF por instrumentos', p: [
-    '<b>✨ Detectar instrumentos</b>: Atril lee el nombre en cada hoja y las reparte solo. Revísalo.',
-    '<b>✋ A mano, hoja por hoja</b>: ves una hoja y al lado los instrumentos. Toca el instrumento con el que empieza; «Sigue el papel anterior» para las hojas 2.ª y 3.ª; «No sirve» para portadas. <b>♪♪ Varios</b> si en la hoja hay más de un instrumento.',
+    '<b>✨ Detectar instrumentos</b>: Atril lee el nombre en cada hoja y las reparte solo. <b>Ideal para partituras digitales</b> (hechas con MuseScore, Finale, Sibelius…), nítidas y con el instrumento escrito. Revísalo.',
+    '<b>✋ A mano, hoja por hoja</b> (<b>ideal para manuscritos y partituras escaneadas o fotocopiadas</b>): ves una hoja y al lado los instrumentos. Toca el instrumento con el que empieza; «Sigue el papel anterior» para las hojas 2.ª y 3.ª; «No sirve» para portadas. <b>♪♪ Varios</b> si en la hoja hay más de un instrumento.',
     'También puedes tocar la primera hoja de cada papel en la cuadrícula y decir qué instrumento es. Marca como Ignorar portadas y anuncios.',
     '<b>✂ ¿Dos papeles en cada hoja?</b>: Uno por hoja, Todas uno encima del otro, Todas uno al lado del otro, o <b>Solo unas hojas</b> («desde la hoja 2 hasta la 9»).',
     'Si un instrumento no existe: <b>＋ Otro instrumento…</b>. Se coloca solo en su familia; los que queden en Otros los colocas con <b>⇅ Poner los de «Otros» en su familia</b>.',
@@ -2312,6 +2358,7 @@ function mostrarParte() {
       docActual = pdf; cargarAnot();
       $('vCambio').classList.toggle('oculto', !avisoCambio);
       if (avisoCambio) toast('⚠ El director ha cambiado tu papel', 5000);
+      else if (!localStorage.getItem('atril_tip_rec')) { localStorage.setItem('atril_tip_rec', '1'); setTimeout(function () { toast('Consejo: con ✂ Recortar, abajo, quitas el blanco de los bordes y enderezas las hojas torcidas', 6500); }, 1500); }
       // forma de la página (alto / ancho): las apaisadas (papeles recortados de media hoja) van de una en una
       return pdf.getPage(1).then(function (pg) { var v = pg.getViewport({ scale: 1 }); pdf._forma = v.height / v.width; }, function () {}).then(function () { if (mi === renderId) return maquetar(0, true); });
     });
@@ -2337,14 +2384,16 @@ function maquetar(paginaInicial, primera) {
   if (vert) { W = cont.clientWidth - (act ? 0 : 8); celdaW = W; H = 1e6; }            // hacia abajo: cada hoja a todo lo ancho
   else if (forma <= 1 && celdaW * forma > H) celdaW = H / forma;          // apaisada: lo más ancha que quepa
   var zg = Z.guardar; Z.guardar = null; zoomQuitar(true);
+  REC_VISTO = JSON.stringify(recortes());
   cont.innerHTML = '';
   var diapos = [], lienzos = [];
   for (var i = 1; i <= n; i++) {
     var d = diapos[Math.floor((i - 1) / porDiapo)];
     if (!d) { d = document.createElement('div'); d.className = 'diapo'; cont.appendChild(d); diapos.push(d); }
     var hoja = document.createElement('div'); hoja.className = 'hoja'; hoja.style.width = Math.round(celdaW) + 'px'; hoja.style.height = Math.round(Math.min(H, celdaW * forma)) + 'px';
-    var cv = document.createElement('canvas'); hoja.appendChild(cv);
-    var tn = document.createElement('canvas'); tn.className = 'tinta'; tn.dataset.pag = i; hoja.appendChild(tn);
+    var lam = document.createElement('div'); lam.className = 'lamina'; hoja.appendChild(lam);
+    var cv = document.createElement('canvas'); lam.appendChild(cv);
+    var tn = document.createElement('canvas'); tn.className = 'tinta'; tn.dataset.pag = i; lam.appendChild(tn);
     d.appendChild(hoja); lienzos.push([hoja, cv]);
   }
   if (progCtx && progCtx.i > -1 && progCtx.i < progCtx.ids.length - 1) {
@@ -2367,15 +2416,23 @@ function maquetar(paginaInicial, primera) {
       if (mi !== maqId) return;
       return pdf.getPage(k + 1).then(function (pg) {
         if (mi !== maqId) return;
-        var v1 = pg.getViewport({ scale: 1 }), ajuste = Math.min(celdaW / v1.width, H / v1.height), vp = pg.getViewport({ scale: ajuste * dpr });
+        var rc = recorteDe(k + 1), bw = rc ? rc[2] - rc[0] : 1, bh = rc ? rc[3] - rc[1] : 1;
+        var v1 = pg.getViewport({ scale: 1 }), ajuste = Math.min(celdaW / (v1.width * bw), H / (v1.height * bh)), vp = pg.getViewport({ scale: ajuste * dpr });
         var guardaPos = vert && k < (paginaInicial || 0) ? cont.scrollTop - lienzos[k][0].offsetHeight : null;
         var h = lienzos[k][0], cv = lienzos[k][1];
-        h.style.width = Math.round(v1.width * ajuste) + 'px'; h.style.height = Math.round(v1.height * ajuste) + 'px';
+        h.style.width = Math.round(v1.width * bw * ajuste) + 'px'; h.style.height = Math.round(v1.height * bh * ajuste) + 'px';
+        // recorte y enderezado del músico: se ve solo esa parte de la hoja, girada lo justo (la partitura no se toca y las anotaciones van con ella)
+        var lam = h.querySelector('.lamina'); lam.style.cssText = ''; delete lam.dataset.giro;
+        if (rc) {
+          lam.style.width = Math.round(v1.width * ajuste) + 'px'; lam.style.height = Math.round(v1.height * ajuste) + 'px'; lam.style.inset = 'auto';
+          lam.style.left = -Math.round(rc[0] * v1.width * ajuste) + 'px'; lam.style.top = -Math.round(rc[1] * v1.height * ajuste) + 'px';
+          if (rc[4]) { lam.style.transform = 'rotate(' + rc[4] + 'deg)'; lam.dataset.giro = rc[4]; }
+        }
         cv.width = vp.width; cv.height = vp.height; pintarTinta(k + 1);
         if (guardaPos !== null) cont.scrollTop = guardaPos + h.offsetHeight;   // que no salte la hoja que estás viendo
         return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
           if (mi !== maqId) return;
-          if (k === 0 && act && porDiapo === 2 && !pdf._musicaMirada) {      // ¿la música del papel es apaisada? (media hoja)
+          if (k === 0 && act && porDiapo === 2 && !pdf._musicaMirada && !rc) {      // ¿la música del papel es apaisada? (media hoja)
             pdf._musicaMirada = true; var b0 = cajaMusica(cv);
             if (b0 && (b0[2] - b0[0]) * v1.width > (b0[3] - b0[1]) * v1.height * 1.2) { pdf._musicaApaisada = true; pdf._cajas = pdf._cajas || {}; pdf._cajas[1] = b0; return remaquetar(); }
           }
@@ -2403,6 +2460,7 @@ function ajustarMusica() {
   if (hojasAbajo() || !$('visor').classList.contains('actuacion') || T.on || porDiapo !== 1 || (Z.z > 1.01 && !Z.auto)) return;
   var el = zDiapo(), hoja = el && el.querySelector('.hoja'), cv = hoja && hoja.querySelector('canvas:not(.tinta)'); if (!cv || !cv.width) return;
   docActual._cajas = docActual._cajas || {};
+  if (recorteDe(+hoja.querySelector('.tinta').dataset.pag)) return;   // ya lo ha recortado el músico a su gusto
   var pag = +hoja.querySelector('.tinta').dataset.pag, b = docActual._cajas[pag] || (docActual._cajas[pag] = cajaMusica(cv)); if (!b) return;
   el.style.transform = '';                                   // medir sin la ampliación anterior
   var re = el.getBoundingClientRect(), rh = hoja.getBoundingClientRect();
@@ -2444,6 +2502,128 @@ function contadorPagina(extra) {
 var ultimaDiapo = 0;
 $('hojas').addEventListener('scroll', function () { var i = diapoActual(); if (i !== ultimaDiapo) { ultimaDiapo = i; contadorPagina(); } });
 var temporizadorTam = null;
+/* =================== Recortar el blanco (cada músico, a su gusto) ===================
+   Solo cambia cómo lo ve él en sus aparatos: el PDF no se toca y las anotaciones siguen en su sitio. */
+// Se guarda junto con sus anotaciones: así le sale igual en el móvil, la tablet o donde la abra (y sin internet)
+function claveRecorte() { return obraActual && parteActual ? 'atril_rec|' + clavePapel(obraActual, parteActual) + '|' + (parteActual.version || '') : ''; }
+function recortes() {
+  var r = T.datos && T.datos.rec;
+  if (r && r.v === (parteActual && parteActual.version || '')) return r.p || {};
+  if (r) return {};                                   // el director cambió el PDF: el recorte de antes ya no vale
+  try { return JSON.parse(localStorage.getItem(claveRecorte()) || '{}'); } catch (e) { return {}; }   // recortes hechos antes, solo en este aparato
+}
+function recorteDe(pag) { var r = claveRecorte() && recortes()[pag]; return r && r.length >= 4 && r[2] - r[0] > 0.1 && r[3] - r[1] > 0.1 ? r : null; }
+function guardarRecortes(m) {
+  try { localStorage.removeItem(claveRecorte()); } catch (e) {}
+  if (!T.clave) return;
+  if (Object.keys(m).length) T.datos.rec = { v: parteActual && parteActual.version || '', p: m }; else delete T.datos.rec;
+  REC_VISTO = JSON.stringify(recortes()); guardarAnot();
+}
+var REC_VISTO = '';
+// si llega de otro aparato (o del guardado) un recorte distinto del que se está viendo, se vuelve a maquetar
+function revisarRecorte() { var r = JSON.stringify(recortes()); if (r !== REC_VISTO && docActual && !$('visor').classList.contains('oculto')) { REC_VISTO = r; remaquetar(); } }
+function paginaVista() {
+  var cont = $('hojas'), r = cont.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, mejor = 1, dmin = 1e9;
+  cont.querySelectorAll('.hoja').forEach(function (h) { var b = h.getBoundingClientRect(), d = Math.abs((b.left + b.right) / 2 - cx) + Math.abs((b.top + b.bottom) / 2 - cy); if (d < dmin) { dmin = d; mejor = +h.querySelector('.tinta').dataset.pag; } });
+  return mejor;
+}
+function girarLienzo(c, g) {
+  if (!g) return c;
+  var o = document.createElement('canvas'); o.width = c.width; o.height = c.height; var x = o.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.translate(o.width / 2, o.height / 2); x.rotate(g * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2);
+  return o;
+}
+// ¿Cuánto está torcida? Se busca el giro con el que los pentagramas quedan más rectos (filas más «marcadas»)
+function anguloTorcido(c) {
+  var e = Math.min(1, 420 / c.width), p = document.createElement('canvas'); p.width = Math.round(c.width * e); p.height = Math.round(c.height * e);
+  p.getContext('2d').drawImage(c, 0, 0, p.width, p.height);
+  var o = oscuro(p), xs = [], ys = [];
+  for (var y = 0; y < o.h; y += 1) for (var x = 0; x < o.w; x += 2) if (o.m[y * o.w + x]) { xs.push(x - o.w / 2); ys.push(y - o.h / 2); }
+  if (xs.length < 200) return 0;
+  var mejor = 0, mv = -1, H = o.h * 2;
+  for (var g = -5; g <= 5.001; g += 0.1) {
+    var a = g * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), hist = new Float32Array(H);
+    for (var i = 0; i < xs.length; i++) { var yy = Math.round(xs[i] * sa + ys[i] * ca + o.h); if (yy >= 0 && yy < H) hist[yy]++; }
+    var v = 0; for (var k = 0; k < H; k++) v += hist[k] * hist[k];
+    if (v > mv) { mv = v; mejor = g; }
+  }
+  return Math.abs(mejor) < 0.15 ? 0 : Math.round(mejor * 10) / 10;
+}
+function pagEnLienzo(pag, ancho) {
+  return docActual.getPage(pag).then(function (pg) {
+    var v = pg.getViewport({ scale: 1 }), e = ancho / v.width, vp = pg.getViewport({ scale: e }), c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    return pg.render({ canvasContext: x, viewport: vp }).promise.then(function () { return c; });
+  });
+}
+$('bRecortar').onclick = function () {
+  if (!docActual) return;
+  var hay = Object.keys(recortes()).length;
+  panel('<h3>✂ Recortar y enderezar</h3><p class="s">Quita los bordes en blanco para que la música se vea más grande, y endereza las hojas mal escaneadas. <b>Solo cambia cómo la ves tú</b> y se guarda con tus anotaciones, así te sale igual en el móvil y en la tablet. La partitura no se toca.</p>' +
+    '<button class="opcion" id="rAuto"><div class="ic">✨</div><div><b>Recortar y enderezar solo</b><small>Atril quita el blanco y endereza las hojas torcidas</small></div></button>' +
+    '<button class="opcion" id="rMano"><div class="ic">✋</div><div><b>Ajustar a mano</b><small>Arrastra las esquinas y endereza la página que estás viendo</small></div></button>' +
+    (hay ? '<button class="opcion" id="rQuitar"><div class="ic">↺</div><div><b>Quitar el recorte</b><small>Volver a ver la hoja entera</small></div></button>' : ''), true);
+  $('rAuto').onclick = function () {
+    cerrarPanel(); cargando(true, 'Recortando…');
+    var m = {}, n = docActual.numPages, i = 0;
+    (function una() {
+      if (++i > n) { guardarRecortes(m); cargando(false); maquetar(paginaVista() - 1); return toast(Object.keys(m).length ? 'Recortado y enderezado ✓ · si quieres afinar, «Ajustar a mano»' : 'No había nada que recortar ni enderezar', 4000); }
+      pagEnLienzo(i, 700).then(function (c) {
+        var g = anguloTorcido(c), b = cajaMusica(girarLienzo(c, g)) || (g ? [0, 0, 1, 1] : null);
+        if (b && (g || (b[2] - b[0]) < 0.97 || (b[3] - b[1]) < 0.97)) m[i] = b.map(function (x) { return Math.round(x * 1000) / 1000; }).concat(g ? [g] : []);
+      }, function () {}).then(una);
+    })();
+  };
+  $('rMano').onclick = function () { cerrarPanel(); editorRecorte(paginaVista()); };
+  if ($('rQuitar')) $('rQuitar').onclick = function () { cerrarPanel(); guardarRecortes({}); maquetar(paginaVista() - 1); toast('Hoja entera otra vez'); };
+};
+function editorRecorte(pag) {
+  var ed = document.createElement('div'); ed.className = 'rec-ed';
+  ed.innerHTML = '<div class="rec-top">Página ' + pag + ' · arrastra las esquinas y endereza abajo</div><div class="rec-zona"><div class="rec-hoja"><canvas></canvas><div class="rec-caja"><i data-e="0"></i><i data-e="1"></i><i data-e="2"></i><i data-e="3"></i></div></div></div>' +
+    '<div class="rec-giro"><button id="reGm">⟲</button><input type="range" id="reG" min="-5" max="5" step="0.1" value="0"><button id="reGM">⟳</button><button id="reGa" class="auto">Auto</button><span id="reGv">0°</span></div>' +
+    '<div class="rec-bot"><button class="btn linea" id="reCancel">Cancelar</button><button class="btn linea" id="reTodas">A todas las páginas</button><button class="btn oro" id="reEsta">Solo esta página</button></div>';
+  document.body.appendChild(ed);
+  var zona = ed.querySelector('.rec-zona'), hoja = ed.querySelector('.rec-hoja'), cv = hoja.querySelector('canvas'), caja = ed.querySelector('.rec-caja');
+  var b = (recorteDe(pag) || [0.03, 0.03, 0.97, 0.97]).slice(0, 4), giro = (recorteDe(pag) || [])[4] || 0, foto = null;
+  function pintarGiro() {
+    if (!foto) return; var g = girarLienzo(foto, giro); cv.getContext('2d').drawImage(g, 0, 0);
+    ed.querySelector('#reG').value = giro; ed.querySelector('#reGv').textContent = (giro > 0 ? '+' : '') + giro.toFixed(1).replace('.', ',') + '°';
+  }
+  ed.querySelector('#reG').oninput = function () { giro = Math.round(+this.value * 10) / 10; pintarGiro(); };
+  ed.querySelector('#reGm').onclick = function () { giro = Math.max(-5, Math.round((giro - 0.2) * 10) / 10); pintarGiro(); };
+  ed.querySelector('#reGM').onclick = function () { giro = Math.min(5, Math.round((giro + 0.2) * 10) / 10); pintarGiro(); };
+  ed.querySelector('#reGa').onclick = function () { if (!foto) return; giro = anguloTorcido(foto); pintarGiro(); var a = cajaMusica(girarLienzo(foto, giro)); if (a) { b = a; pintarCaja(); } toast(giro ? 'Enderezada ' + String(giro).replace('.', ',') + '°' : 'Ya estaba derecha'); };
+  function pintarCaja() { caja.style.left = b[0] * 100 + '%'; caja.style.top = b[1] * 100 + '%'; caja.style.width = (b[2] - b[0]) * 100 + '%'; caja.style.height = (b[3] - b[1]) * 100 + '%'; }
+  pagEnLienzo(pag, Math.min(1400, zona.clientWidth * 2)).then(function (c) {
+    var esc_ = Math.min(zona.clientWidth / c.width, zona.clientHeight / c.height);
+    foto = c; cv.width = c.width; cv.height = c.height; pintarGiro();
+    hoja.style.width = Math.round(c.width * esc_) + 'px'; hoja.style.height = Math.round(c.height * esc_) + 'px';
+    if (!recorteDe(pag)) { var a = cajaMusica(c); if (a) b = a; }
+    pintarCaja();
+  });
+  var arr = null;
+  caja.addEventListener('pointerdown', function (e) {
+    var r = hoja.getBoundingClientRect(), esq = e.target.dataset.e;
+    arr = { esq: esq == null ? -1 : +esq, x: e.clientX, y: e.clientY, b: b.slice(), w: r.width, h: r.height }; caja.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  caja.addEventListener('pointermove', function (e) {
+    if (!arr) return;
+    var dx = (e.clientX - arr.x) / arr.w, dy = (e.clientY - arr.y) / arr.h, o = arr.b, M = 0.08;
+    if (arr.esq === -1) { var w = o[2] - o[0], h = o[3] - o[1], x0 = Math.min(1 - w, Math.max(0, o[0] + dx)), y0 = Math.min(1 - h, Math.max(0, o[1] + dy)); b = [x0, y0, x0 + w, y0 + h]; }
+    else {
+      b = o.slice();
+      if (arr.esq === 0 || arr.esq === 3) b[0] = Math.min(o[2] - M, Math.max(0, o[0] + dx)); else b[2] = Math.max(o[0] + M, Math.min(1, o[2] + dx));
+      if (arr.esq === 0 || arr.esq === 1) b[1] = Math.min(o[3] - M, Math.max(0, o[1] + dy)); else b[3] = Math.max(o[1] + M, Math.min(1, o[3] + dy));
+    }
+    pintarCaja();
+  });
+  caja.addEventListener('pointerup', function () { arr = null; });
+  function cerrar() { ed.remove(); }
+  function redondo(v) { return v.map(function (x) { return Math.round(x * 1000) / 1000; }).concat(giro ? [giro] : []); }
+  ed.querySelector('#reCancel').onclick = cerrar;
+  ed.querySelector('#reEsta').onclick = function () { var m = recortes(); m[pag] = redondo(b); guardarRecortes(m); cerrar(); maquetar(pag - 1); toast('Recortada ✓'); };
+  ed.querySelector('#reTodas').onclick = function () { var m = {}; for (var i = 1; i <= docActual.numPages; i++) m[i] = redondo(b); guardarRecortes(m); cerrar(); maquetar(pag - 1); toast('Recortadas todas las páginas igual ✓'); };
+}
 function remaquetar() {
   if ($('visor').classList.contains('oculto') || !docActual) return;
   clearTimeout(temporizadorTam);
@@ -2514,14 +2694,14 @@ function cargarAnot() {
   var m = T.cache[clave]; T.datos = m ? m.d : {};
   guardado.get(clave).then(function (v) {
     v = metaAnot(v);
-    if (v && (!T.cache[clave] || v.f > T.cache[clave].f)) { T.cache[clave] = v; if (T.clave === clave) { T.datos = v.d; repintarTintas(); } }
+    if (v && (!T.cache[clave] || v.f > T.cache[clave].f)) { T.cache[clave] = v; if (T.clave === clave) { T.datos = v.d; repintarTintas(); revisarRecorte(); } }
   }).catch(function () {}).then(function () { return sincronizarAnot(clave); });
 }
 function aplicarAnotServidor(clave, datos, fecha) {
   var d; try { d = JSON.parse(datos); } catch (e) { return; }
   var m = { d: d, f: fecha, s: true }; T.cache[clave] = m; guardado.put(clave, m).catch(function () {});
   if (D) (D.anotaciones = D.anotaciones || {})[clave] = fecha;
-  if (T.clave === clave && !T.trazo) { T.datos = d; T.hist = []; repintarTintas(); if (T.on) pintarColores(); }
+  if (T.clave === clave && !T.trazo) { T.datos = d; T.hist = []; repintarTintas(); revisarRecorte(); if (T.on) pintarColores(); }
 }
 function subirAnot(clave) {
   var m = T.cache[clave]; if (!m || m.s || !codigo) return Promise.resolve();
@@ -2660,7 +2840,15 @@ $('aDeshacer').onclick = function () {
   if (h.a === '+') { var i = l.lastIndexOf(h.t); if (i > -1) l.splice(i, 1); } else l.splice(Math.min(h.i, l.length), 0, h.t);
   guardarAnot(); pintarTinta(h.pag); pintarColores();
 };
-function puntoEn(c, e) { var r = c.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 10000) / 10000, Math.round((e.clientY - r.top) / r.height * 10000) / 10000]; }
+function puntoEn(c, e) {
+  var r = c.getBoundingClientRect(), lam = c.parentNode, g = lam && lam.dataset && +lam.dataset.giro;
+  if (!g) return [Math.round((e.clientX - r.left) / r.width * 10000) / 10000, Math.round((e.clientY - r.top) / r.height * 10000) / 10000];
+  // hoja enderezada: se deshace el giro para que la anotación caiga donde está el dedo
+  var a = g * Math.PI / 180, w = c.offsetWidth, h = c.offsetHeight, co = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a));
+  var esc_ = r.width / (w * co + h * si), vx = (e.clientX - (r.left + r.width / 2)) / esc_, vy = (e.clientY - (r.top + r.height / 2)) / esc_;
+  var x = vx * Math.cos(-a) - vy * Math.sin(-a), y = vx * Math.sin(-a) + vy * Math.cos(-a);
+  return [Math.round((x / w + 0.5) * 10000) / 10000, Math.round((y / h + 0.5) * 10000) / 10000];
+}
 function borrarEn(c, pag, q) {
   var W = c.clientWidth, H = c.clientHeight, l = T.datos[pag] || [], borrado = false;
   for (var i = l.length - 1; i >= 0; i--) {
@@ -3419,7 +3607,7 @@ function editarObra(id) {
     '<button class="btn negro ancho" id="bGuardarObra">Guardar datos</button></div>' +
     (id ? '<h2 class="sec">Partituras <small>' + o.partes.length + ' papeles</small></h2><div class="tarjeta">' +
       (o.partes.slice().sort(function (a, b) { return a.papeles[0].localeCompare(b.papeles[0], 'es'); }).map(function (p) {
-        return '<div class="dato"><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.paginas || '?') + ' pág. · ' + p.kb + ' KB <button class="mini" data-cambiar-parte="' + p.id + '" style="margin-left:6px">Cambiar PDF</button><button class="mini" data-borrar-parte="' + p.id + '" style="margin-left:6px">Quitar</button></span></div>';
+        return '<div class="dato"><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.paginas || '?') + ' pág. · ' + p.kb + ' KB <button class="mini" data-papeles-parte="' + p.id + '" style="margin-left:6px">Cambiar instrumento</button><button class="mini" data-cambiar-parte="' + p.id + '" style="margin-left:6px">Cambiar PDF</button><button class="mini" data-borrar-parte="' + p.id + '" style="margin-left:6px">Quitar</button></span></div>';
       }).join('') || '<p>Todavía no hay partituras.</p>') +
       (o.partes.length ? '<button class="btn linea ancho" id="bRecortarObra" style="margin-top:10px">✂ Recortar el blanco de los papeles de media hoja</button>' : '') +
       '<p style="font-size:13px;color:var(--gris);margin:12px 2px 0">¿Todos los instrumentos en un solo PDF? Atril los separa:</p>' +
@@ -3529,6 +3717,31 @@ function editarObra(id) {
           }).catch(function (e) { cargando(false); toast((e && e.message) || 'No se ha podido cambiar', 4500); });
       };
       inp.click();
+    };
+  });
+  // Cambiar a qué instrumento va un papel (se subió como el que no era). Las anotaciones de los músicos se conservan.
+  $('dirCont').querySelectorAll('[data-papeles-parte]').forEach(function (b) {
+    b.onclick = function () {
+      var pa = o.partes.find(function (x) { return x.id === b.dataset.papelesParte; }), sel = pa.papeles.slice();
+      var fam = {}; A.papeles.forEach(function (x) { (fam[x.familia || 'Otros'] = fam[x.familia || 'Otros'] || []).push(x.papel); });
+      function pintarSel() {
+        panel('<h3>¿De qué instrumento es?</h3><p class="s">Ahora está como <b>' + esc(pa.papeles.join(', ')) + '</b>. Marca el bueno (o varios, si el mismo PDF sirve para más de uno). Las anotaciones de los músicos no se pierden.</p>' +
+          Object.keys(fam).map(function (f) {
+            return '<div class="grupo-papel">' + esc(f) + '</div>' + fam[f].map(function (p) {
+              var on = sel.indexOf(p) > -1;
+              return '<button class="opcion' + (on ? ' on' : '') + '" data-pp="' + esc(p) + '"><div class="ic">' + (on ? '✓' : '♪') + '</div><div><b>' + esc(p) + '</b></div></button>';
+            }).join('');
+          }).join('') +
+          '<div style="position:sticky;bottom:-22px;background:var(--papel);padding:12px 0 4px"><button class="btn negro ancho" id="bOkPP">Guardar (' + sel.length + ')</button></div>', true);
+        $('panel').querySelectorAll('[data-pp]').forEach(function (x) { x.onclick = function () { var p = x.dataset.pp, i = sel.indexOf(p); if (i > -1) sel.splice(i, 1); else sel.push(p); var top = $('panel').scrollTop; pintarSel(); $('panel').scrollTop = top; }; });
+        $('bOkPP').onclick = function () {
+          if (!sel.length) return toast('Elige al menos uno');
+          cerrarPanel(); cargando(true, 'Cambiando…');
+          api('papelesParte', { id: pa.id, papeles: sel }).then(cargarAdmin).then(function () { cargando(false); editarObra(id); sincronizar(false); toast('Ahora es de ' + sel.join(', ') + ' ✓'); })
+            .catch(function (e) { cargando(false); toast(e.message === 'Failed to fetch' ? 'Sin conexión' : e.message, 5000); });
+        };
+      }
+      pintarSel();
     };
   });
   $('dirCont').querySelectorAll('[data-borrar-parte]').forEach(function (b) {
@@ -3650,16 +3863,40 @@ function asistente(o, archivo, opc) {
 /* ---- Hojas con dos papeles: cada hoja del PDF se parte en dos «páginas» (arriba/abajo o izquierda/derecha) ---- */
 function hojaDe(S, n) { var p = S.P[n - 1] || {}; return { src: p.src || n, mitad: p.mitad || 0, corte: p.corte || '' }; }
 // Dibuja la página n del asistente (o su mitad). opt: { ancho } o { lado }, y fraccion = parte de arriba que hace falta
+// Hojas «pesadas» (p. ej. una portada de Word con miles de trocitos de dibujo): dibujarlas cada vez colgaba el móvil.
+// Se dibujan UNA sola vez a 1400 px y desde ahí se sacan las miniaturas, la lectura y la subida.
+var PESADA = 20000;
+function hojaPesada(S, src, pg) {
+  S.pesadas = S.pesadas || {};
+  if (S.pesadas[src] !== undefined) return Promise.resolve(S.pesadas[src]);
+  return pg.getOperatorList().then(function (ol) {
+    if (ol.fnArray.length < PESADA) { S.pesadas[src] = null; return null; }
+    if (!S.avisoPesada) { S.avisoPesada = 1; toast('⚠ La hoja ' + src + ' de este PDF es muy pesada (seguramente una portada con dibujos). Atril la trata como imagen para no colgarse. Si no es música, márcala «Ignorar».', 9000); }
+    var v = pg.getViewport({ scale: 1 }), e = 1400 / v.width, vp = pg.getViewport({ scale: e });
+    var c = document.createElement('canvas'); c.width = Math.round(v.width * e); c.height = Math.round(v.height * e);
+    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    var tarea = pg.render({ canvasContext: x, viewport: vp });
+    return conTiempo(tarea.promise, 60000).then(function () { S.pesadas[src] = c; return c; },
+      function () { try { tarea.cancel(); } catch (e2) {} S.pesadas[src] = c; return c; });   // si ni así termina, se queda lo dibujado (o en blanco)
+  }, function () { S.pesadas[src] = null; return null; });
+}
 function dibujarPag(S, n, opt) {
   var h = hojaDe(S, n);
   return S.pdf.getPage(h.src).then(function (pg) {
-    var v = pg.getViewport({ scale: 1 }), fw = h.mitad && h.corte === 'h' ? 0.5 : 1, fh = h.mitad && h.corte === 'v' ? 0.5 : 1;
-    var w = v.width * fw, hh = v.height * fh, e = opt.ancho ? opt.ancho / w : opt.lado / Math.max(w, hh);
-    var vp = pg.getViewport({ scale: e }), c = document.createElement('canvas');
-    c.width = Math.round(w * e); c.height = Math.round(hh * e * (opt.fraccion || 1));
-    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    var dx = h.mitad === 2 && h.corte === 'h' ? -w * e : 0, dy = h.mitad === 2 && h.corte === 'v' ? -hh * e : 0;
-    return conTiempo(pg.render({ canvasContext: x, viewport: vp, transform: [1, 0, 0, 1, dx, dy] }).promise, 25000).then(function () { return c; });
+    return hojaPesada(S, h.src, pg).then(function (foto) {
+      var v = pg.getViewport({ scale: 1 }), fw = h.mitad && h.corte === 'h' ? 0.5 : 1, fh = h.mitad && h.corte === 'v' ? 0.5 : 1;
+      var w = v.width * fw, hh = v.height * fh, e = opt.ancho ? opt.ancho / w : opt.lado / Math.max(w, hh);
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * e); c.height = Math.round(hh * e * (opt.fraccion || 1));
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      var dx = h.mitad === 2 && h.corte === 'h' ? -w * e : 0, dy = h.mitad === 2 && h.corte === 'v' ? -hh * e : 0;
+      if (foto) { x.drawImage(foto, dx, dy, v.width * e, v.height * e); return c; }
+      var vp = pg.getViewport({ scale: e });
+      var tarea = pg.render({ canvasContext: x, viewport: vp, transform: [1, 0, 0, 1, dx, dy] }), t0 = Date.now();
+      tarea.promise.then(function () { if (Date.now() - t0 > 8000 && !S.avisoLenta) { S.avisoLenta = 1; toast('⚠ La hoja ' + h.src + ' de este PDF tarda mucho en abrirse. Si todo va lento, revisa el PDF (escaneo muy grande o dañado).', 8000); } }, function () {});
+      // si se atasca, se para de verdad (antes seguía dibujando por detrás y el móvil se quedaba colgado)
+      return conTiempo(tarea.promise, 25000).then(function () { return c; }, function (er) { try { tarea.cancel(); } catch (e2) {} throw er; });
+    });
   });
 }
 // Rehace la lista de páginas según cómo se corta cada hoja: S.modos[hoja] = 'v' (arriba/abajo), 'h' (izquierda/derecha) o '' (entera)
@@ -3767,7 +4004,7 @@ function rangos(S) {
 function pintarAsistente(S) {
   var R = rangos(S), sin = R.filter(function (r) { return !r.ignorar && !r.papeles.length; }).length, buenos = Object.keys(R.filter(function (r) { return !r.ignorar && r.papeles.length; }).reduce(function (o, r) { o[r.papeles.slice().sort().join('|')] = 1; return o; }, {})).length;
   var actual = null;
-  $('dirCont').innerHTML = '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn linea" id="bCancelarA">‹ Cancelar</button><button class="btn oro" id="bOcr">✨ Detectar instrumentos</button><button class="btn oro" id="bMano">✋ A mano, hoja por hoja</button><button class="btn linea" id="bCortes">📐 Manuscrito: buscar cortes</button>' + (S.P.some(function (p) { return p.giro; }) ? '<button class="btn linea" id="bGirarTodas">🔄 Las veo al revés: girar todas</button>' : '') + '</div>' +
+  $('dirCont').innerHTML = '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn linea" id="bCancelarA">‹ Cancelar</button><button class="btn oro modo" id="bOcr">✨ Detectar instrumentos<small>Ideal para partituras digitales (MuseScore, Finale, Sibelius…): nítidas y con el instrumento escrito</small></button><button class="btn oro modo" id="bMano">✋ A mano, hoja por hoja<small>Ideal para manuscritos y partituras escaneadas o fotocopiadas</small></button><button class="btn linea" id="bCortes">📐 Manuscrito: buscar cortes</button>' + (S.P.some(function (p) { return p.giro; }) ? '<button class="btn linea" id="bGirarTodas">🔄 Las veo al revés: girar todas</button>' : '') + '</div>' +
     (S.sugHojas && S.sugHojas.length && !S.partir ? '<div class="sug-partir"><b>✂ ' + (S.sugHojas.length === S.pdf.numPages ? 'Parece que cada hoja trae dos papeles' : 'Las hojas ' + resumenHojas(S.sugHojas) + ' parecen traer dos papeles') + '</b> (' + (S.sugerencia === 'v' ? 'uno encima del otro' : 'uno al lado del otro') + ').<button class="btn oro" id="bSugPartir">Partirlas en dos</button></div>' : '') +
     '<h2 class="sec">' + esc(S.o.titulo) + '<small>' + S.P.length + ' páginas' + (S.partir ? ' · hojas partidas' : '') + '</small></h2>' +
     '<button class="btn linea" id="bPartir" style="margin:0 0 10px">✂ ' + (S.partir ? 'Hojas partidas en dos · cambiar' : '¿Dos papeles en cada hoja?') + '</button>' +
@@ -4318,7 +4555,7 @@ function pintarImport() {
   $('dirCont').innerHTML = '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn linea" id="bImpVolver">‹ Obras</button></div>' +
     '<h2 class="sec">Importar partituras<small>' + total + ' obras · ' + hechas + ' subidas' + (ya ? ' · ' + ya + ' ya estaban' : '') + '</small></h2>' +
     '<p style="margin:0 0 10px;font-size:14px;color:var(--suave,#666)">Revisa el nombre de cada carpeta y de cada obra (puedes cambiarlos). Luego pulsa <b>Siguiente obra</b>: se abre, Atril la lee y la trocea solo, repasas lo que salga en rojo y pulsas <b>Subir</b>. Al terminar vuelves aquí. Puedes dejarlo y seguir otro día.</p>' +
-    '<div class="opciones-fila" style="display:flex;gap:8px;margin:0 0 12px"><button class="btn ' + (!impAMano() ? 'oro' : 'linea') + '" data-impmodo="auto" style="flex:1">✨ Detectar solo</button><button class="btn ' + (impAMano() ? 'oro' : 'linea') + '" data-impmodo="mano" style="flex:1">✋ A mano, hoja por hoja</button></div>' +
+    '<div class="opciones-fila" style="display:flex;gap:8px;margin:0 0 12px"><button class="btn ' + (!impAMano() ? 'oro' : 'linea') + '" data-impmodo="auto" style="flex:1">✨ Detectar solo<small>Ideal para partituras digitales (MuseScore, Finale, Sibelius…): nítidas y con el instrumento escrito</small></button><button class="btn ' + (impAMano() ? 'oro' : 'linea') + '" data-impmodo="mano" style="flex:1">✋ A mano, hoja por hoja<small>Ideal para manuscritos y partituras escaneadas o fotocopiadas</small></button></div>' +
     IMP.grupos.map(function (g) {
       var k = gi++;
       return '<div class="tarjeta" style="margin:10px 0;padding:10px 12px"><label style="display:flex;gap:8px;align-items:center"><span style="white-space:nowrap">📁 Carpeta:</span><input data-gen="' + k + '" value="' + esc(g.genero) + '" style="flex:1;padding:8px 10px;border:1px solid var(--linea);border-radius:10px;background:#fff;min-width:0;font-weight:600"></label>' +
@@ -4780,7 +5017,8 @@ function subirRangos(S) {
       var r = R[hechos];
       $('resumen').querySelector('div').firstChild.textContent = '';
       $('resumen').querySelector('b').textContent = 'Preparando ' + (hechos + 1) + ' de ' + R.length;
-      var hecho = src ? copiarPapel(r).catch(function () { return papelComoImagen(S, r); }) : papelComoImagen(S, r);
+      var conPesada = (r.pags || []).some(function (q) { var hq = hojaDe(S, q); return S.pesadas && S.pesadas[hq.src]; });
+      var hecho = src && !conPesada ? copiarPapel(r).catch(function () { return papelComoImagen(S, r); }) : papelComoImagen(S, r);
       return hecho.then(function (bytes) {
         listos.push({ papeles: r.papeles, paginas: r.pags.length, bytes: bytes });
         hechos++; return sig();
