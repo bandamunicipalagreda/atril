@@ -161,8 +161,9 @@ h2.sec small{font-family:var(--sans);font-size:13px;color:var(--gris);font-weigh
 @media (max-width:760px){#mano .mn-cuerpo{flex-direction:column}#mano .mn-hoja{flex:0 0 52%}#mano .mn-lista{flex:1}}
 /* Hojas hacia abajo (una debajo de otra, a lo ancho de la pantalla) */
 .hojas.vertical{flex-direction:column;overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;overscroll-behavior-x:auto;overscroll-behavior-y:contain}
-.hojas.vertical .diapo{flex:0 0 auto;width:100%;height:auto;overflow:visible;padding:4px 4px 6px;scroll-snap-align:none;scroll-snap-stop:normal}
-.hojas.vertical .diapo:last-child{padding-bottom:110px}
+/* hacia abajo, corrido: cada hoja ocupa su pantalla (no asoma la siguiente al abrir) y se baja seguido */
+.hojas.vertical .diapo{flex:0 0 auto;width:100%;height:auto;min-height:100%;overflow:visible;padding:4px 4px 6px;scroll-snap-align:none;scroll-snap-stop:normal;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hojas.vertical .diapo:last-child{padding-bottom:6px}
 .visor.actuacion .hojas.vertical .diapo{padding:0 0 4px}
 .hojas.con-repro .diapo{padding-bottom:380px}
 .visor.actuacion .diapo{padding:0;align-items:center}
@@ -510,8 +511,39 @@ nav .badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:17px;heigh
 .cab.com .sub,.cab.com .marca span{color:#d8dadb;x:#f0e2c0}
 .cab.com::before{opacity:.05;filter:grayscale(1) brightness(2)}
 .guia-video{background:#1b1c1e;border-radius:18px;padding:10px;margin:4px 0 16px;text-align:center}.guia-video video{width:auto;max-width:100%;height:38vh;margin:0 auto;border-radius:12px;background:#000;display:block}.guia-video small{display:block;color:#aaaeb3;font-size:12px;margin-top:6px}
-.guia-sec{background:#fff;border:1px solid #e4e5e7;border-radius:16px;margin-bottom:10px;overflow:hidden}.guia-sec summary{list-style:none;cursor:pointer;padding:15px 16px;font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:12px}.guia-sec summary::-webkit-details-marker{display:none}.guia-sec summary::after{content:"›";margin-left:auto;color:#a8802a;font-size:22px;transition:transform .2s}.guia-sec[open] summary::after{transform:rotate(90deg)}
-.guia-sec .n{width:28px;height:28px;border-radius:9px;background:#26282b;color:#ebd8ac;display:grid;place-items:center;font-size:13px;flex:none}.guia-sec ol{margin:0;padding:0 18px 14px 44px;font-size:14.5px;line-height:1.5;color:#3a3c40}.guia-sec li{margin:6px 0}
+.g-hero{background:linear-gradient(160deg,#26282b,#3a3d41);border-radius:22px;padding:20px 18px 16px;color:var(--oro2);margin:4px 0 16px;position:relative;overflow:hidden}.g-hero:after{content:"𝄞";position:absolute;right:-6px;top:-22px;font-size:120px;color:rgba(212,170,72,.10);line-height:1}
+.g-hero h3{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:23px;color:#f3e6c4}.g-hero p{margin:4px 0 14px;font-size:13.5px;color:#b9b4a6}
+.g-busca{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(212,170,72,.3);border-radius:13px;padding:0 12px}.g-busca input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:15px;padding:11px 0}.g-busca input::placeholder{color:#9a968c}
+.g-chips{display:flex;gap:7px;overflow-x:auto;margin:12px -18px 0;padding:0 18px;scrollbar-width:none}.g-chips::-webkit-scrollbar{display:none}.g-chips button{flex:none;border:1px solid rgba(212,170,72,.35);background:none;color:var(--oro2);border-radius:99px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+.g-grupo{display:flex;align-items:center;gap:10px;margin:22px 4px 10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#a8802a;font-weight:600}.g-grupo:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e2d3ad,transparent)}
+.guia-sec{background:#fff;border:1px solid #e9e6df;border-radius:18px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:box-shadow .2s}.guia-sec[open]{box-shadow:0 8px 24px rgba(38,40,43,.08);border-color:#e2d3ad}
+.guia-sec summary{list-style:none;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:13px}.guia-sec summary::-webkit-details-marker{display:none}.guia-sec summary:after{content:"›";margin-left:auto;color:#c3a258;font-size:22px;transition:transform .2s;flex:none}.guia-sec[open] summary:after{transform:rotate(90deg)}
+.g-ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(160deg,#faf3e1,#f1e3bd);display:grid;place-items:center;font-size:21px;flex:none}.guia-sec[open] .g-ic{background:linear-gradient(160deg,#2c2e31,#45484c)}
+.g-ti b{display:block;font-size:15.5px;font-weight:600;color:#26282b}.g-ti small{display:block;font-size:12.5px;color:#8a8e93;margin-top:2px}
+.g-cuerpo{padding:2px 16px 16px;border-top:1px solid #f1ede4}.g-tip{position:relative;padding:9px 0 9px 20px;font-size:14.5px;line-height:1.55;color:#3a3c40;border-bottom:1px dashed #eee9de}.g-tip:last-child{border-bottom:0}.g-tip:before{content:"";position:absolute;left:3px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--oro)}.g-tip b{color:#26282b}
+.g-ojo{margin:10px 0;background:#fff6e6;border:1px solid #f0d9a8;border-left:4px solid #e0a43a;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.5;color:#5c4416}
+.g-pasos{margin:10px 0;background:#faf8f3;border:1px solid #eee6d3;border-radius:14px;padding:12px 13px 6px}.g-pasos h4{margin:0 0 8px;font-size:14.5px;color:#26282b}.g-pasos ol{list-style:none;margin:0;padding:0;counter-reset:p}.g-pasos li{counter-increment:p;position:relative;padding:0 0 10px 34px;font-size:14px;line-height:1.5;color:#3a3c40}.g-pasos li:before{content:counter(p);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:#26282b;color:var(--oro2);font-size:12.5px;font-weight:600;display:grid;place-items:center}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[tabindex="-1"]:focus{outline:none}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.cab .leer{background:rgba(255,255,255,.1);border:1px solid rgba(212,170,72,.45);color:var(--oro2);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;margin-right:8px}.cab .leer[data-dime]{margin-left:auto}
+.dime-b{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(160deg,#2c2e31,#45484c);color:var(--oro2);font-size:26px;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer}
+.velo:not(.oculto) ~ .dime-b,#velo:not(.oculto) ~ .dime-b{display:none}
+.visor:not(.oculto) ~ .dime-b{bottom:calc(100px + env(safe-area-inset-bottom))}
+.dime-on{animation:dimePulso 1.1s infinite}@keyframes dimePulso{0%{box-shadow:0 0 0 0 rgba(212,170,72,.7)}100%{box-shadow:0 0 0 22px rgba(212,170,72,0)}}
+.dime-p .oye{font-size:20px;line-height:1.45;margin:10px 0 14px;min-height:56px}.dime-p .ej{font-size:13.5px;color:var(--gris);line-height:1.6}
+.leer-b{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--oro3);border:1px solid #e2d3ad;color:#5c4416;border-radius:99px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer}
+.acc-res{background:#fffaf0;border:1px solid #ead9b0;border-radius:16px;padding:14px 16px;margin:16px 0 4px;font-size:16.5px;line-height:1.5;color:#1d1e20}
+html.acc{--gris:#4d5257;--gris2:#6c7177;--linea:#b9bcc0}
+html.acc main,html.acc .panel{zoom:1.12}
+html.acc .fp-t span,html.acc .g-ti small,html.acc small{color:#3f4348!important}
+.visor.braille #bAnotar,.visor.braille #bPasar,.visor.braille #fPasar,.visor.braille #bRecortar,.visor.braille #bImprimir,.visor.braille .zoombar,.visor.braille #contador,.visor.braille #fEscribir{display:none!important}
+.braille-v{padding:14px 16px 120px;overflow:auto;height:100%;background:var(--papel)}
+.braille-v .bt{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#a8802a;font-weight:600;margin:0 0 8px}
+.braille-v .bl{font-family:"Segoe UI Symbol","Apple Braille","Noto Sans Symbols 2",monospace;font-size:26px;line-height:1.55;white-space:pre-wrap;word-break:break-all;margin:0;color:#111}
+.braille-v .bl:focus{background:#fbf3dd}
+.braille-v .bop{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.g-nada{text-align:center;color:#8a8e93;padding:30px 10px;font-size:14px}
 .guia-pie{text-align:center;color:#8a8e93;font-size:13px;margin:18px 0 8px}.guia-enlace{display:block;width:100%;margin-top:18px;background:none;border:0;color:#a8802a;font-weight:600;font-size:14px;cursor:pointer}
 .noti-grande{padding:4px 2px}.noti-grande .noti-et{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a8802a;font-weight:700;margin-bottom:8px}.noti-grande.urgente .noti-et{color:#b3261e}.noti-grande h3{font-size:22px;margin:0 0 10px}.noti-grande p{font-size:17px;line-height:1.5;color:#26282b;margin:0;white-space:pre-line}
 .accesos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acceso{flex:1;min-width:0;background:#fff;border:1px solid #e4e5e7;border-radius:18px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,0,0,.05);cursor:pointer}.acceso span{font-size:24px;line-height:26px;color:#a8802a}.acceso b{font-size:14px;color:#26282b}.acceso small{font-size:11.5px;color:#8a8e93;text-align:center}
@@ -851,7 +883,7 @@ function preguntarPapelObra(o, alElegir) {
   panel('<h3>¿Qué papel vas a tocar?</h3><p class="s">' + esc(o.titulo) + ' · Atril lo recordará para esta obra y lo guardará para tocar sin internet. Lo puedes cambiar cuando quieras con 🎼 Papel.</p>' +
     ord.map(function (p) {
       var mio = def.indexOf(p) > -1, on = p === elegida;
-      return '<button class="opcion' + (on ? ' on' : '') + '" data-pob="' + p.id + '"><div class="ic">' + (on ? '✓' : '♪') + '</div><div><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.propia ? 'Tu partitura propia' : mio ? 'Tu papel' : 'Otro papel') + ' · ' + (p.paginas || '?') + ' pág.</span></div></button>';
+      return '<button class="opcion' + (on ? ' on' : '') + '" data-pob="' + p.id + '"><div class="ic">' + (on ? '✓' : '♪') + '</div><div><b>' + esc(p.papeles.join(', ')) + '</b><span>' + (p.propia ? 'Tu partitura propia' : mio ? 'Tu papel' : 'Otro papel') + ' · ' + (p.braille ? 'Braille' : (p.paginas || '?') + ' pág.') + '</span></div></button>';
     }).join('') + botonesPropia(o));
   ligarPropia(o);
   $('panel').querySelectorAll('[data-pob]').forEach(function (b) { b.onclick = function () {
@@ -865,7 +897,7 @@ function botonesPropia(o) {
   return (o.partes.some(function (p) { return !p.propia; }) ? '<button class="btn linea ancho" id="bMisHojas" style="margin-top:12px">🔎 Elegir yo mis hojas</button>' +
     '<p class="s" style="margin-top:6px">¿Tu papel sale mal o le faltan hojas? Mira todas las hojas de la obra y marca las tuyas. Se te guardan como tu papel y se avisa a la dirección.</p>' : '') +
     '<button class="btn linea ancho" id="bPropia" style="margin-top:12px">➕ Añadir mi propia partitura</button>' +
-    '<p class="s" style="margin-top:6px">Si tu papel se ve mal o es un manuscrito, sube el tuyo en PDF (por ejemplo, pasado a limpio con MuseScore). Solo lo verás tú; el de la banda sigue ahí.</p>' +
+    '<p class="s" style="margin-top:6px">Si tu papel se ve mal o es un manuscrito, sube el tuyo en PDF (por ejemplo, pasado a limpio con MuseScore) o en Braille (archivo .brf). Solo lo verás tú; el de la banda sigue ahí.</p>' +
     (mia ? '<button class="btn linea ancho" id="bQuitarPropia" style="margin-top:6px">🗑 Quitar esta partitura mía</button>' : '');
 }
 function ligarPropia(o) {
@@ -874,11 +906,12 @@ function ligarPropia(o) {
   var q = $('bQuitarPropia'); if (q) q.onclick = function () { cerrarPanel(); quitarMiPartitura(o, parteActual); };
 }
 function subirMiPartitura(o) {
-  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf,.pdf';
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf,.pdf,.brf,.brl,.txt,text/plain';
   inp.onchange = function () {
     var f = inp.files && inp.files[0]; if (!f) return;
-    if (!/pdf$/i.test(f.type || f.name)) return toast('Tiene que ser un PDF. En MuseScore: Archivo › Exportar › PDF.', 4000);
-    if (f.size > 15 * 1024 * 1024) return toast('El PDF es demasiado grande (máx. 15 MB).', 4000);
+    var ext = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1] || '', esBraille = /^(brf|brl|txt)$/i.test(ext);
+    if (!esBraille && !/pdf$/i.test(f.type || f.name)) return toast('Tiene que ser un PDF o un archivo Braille (.brf). En MuseScore: Archivo › Exportar › PDF.', 5000);
+    if (f.size > (esBraille ? 2 : 15) * 1024 * 1024) return toast(esBraille ? 'El archivo Braille es demasiado grande (máx. 2 MB).' : 'El PDF es demasiado grande (máx. 15 MB).', 4000);
     var mis = misPapeles(), def = mis.length === 1 ? mis[0] : (mis[0] || '');
     panel('<h3>Tu partitura para «' + esc(o.titulo) + '»</h3><p class="s">¿Qué papel es? Así la reconocerás en la lista.</p>' +
       '<input id="ppNombre" maxlength="40" value="' + esc(def) + '" placeholder="Ej.: Clarinete 1º" style="width:100%;padding:12px;font-size:16px;border-radius:10px">' +
@@ -888,21 +921,22 @@ function subirMiPartitura(o) {
     $('ppSubir').onclick = function () {
       var nombre = $('ppNombre').value.trim(); if (!nombre) return toast('Pon qué papel es');
       cerrarPanel();
-      f.arrayBuffer().then(function (buf) { return guardarPropia(o, nombre, new Uint8Array(buf)); });
+      f.arrayBuffer().then(function (buf) { return guardarPropia(o, nombre, new Uint8Array(buf), null, esBraille ? ext.toLowerCase() : ''); });
     };
   };
   inp.click();
 }
 /** Sube un PDF como partitura propia del músico y la deja elegida para tocar en esa obra. */
-function guardarPropia(o, nombre, bytes, aviso) {
+function guardarPropia(o, nombre, bytes, aviso, braille) {
   toast('Guardando tu partitura…', 8000);
-  var pags = window.pdfjsLib ? pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (d) { return d.numPages; }).catch(function () { return 0; }) : Promise.resolve(0);
-  return pags.then(function (n) { return api('subirPropia', { obra: o.id, nombre: nombre, base64: bytesAb64(bytes), paginas: n }).then(function (r) {
+  var pags = braille ? Promise.resolve(0) : window.pdfjsLib ? pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (d) { return d.numPages; }).catch(function () { return 0; }) : Promise.resolve(0);
+  return pags.then(function (n) { return api('subirPropia', Object.assign({ obra: o.id, nombre: nombre, base64: bytesAb64(bytes), paginas: n }, braille ? { formato: 'braille', ext: braille } : {})).then(function (r) {
     var p = { id: r.id, papeles: r.papeles, paginas: n, kb: Math.round(bytes.length / 1024), version: Date.now(), propia: true };
+    if (braille) p.braille = true;
     o.partes.push(p);
     return guardado.put(p.id, { version: p.version, bytes: bytes.buffer }, 'pdf').catch(function () {}).then(function () {
       elegirPapelObra(o, p);
-      toast(aviso || 'Listo. En esta obra tocarás con tu partitura. El papel de la banda sigue en 🎼 Papel.', 4500);
+      toast(aviso || (braille ? 'Listo. Tu partitura en Braille queda guardada en esta obra.' : 'Listo. En esta obra tocarás con tu partitura. El papel de la banda sigue en 🎼 Papel.'), 4500);
       if (obraActual === o) { parteActual = p; mostrarParte(); }
       return p;
     });
@@ -1280,8 +1314,10 @@ function ir(v) {
   if (v === 'vAfin') pintarAfinador();
   if (v === 'vNoticias') pintarNoticias();
   if (v === 'vInicio' && D && vistaAnterior === 'vNoticias') pintarInicio();
+  callar();
+  if (accesible()) setTimeout(function () { var h = $(v) && $(v).querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } }, 120);
 }
-function pintarTodo() { pintarPortada(); pintarCalendario(); pintarInicio(); pintarBiblio(); pintarPerfil(); pintarNav(); if (vista === 'vNoticias') pintarNoticias(); }
+function pintarTodo() { aplicarAccesible(); pintarPortada(); pintarCalendario(); pintarInicio(); pintarBiblio(); pintarPerfil(); pintarNav(); if (vista === 'vNoticias') pintarNoticias(); }
 
 function avatar() {
   var u = D && yo(); if (!u) return '';
@@ -1290,7 +1326,7 @@ function avatar() {
 }
 function cab(titulo, sub, conVolver, extra) {
   return '<div class="cab"><div class="fila">' + (conVolver ? '<button class="volver" data-volver="' + conVolver + '">‹</button>' : '<div class="marca"><img src="' + LOGO_BANDA + '" alt=""><span>Atril</span></div>') +
-    (extra || '') + (conVolver ? '' : avatar()) + '</div><h1>' + esc(titulo) + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
+    (extra || '') + (accesible() ? '<button class="leer" data-dime aria-label="Dime: manejar Atril hablando">🎙 Dime</button><button class="leer" data-leer aria-label="Leer esta pantalla en voz alta">🔊 Leer</button>' : '') + (conVolver ? '' : avatar()) + '</div><h1>' + esc(titulo) + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
 }
 // Cabecera azul: todo lo que es comunicación (banda, programas, noticias, junta) se distingue de lo musical (dorado)
 // (el escudo de la derecha solo en las pantallas con «volver»: en las demás está el circulito del perfil)
@@ -1604,7 +1640,8 @@ var GUIA = [
     'Escribe tu <b>código de 4 cifras</b> y pulsa Entrar. Te lo da el director y solo se pide la primera vez.',
     'La primera vez sale el <b>Aviso de privacidad</b>: léelo y pulsa Entendido. Si aún no tienes papel, elige qué tocas (puedes marcar varios).',
     'Abajo tienes Inicio, Agenda, Partituras y Banda. Tu perfil está en el circulito con tus iniciales, arriba a la derecha.',
-    'Si cambias de móvil o se borra la app, vuelve a instalarla y entra con tu código: lo tendrás todo igual, anotaciones incluidas.'] },
+    'Si cambias de móvil o se borra la app, vuelve a instalarla y entra con tu código: lo tendrás todo igual, anotaciones incluidas.',
+    '<b>Actualizaciones</b>: no tienes que hacer nada. Cuando la banda mejora Atril, se actualiza sola la próxima vez que la abras.'] },
   { t: 'Inicio y «¿Vienes?»', p: [
     'Es lo primero que ves al abrir: el saludo, los avisos que no has visto y lo próximo que tiene la banda.',
     'La banda roja de arriba te dice si tienes avisos urgentes o mensajes nuevos. Tócala para leerlos.',
@@ -1617,9 +1654,10 @@ var GUIA = [
     'Los que te faltan por contestar tienen el borde dorado. El número rojo de la pestaña es lo que te falta por contestar o ver.',
     'Los avisos urgentes salen arriba en rojo y se quitan solos al día siguiente.',
     'Toca uno para ver sus obras y abrir tu papel. En las actuaciones con obras tienes además la pestaña <b>✦ Modo concierto</b>.',
-    'Abajo, en Ya pasados, están los anteriores.'] },
+    'Abajo, en <b>Ya pasados</b>, están los anteriores.',
+    '<b>Actuaciones para unos pocos</b> (Día de las Damas…): pone «👥 Solo algunos músicos». Si <b>estás citado</b>, contestas «¿Vienes?» como siempre. Si <b>no estás citado</b>, la ves igual en la agenda, pero no tienes que contestar, no te llegan avisos de ella y <b>no te cuenta como falta</b>.'] },
   { t: '✦ Modo concierto', p: [
-    'Para actuaciones, conciertos y procesiones: Agenda → toca la actuación → pestaña <b>✦ Modo concierto</b> (arriba).',
+    'Para actuaciones, conciertos, procesiones y pasacalles: Agenda → toca la actuación → pestaña <b>✦ Modo concierto</b> (arriba). Sale cuando el director ha puesto las obras de ese día (en los ensayos no sale).',
     'Se abre a pantalla completa una portada con el logo de la banda, el nombre del concierto y el <b>repertorio en el orden del director</b>. Mientras la ves, se descargan todas las partituras para que vayan sin internet.',
     'Toca la obra que vais a tocar: se abre directamente a pantalla completa, con <b>tus anotaciones</b>, tu forma de pasar hojas (de lado o hacia abajo) y el zoom.',
     'Toca a los <b>lados</b> para pasar página. Toca en el <b>centro</b> para abrir a la izquierda la lista de obras: la que suena está marcada y la siguiente señalada, pero puedes saltar a <b>cualquiera</b> (en una procesión se repite o se salta una sin problema).',
@@ -1630,9 +1668,10 @@ var GUIA = [
     'Arriba, las obras del próximo ensayo o concierto; después, las nuevas o cambiadas; y abajo, todo el repertorio con buscador.',
     'Si en una obra hay más de un papel para ti, Atril te pregunta cuál vas a tocar y lo recuerda. Lo cambias con el botón 🎼 Papel.'] },
   { t: 'Leer y pasar página', p: [
-    'Desliza hacia el lado para pasar de página. Si prefieres las hojas <b>una debajo de otra</b>, toca el botón <b>↔</b> de arriba y cambia a <b>↕</b>: Atril lo recuerda en tu móvil.',
+    'Desliza hacia el lado para pasar de página. Si prefieres las hojas una debajo de otra, toca el botón <b>↔</b> de arriba y cambia a <b>↕</b>: Atril lo recuerda en tu móvil.',
+    '<b>↕ Hacia abajo</b>: cada página sale entera en su pantalla (al abrir, solo la primera) y bajas seguido con el dedo, sin saltos. Si tocas abajo, salta al principio de la página siguiente. Ojo: con el móvil tumbado, en este modo la hoja se ajusta al ancho y sale muy grande; para verla entera, cambia a <b>↔</b> o pon el móvil de pie.',
     'Con el móvil tumbado o en tableta ves dos páginas a la vez.',
-    '⛶ Pantalla completa: no se ve ningún botón. Toca a los lados para pasar página y en el centro para que aparezcan un momento.',
+    '⛶ <b>Pantalla completa</b>: no se ve ningún botón. Toca a los lados para pasar página y en el centro para que aparezcan un momento. En Android sale unos segundos un aviso del propio móvil («para salir de la pantalla completa…»): es normal y se va solo.',
     'Ampliar: abre la partitura con dos dedos (o ＋ −). Con un dedo la mueves. Ajustar vuelve a la página entera.',
     '◐ Papel cálido: color crema y menos brillo. Cansa menos la vista y deslumbra menos de noche.',
     'Con un pedal o teclado bluetooth también pasas página (flechas).',
@@ -1640,17 +1679,20 @@ var GUIA = [
     'En la pestaña <b>Sobre la obra</b>: compositor, duración, indicaciones del director, las notas para tu sección y Escúchala.'] },
   { t: 'Recortar el blanco', p: [
     'Si tu papel tiene mucho blanco en los bordes, pulsa <b>✂ Recortar</b> (abajo, en la partitura). <b>Recortar y enderezar solo</b> lo hace en todas las páginas (también endereza las hojas torcidas); con <b>Ajustar a mano</b> arrastras las esquinas y giras la hoja con la barra de abajo.',
-    'Solo cambia cómo lo ves tú, y se guarda con tus anotaciones: te sale igual en el móvil y en la tablet. La partitura no se toca y tus anotaciones siguen en su sitio. Para volver a la hoja entera: ✂ Recortar › Quitar el recorte.'
+    '<b>✋ Paso a paso, a mano</b><br>1. ✂ Recortar → <b>Ajustar a mano</b>.<br>2. Arrastra las 4 esquinas doradas (o el marco entero) hasta dejar solo la música.<br>3. Con la barra de abajo (o ⟲ ⟳) gira la hoja hasta que los pentagramas queden rectos; <b>Auto</b> lo hace solo.<br>4. Pulsa <b>Solo esta página</b> o <b>A todas las páginas</b>.',
+    'Solo cambia cómo lo ves tú, y se guarda con tus anotaciones: te sale igual en el móvil y en la tablet. La partitura no se toca y tus anotaciones siguen en su sitio (también puedes anotar sobre la hoja enderezada). Para volver a la hoja entera: ✂ Recortar › Quitar el recorte.'
   ] },
   { t: 'Anotar la partitura', p: [
-    'Con <b>lápiz digital</b> (Apple Pencil, S Pen…) puedes apoyar la mano, que no pinta. Con el bolígrafo, cuanto más aprietas, más gruesa sale la línea.',
     'Pulsa <b>✎ Anotar</b>: tienes bolígrafo (colores y grosores), subrayador, texto y goma.',
+    'Con <b>lápiz digital</b> (Apple Pencil, S Pen…) puedes apoyar la mano, que no pinta. Con el bolígrafo, cuanto más aprietas, más gruesa sale la línea, y la letra sale redonda aunque escribas deprisa.',
     'Con T Texto tocas donde quieres la nota y la escribes («Comienzan las flautas en anacrusa»). Arrástrala con el dedo y cámbiale el tamaño con A+ A−.',
     'El subrayador se endereza solo si trazas casi recto. La flecha ↶ deshace lo último.',
-    'Pulsa Hecho al terminar. Tus anotaciones son solo tuyas, te salen en todos tus aparatos y también en el Modo concierto. Si anotas sin internet, se suben solas después.'] },
+    'Pulsa <b>Hecho</b> al terminar. Tus anotaciones son solo tuyas, te salen en todos tus aparatos y también en el Modo concierto.',
+    '<b>Móvil y tablet</b>: si anotas en la tablet y al día siguiente abres esa partitura en el móvil, te salen esas anotaciones; añades más, y al volver a la tablet te salen todas. Se guardan en tu cuenta de la banda.',
+    '<b>Sin internet</b> (en el local, por ejemplo): anota tranquilo, se guarda en ese aparato y se sube sola cuando Atril vuelve a tener conexión (ábrela un momento con internet). Mientras tanto no cierres sesión ni borres los datos de la app. Consejo: antes de anotar en otro aparato, abre la partitura con internet para que coja lo último.'] },
   { t: 'Tu papel mal o tu propia partitura', p: [
     'Si a tu papel le faltan hojas o tiene hojas de otro: abre la obra → <b>🎼 Papel → Elegir yo mis hojas</b>. Salen todas las hojas de la obra; toca las tuyas <b>en orden</b> (se numeran 1, 2, 3…) y pulsa «Guardar como mi papel». Se avisa a la dirección para que lo corrija para todos.',
-    'Para usar un PDF tuyo (por ejemplo pasado a limpio con MuseScore: Archivo → Exportar → PDF): <b>🎼 Papel → Añadir mi propia partitura</b>, elige el PDF, escribe qué papel es y pulsa «Subir y tocar con esta». Solo la ves tú.',
+    'Para usar un PDF tuyo (por ejemplo pasado a limpio con MuseScore: Archivo → Exportar → PDF) o tu partitura en Braille (.brf): <b>🎼 Papel → Añadir mi propia partitura</b>, elige el archivo, escribe qué papel es y pulsa «Subir y tocar con esta». Solo la ves tú.',
     'El papel de la banda no se borra: vuelves a él con 🎼 Papel → el de la banda → Tocar este papel. Para borrar la tuya: ábrela → 🗑 Quitar esta partitura mía.'] },
   { t: 'Metrónomo', p: [
     'Con los tempos del director, por tramos («c.1 · 132 · Allegro vivo»). Con «De seguido» cambia de tempo solo al llegar al tramo siguiente.',
@@ -1662,14 +1704,16 @@ var GUIA = [
   { t: 'Escuchar, imprimir y afinar', p: [
     '<b>🎧 Escuchar</b>: la grabación mientras lees. Puedes ponerla más lenta, retroceder 5 segundos o repetir un trozo.',
     'Los vídeos de YouTube salen en una ventanita en la esquina (necesitan internet).',
-    '<b>⎙ Imprimir</b>: tu papel en papel o en PDF. Si prefieres las obras nuevas por correo, actívalo en Perfil → Correo.',
+    '⎙ <b>Imprimir</b> (abajo, en la partitura): <b>Imprimir</b>, <b>Enviar a mi correo</b>, <b>Compartir</b> (por WhatsApp, por ejemplo) o <b>Descargar PDF</b>.',
+    '¿Prefieres tenerlas todas en papel? En <b>Perfil → Correo</b> pon tu email y activa <b>Enviarme las obras nuevas por correo</b>: cada obra nueva te llega también al email. Es opcional.',
     '<b>Afinador</b> (Inicio → Accesos rápidos): elige Do, Si♭, Mi♭ o Fa, pulsa Empezar y toca una nota larga. Aguja en el centro y en verde = afinado.'] },
   { t: '📅 Mi asistencia', p: [
     'Perfil → <b>📅 Mi calendario de asistencia</b>.',
     'Arriba ves cuántas actuaciones y ensayos has ido de los que ha habido (por ejemplo «16 de 20») y el porcentaje. Elige Este semestre, Este año o Todo.',
     'El calendario, mes a mes: <b>verde</b> = fuiste, <b>rojo</b> = faltaste. El puntito dorado es actuación y el azul, ensayo.',
     'Debajo, la lista una a una con ✓ Fuiste o ✗ Faltaste.',
-    '<b>Solo lo ves tú.</b> Sale de la lista que pasa el director en la app de asistencia. Si ves algo que no cuadra, díselo al director.'] },
+    'Solo lo ves tú. Sale de la lista que pasa el director en la app de asistencia (A tempo). Las actuaciones a las que no estabas citado no te cuentan, salvo que fueras.',
+    'Si ves algo que no cuadra, díselo al director.'] },
   { t: 'Banda: noticias, mensajes y documentos', p: [
     'Noticias de la banda (las fijadas salen arriba).',
     'Mensajes del director o de la junta: se quedan una semana.',
@@ -1679,6 +1723,7 @@ var GUIA = [
     'Mis papeles: Cambiar mis papeles (puedes elegir varios).',
     'Móvil (opcional): para que el director o la junta te escriban por WhatsApp. Solo lo ven ellos y lo quitas cuando quieras.',
     '<b>Avisos</b>: pulsa 🔔 Activar avisos y permite las notificaciones, en cada aparato. Con «Probar» compruebas que llegan.',
+    'Si sale «⚠ Atril ya no tiene apuntado este móvil» (pasa al reinstalar), pulsa <b>Volver a activar los avisos</b>.',
     'Si no te llegan: abre Atril (se vuelve a apuntar sola); si sigue, Desactivar y Activar otra vez. En Samsung: Ajustes → Aplicaciones → Chrome → Notificaciones activadas y Batería «Sin restricciones». En iPhone, Atril tiene que estar instalada en la pantalla de inicio.',
     'Sugerencias: cuéntale a la dirección si algo falla o se te ocurre una mejora.'] },
   { t: 'Sin internet', p: [
@@ -1706,6 +1751,12 @@ var GUIA_DIR = [
     'Todos la ven en la agenda, pero a los no citados no se les pregunta «¿Vienes?», no les llegan los avisos y <b>no les cuenta como falta</b>. «Ver quién viene» solo cuenta a los citados.',
     'Da igual dónde lo marques: lo que pongas en Atril pasa a A tempo y al revés.'
   ] },
+  { t: 'Director: en cada obra', p: [
+    'Director → Obras → la obra. Lo que preparas para los músicos:',
+    '<b>Indicaciones del director</b>: para toda la banda (carácter, matices, repeticiones…). <b>Notas por sección</b>, una por línea («Clarinetes: respirad en el compás 24»): cada músico ve solo las de su sección, en la pestaña Sobre la obra.',
+    '<b>Tempos para el metrónomo</b>: ＋ Otro tramo → desde qué compás, la figura y la velocidad como en la partitura (negra = 132, blanca con puntillo = 60…), el compás (2/4, 3/4, 6/8…) y un nombre («Trío»). El músico lo oye así y cambia de tempo solo al llegar a cada tramo.',
+    '<b>Vídeos de referencia</b> (YouTube) y <b>🎧 audio</b> (MP3): para que estudien en casa con la obra sonando, más lenta o repitiendo un trozo.',
+    'Pulsa <b>Guardar datos</b>. Desde una partitura abierta también llegas: Sobre la obra → ✏️ Editar esta obra.'] },
   { t: 'Director: qué puedes hacer', p: [
     'Con el cargo <b>Dirección musical</b> te sale la pestaña <b>Director</b>: Obras, Programas, Músicos y Avisos.',
     'Tienes los mismos permisos que los administradores (su guía va a continuación). Lo único que solo ves tú son los motivos de quien dice que no va.',
@@ -1717,7 +1768,9 @@ var GUIA_DIR = [
     '<b>Obras</b>: añádelas con ＋ (o con los atajos «Las 3 obras de…» y «Las últimas usadas») y ponlas <b>en orden de actuación con ↑ ↓</b>. La ✕ la quita del programa.',
     'Ese orden es el que ven los músicos en el <b>✦ Modo concierto</b>, solo como orientación: pueden saltar a cualquier obra.',
     'Pulsa <b>Guardar programa</b>: a los músicos les llega el aviso y les sale en la Agenda.',
-    'Lo que crees aquí aparece también en A tempo para pasar lista. Y lo que crees en A tempo (con hora, citación y uniforme) aparece aquí: solo te falta poner las obras.'] },
+    'Lo que crees o cambies aquí aparece en A tempo <b>al momento</b>, listo para pasar lista. Y lo que crees en A tempo (con hora, citación, uniforme y citados) aparece aquí: solo te falta poner las obras.',
+    'Si sin querer creas la misma actuación en las dos apps el mismo día, <b>se juntan en una sola</b>: no se duplica.',
+    'Para que los músicos tengan el <b>✦ Modo concierto</b>: el tipo no puede ser Ensayo (pon Concierto u Otro) y tiene que tener obras publicadas. Si un músico no lo ve, que cierre y abra Atril con internet.'] },
   { t: 'Director: quién viene', p: [
     'En el programa → <b>Ver quién viene</b>: vienen, no vienen y sin responder, y una barra por instrumento («Clarinete 7 de 16»).',
     'No vienen: con su motivo. 🔒 Solo lo ves tú y se borra 24 horas después de leerlo.',
@@ -1746,15 +1799,21 @@ var GUIA_ADMIN = [
     '<b>✂ ¿Dos papeles en cada hoja?</b>: Uno por hoja, Todas uno encima del otro, Todas uno al lado del otro, o <b>Solo unas hojas</b> («desde la hoja 2 hasta la 9»).',
     'Si un instrumento no existe: <b>＋ Otro instrumento…</b>. Se coloca solo en su familia; los que queden en Otros los colocas con <b>⇅ Poner los de «Otros» en su familia</b>.',
     '«Escribir el instrumento arriba de cada página» ayuda en manuscritos. «Recortar los márgenes en blanco» hace que los papeles de media hoja se vean grandes.',
-    'Si se corta la subida al cambiar de pantalla, vuelve a Atril: sigue sola donde se quedó.'] },
+    'Si se corta la subida al cambiar de pantalla, vuelve a Atril: sigue sola donde se quedó.',
+    '<b>¿Se queda pensando mucho rato?</b> Si algo tarda más de 45 segundos, Atril lo avisa: casi siempre es el PDF (una portada hecha con Word con muchos dibujos, páginas dañadas o un escaneo enorme). Pulsa <b>Cancelar y revisar el PDF</b>, quítale la portada o las hojas que no son música y vuelve a subirlo. Si detecta una hoja muy pesada, la trata como imagen para no colgarse y te lo dice.'] },
   { t: 'Administración: corregir una obra', p: [
     'Obras → la obra: cambia los datos y pulsa Guardar datos (los papeles no se tocan).',
     '<b>Cambiar PDF</b> al lado de un papel: pones el bueno y solo cambia ese.',
+    '<b>Cambiar instrumento</b> al lado de un papel: si se subió como el que no era, marca el bueno (o varios). Las anotaciones de los músicos se conservan.',
     'Quitar un papel, ✂ Recortar el blanco, 🎧 Subir audio (MP3), Retirar (dejar en borrador) o Borrar obra.'] },
   { t: 'Administración: músicos', p: [
-    'Alta: en la hoja de Google Atril - Datos, pestaña Usuarios, escribe nombre e instrumento → menú <b>🎼 Atril → Preparar la hoja</b> (se le crea el código).',
+    '<b>Altas y bajas: en A tempo</b> (Músicos → inscribir / dar de baja). Pasan solas a Atril con su código, y desde su ficha le mandas por WhatsApp el enlace y el código. Así hay una sola lista de músicos.',
+    'Solo para casos especiales (un refuerzo que solo necesita las partituras): en la hoja de Google <b>Atril - Datos</b>, pestaña <b>Usuarios</b>, escribe nombre e instrumento → menú 🎼 Atril → <b>Preparar la hoja</b> (se le crea el código). Ese no pasa a A tempo.',
     'Admin → <b>Músicos</b>: <b>WhatsApp</b> (le mandas el enlace y su código), <b>♪</b> sus papeles, <b>★</b> su cargo y permisos (Músico, Junta directiva, Administrador), <b>↻</b> código nuevo si lo ha perdido.',
-    'Baja: en la hoja, casilla De baja. Ya no puede entrar, pero no se borra nada.'] },
+    'Baja: desde A tempo (o, en casos especiales, casilla <b>De baja</b> en la hoja). Ya no puede entrar, pero no se borra nada: si vuelve, recupera todo, anotaciones incluidas.',
+    'En Admin → Avisos, arriba, ves cuántos músicos tienen los avisos activados.',
+    '<b>🎺 Audio para un músico</b>: en la obra (Admin → Obras → la obra), «Audio para un músico» → elige quién → <b>🎙 Grabar ahora</b> (tocas con el móvil cerca y Parar) o eliges un audio ya grabado. Solo lo ve ese músico, le llega un aviso y le sale el primero en 🎧 Escuchar. Ideal para el profesor tocando su papel.',
+    '<b>🔊 Modo accesible</b> (músico ciego o con poca vista): Admin → Músicos → <b>★</b> en su ficha → Accesibilidad → Modo accesible. Le sale en todos sus aparatos la próxima vez que abra Atril, y en la lista aparece «🔊 Modo accesible». Él puede subir sus partituras en Braille (.brf) en cada obra, y tiene <b>su propia guía</b> (Guía de uso → «Tu guía con lector de pantalla»); tú la ves al final de tu guía.'] },
   { t: 'Administración: copias y actualizaciones', p: [
     'Atril hace copia de seguridad sola cada semana (hoja y app) y copia cada noche las partituras nuevas, en Drive → Atril - Copias de seguridad.',
     'Antes de un cambio grande: hoja → 🎼 Atril → 💾 Hacer copia de seguridad ahora. Para volver atrás: ♻️ Restaurar una copia de seguridad.',
@@ -1819,16 +1878,17 @@ function pintarMiAsistencia(cargandoAhora) {
   var lista = todos.filter(function (x) { return MA.filtro === 'todo' || x.k === MA.filtro; });
   var filas = lista.map(function (x) {
     var fe = new Date(x.f + 'T12:00:00');
-    return '<div class="ma-fila"><div class="fe"><b>' + fe.getDate() + '</b><span>' + MESES[fe.getMonth()] + '</span></div><div class="q"><b>' + esc(x.k === 'a' ? (x.t || 'Actuación') : 'Ensayo') + '</b><span>' + esc(x.l || '') + ' · ' + fe.getFullYear() + '</span></div>' +
+    return '<div class="ma-fila" role="listitem" aria-label="' + esc((x.k === 'a' ? (x.t || 'Actuación') : 'Ensayo') + ', ' + fe.getDate() + ' de ' + MESES_L[fe.getMonth()] + ' de ' + fe.getFullYear() + (x.l ? ', ' + x.l : '') + '. ' + (x.fue ? 'Fuiste.' : 'Faltaste.')) + '"><div class="fe"><b>' + fe.getDate() + '</b><span>' + MESES[fe.getMonth()] + '</span></div><div class="q"><b>' + esc(x.k === 'a' ? (x.t || 'Actuación') : 'Ensayo') + '</b><span>' + esc(x.l || '') + ' · ' + fe.getFullYear() + '</span></div>' +
       (x.fue ? '<span class="si">✓ Fuiste</span>' : '<span class="no">✗ Faltaste</span>') + '</div>';
   }).join('');
-  $('vAsis').innerHTML = cabe + '<main>' +
+  var frAsis = 'Has ido a ' + sa + ' de ' + acts.length + (acts.length === 1 ? ' actuación' : ' actuaciones') + ' y a ' + se + ' de ' + ens.length + (ens.length === 1 ? ' ensayo' : ' ensayos') + ' (' + P.txt + ').';
+  $('vAsis').innerHTML = cabe + '<main>' + (accesible() ? '<div class="acc-res">' + esc(frAsis) + '</div>' : '<p class="sr">' + esc(frAsis) + '</p>') +
     '<div class="ma-per">' + [['sem', 'Este semestre'], ['anio', 'Este año'], ['todo', 'Todo']].map(function (x) { return '<button data-maper="' + x[0] + '" class="' + (MA.per === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     '<div class="ma-res"><div class="tarjeta"><div class="t">Actuaciones</div>' + anilloMA(sa, acts.length, '#8a6d1e') + '<div class="n">' + sa + ' de ' + acts.length + '</div><small style="color:var(--gris)">' + (acts.length - sa) + ' faltas</small></div>' +
     '<div class="tarjeta"><div class="t">Ensayos</div>' + anilloMA(se, ens.length, '#2c5282') + '<div class="n">' + se + ' de ' + ens.length + '</div><small style="color:var(--gris)">' + (ens.length - se) + ' faltas</small></div></div>' +
     '<p style="text-align:center;font-size:13px;color:var(--gris);margin:10px 0 0">' + esc(P.txt) + (MA.per === 'todo' && d.desde ? ' · desde ' + new Date(d.desde + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '</p>' +
     '<h2 class="sec">Mi calendario</h2><div class="tarjeta"><div class="ma-mes"><button data-mames="-1"' + (MA.mes <= minMes ? ' disabled' : '') + ' aria-label="Mes anterior">‹</button><b>' + esc(nombreMes) + '</b><button data-mames="1"' + (MA.mes >= maxMes ? ' disabled' : '') + ' aria-label="Mes siguiente">›</button></div>' +
-    '<div class="ma-cal">' + cel + '</div>' +
+    '<div class="ma-cal" aria-hidden="true">' + cel + '</div>' +
     '<div class="ma-ley"><span><q style="background:#e3eedb"></q>Fuiste</span><span><q style="background:#f6e1dd"></q>Faltaste</span><span><u style="background:#8a6d1e"></u>Actuación</span><span><u style="background:#2c5282"></u>Ensayo</span></div></div>' +
     '<h2 class="sec">Una a una <small>' + lista.length + '</small></h2>' +
     '<div class="ma-per">' + [['todo', 'Todo'], ['a', 'Actuaciones'], ['e', 'Ensayos']].map(function (x) { return '<button data-mafil="' + x[0] + '" class="' + (MA.filtro === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
@@ -1842,16 +1902,152 @@ function pintarMiAsistencia(cargandoAhora) {
   }; });
   $('bMaAct').onclick = function () { toast('Actualizando…'); abrirMiAsistencia(true); };
 }
+// Guía propia para quien usa Atril con el lector de pantalla (modo accesible). Escrita para oírla: sin «arriba a la derecha» ni cosas que haya que ver.
+var GUIA_ACC = [
+  { t: 'Acc: Bienvenido', p: [
+    'Esta guía es para usar Atril con el lector de pantalla del móvil: <b>VoiceOver</b> en iPhone y iPad, o <b>TalkBack</b> en Android. Cada apartado se abre con un doble toque.',
+    'Atril es la aplicación de la banda: la agenda de ensayos y actuaciones, contestar si vas, los mensajes del director y de la junta, y tus partituras, también en Braille.',
+    'Tienes el <b>modo accesible</b> activado: Atril te lee un resumen al abrirla, cada pantalla tiene un botón <b>Leer</b>, y puedes manejarla hablando con el botón <b>Dime</b>.',
+    'Si algo no se entiende o no funciona con el lector, díselo al director: lo arreglamos.'] },
+  { t: 'Acc: Instalar Atril', p: [
+    'Atril no está en la tienda de aplicaciones: se instala desde el enlace que te manda el director por WhatsApp.',
+    '<b>Android</b><br>1. Abre el enlace con <b>Chrome</b>. Si se abre dentro de WhatsApp, busca el botón «Más opciones» y elige «Abrir en Chrome».<br>2. En Chrome, botón «Más opciones» y luego <b>Instalar aplicación</b> (o «Añadir a pantalla de inicio»), y confirma.<br>3. Desde entonces, abre Atril desde su icono, con las demás aplicaciones.',
+    '<b>iPhone</b><br>1. Abre el enlace con <b>Safari</b>.<br>2. Busca el botón <b>Compartir</b>, en la barra inferior de Safari.<br>3. Desliza hasta <b>Añadir a pantalla de inicio</b>, doble toque, y luego <b>Añadir</b>.<br>4. Cierra Safari y abre Atril desde su icono. En iPhone es importante: si la usas desde Safari, no te llegan los avisos.',
+    'La primera vez te pide tu <b>código de 4 cifras</b>: son cuatro casillas seguidas; escribe las cifras y entra sola. El código te lo da el director. Solo se pide una vez.'] },
+  { t: 'Acc: Cómo está organizada', p: [
+    'Arriba, en cada pantalla, hay tres botones: <b>Dime</b> (manejarla hablando), <b>Leer</b> (te lee la pantalla en voz alta) y <b>Mi perfil</b>. Después viene el título de la pantalla.',
+    'Abajo del todo hay cuatro pestañas: <b>Inicio</b>, <b>Agenda</b>, <b>Partituras</b> y <b>Banda</b>. La de Agenda dice cuántas cosas te faltan por contestar.',
+    'Al abrir Atril, en Inicio, lo primero es un <b>resumen</b>: si tienes avisos urgentes o mensajes nuevos, y lo próximo que tiene la banda, con día, hora, lugar, citación y si ya has contestado. Tiene un botón <b>Escuchar</b>.',
+    'Además hay un <b>botón redondo de Dime</b> que está siempre, también con una partitura abierta.',
+    'Cuando cambias de pantalla, el lector empieza por su título. Cuando se abre una ventana (por ejemplo, para elegir algo), empieza por su título; para cerrarla, el botón Volver o el gesto de atrás del móvil.'] },
+  { t: 'Acc: Gestos del lector', p: [
+    '<b>iPhone (VoiceOver)</b><br>1. Desliza un dedo a la derecha o a la izquierda: pasas al botón o texto siguiente o anterior.<br>2. Doble toque: pulsas lo que se acaba de leer.<br>3. Desliza dos dedos hacia arriba: lee la pantalla entera desde arriba.<br>4. Gira dos dedos como una rueda (rotor) y elige «Encabezados»: saltas de apartado en apartado deslizando arriba o abajo.<br>5. Para activar o quitar VoiceOver rápido: pulsa 3 veces el botón lateral (si lo tienes configurado en Accesibilidad → Función rápida).',
+    '<b>Android (TalkBack)</b><br>1. Desliza un dedo a la derecha o a la izquierda: siguiente o anterior.<br>2. Doble toque: pulsas lo que se acaba de leer.<br>3. Para leer toda la pantalla, usa el menú de TalkBack (según el móvil, deslizar abajo y a la derecha, o tocar con tres dedos) y elige «Leer desde arriba».<br>4. Para activar o quitar TalkBack: mantén pulsadas las dos teclas de volumen 3 segundos.',
+    'En Atril también puedes usar el botón <b>Leer</b> de cada pantalla: la lee entera con la voz del móvil. Vuelve a pulsarlo para que se calle.'] },
+  { t: 'Acc: Dime: manejar Atril hablando', p: [
+    'Pulsa <b>Dime</b>, espera el <b>pitido</b> y habla con normalidad. Atril te contesta en voz alta. Necesita internet.',
+    '<b>Agenda</b>: «¿Qué actuaciones hay?», «¿Qué es lo próximo?». Te dice cada una, con el día y la hora, y si vas, no vas o no has contestado.',
+    '<b>Contestar si vas</b>: «Apúntame al concierto de Navidad», «Voy a la cabalgata», «Apúntame al ensayo del lunes», «No puedo ir al ensayo general». Si hay varias que encajan, te pregunta cuál. Si te apunta mal, díselo otra vez y lo cambia.',
+    '<b>Partituras</b>: «Ábreme la partitura de Amparito Roca», o solo «Abre Amparito Roca». Con la obra abierta: «Escuchar», «Pon el metrónomo».',
+    '<b>Más</b>: «Léeme los mensajes», «Léeme las noticias», «Afinador», «Mi asistencia», «Lee la pantalla», «Vuelve», «Para» (calla y para el audio), «¿Qué puedo decir?».',
+    'Si el móvil no deja escuchar directamente (pasa en algunos iPhone), sale un cuadro para escribir: pulsa el micrófono del teclado, dicta y pulsa <b>Hecho</b>. Hace lo mismo.'] },
+  { t: 'Acc: Agenda y contestar si vas', p: [
+    'En la pestaña <b>Agenda</b> están los ensayos y actuaciones en orden. Cada uno se lee como una frase: «Concierto de Navidad. Miércoles 23 de diciembre, a las 19:00, en el auditorio. Citación a las 18:30. Uniforme: de gala. Todavía no has contestado si vas.»',
+    'Debajo de cada uno están los botones <b>Sí, voy</b> y <b>No puedo</b>. El lector te dice cuál está marcado. Si te equivocas, pulsa el otro y se cambia.',
+    'Con doble toque sobre la frase se abre el detalle, con las obras que se tocan en orden.',
+    'Si una actuación es «solo para algunos músicos» y no estás citado, te lo dice: no tienes que contestar y no te cuenta como falta.',
+    'También puedes hacerlo con <b>Dime</b>: «Apúntame al ensayo del jueves».'] },
+  { t: 'Acc: Mensajes y avisos', p: [
+    'Los <b>avisos</b> (notificaciones) te llegan al móvil aunque Atril esté cerrada, y el lector los lee. Para recibirlos: Mi perfil → <b>Activar avisos</b> → permitir. Hay un botón «Probar» para comprobarlo.',
+    'Los <b>mensajes</b> del director y de la junta, y los <b>avisos urgentes</b> (un cambio de hora, por ejemplo), están en Inicio y en la pestaña Banda. Cada mensaje tiene un botón <b>Escuchar</b>.',
+    'Con <b>Dime</b>: «Léeme los mensajes» te lee los avisos urgentes y los últimos mensajes.'] },
+  { t: 'Acc: Tus partituras en Braille', p: [
+    'Puedes guardar en cada obra tu partitura en Braille (archivo <b>.brf</b>; también vale .brl o .txt). Solo la ves tú.',
+    '<b>Subirla</b><br>1. Abre la obra (pestaña Partituras, o con Dime: «Abre…»).<br>2. Botón <b>Papel</b> y luego <b>Añadir mi propia partitura</b>.<br>3. Elige el archivo Braille (del móvil, del correo o de la nube).<br>4. Escribe qué papel es (por ejemplo, «Trompeta 1ª») y pulsa <b>Subir y tocar con esta</b>.',
+    'Al abrir esa obra te sale tu partitura en Braille, <b>línea a línea</b>: cada línea es un elemento, así que deslizas para pasar a la siguiente. Funciona sin internet.',
+    'Léela con tu <b>línea Braille</b> conectada al móvil: cada línea sale en relieve. Botones de la partitura: «Ver como texto (BRF)» o «Ver como puntos Braille» (prueba cuál lee mejor tu línea) y <b>Descargar el archivo</b>, para abrirlo en otra aplicación o imprimirlo en Braille.',
+    'Para borrarla: abre la obra, botón Papel, y <b>Quitar esta partitura mía</b>. El papel de la banda sigue ahí.'] },
+  { t: 'Acc: Escuchar y audios para ti', p: [
+    'Con una obra abierta, el botón <b>Escuchar</b> pone la grabación de la obra. Si hay varias, te deja elegir.',
+    '<b>Audios para ti</b>: el director puede dejarte en una obra una grabación solo para ti, por ejemplo él tocando tu papel. Te llega un aviso («Un audio para ti»), al abrir la obra Atril te lo dice, y en Escuchar sale el primero, con «Solo para ti».',
+    'En el reproductor puedes <b>bajar la velocidad</b> (sin que cambie el tono), <b>retroceder 5 segundos</b> y <b>repetir un trozo</b> (marcas el principio y el final). Los audios funcionan sin internet una vez escuchados.',
+    'Con <b>Dime</b>: abre la obra y di «Escuchar». «Para» lo detiene.'] },
+  { t: 'Acc: Metrónomo y afinador', p: [
+    '<b>Metrónomo</b>: con la obra abierta, botón <b>Metrónomo</b> (o Dime: «Pon el metrónomo»). Al ponerlo en marcha te dice la figura, el tempo y el compás («negra a 120, compás 4 por 4»). El primer golpe de cada compás suena más fuerte.',
+    'Para cambiar el tempo: botones menos 5, menos 1, más 1 y más 5, o <b>Marcar</b> (tócalo varias veces al ritmo que quieras). Si el director puso tempos por tramos, se leen en orden y puedes empezar desde cualquiera.',
+    '<b>Afinador</b>: pestaña Inicio → Afinador (o Dime: «Afinador»). Elige tu afinación (Do, Si bemol, Mi bemol o Fa), pulsa Empezar y toca una nota larga. Te dice la nota y si vas <b>alto</b> (baja) o <b>bajo</b> (sube), y «Afinado» cuando está bien. En Android, además, el móvil <b>vibra</b> al estar afinado.'] },
+  { t: 'Acc: Línea Braille', p: [
+    'Si usas una línea Braille, se conecta al móvil por <b>Bluetooth</b>.',
+    '<b>iPhone</b>: Ajustes → Accesibilidad → VoiceOver → Braille → elige tu línea. Todo lo que VoiceOver lee en Atril sale también en la línea.',
+    '<b>Android</b>: Ajustes → Accesibilidad → TalkBack → Ajustes → Pantalla Braille (en móviles antiguos, la aplicación BrailleBack).',
+    'Las partituras en Braille de Atril se leen línea a línea, igual que un texto.'] },
+  { t: 'Acc: Mi asistencia y mi perfil', p: [
+    '<b>Mi asistencia</b> (Mi perfil → Mi calendario de asistencia, o Dime: «Mi asistencia»): te dice a cuántos ensayos y actuaciones has ido, y la lista uno a uno con «Fuiste» o «Faltaste». Solo lo ves tú.',
+    'En <b>Mi perfil</b> están tus papeles, los avisos, tu correo y el <b>modo accesible</b> (si un día quieres quitarlo).',
+    'Si cambias de móvil: instala Atril otra vez y entra con tu código. Todo sigue igual, partituras en Braille incluidas.'] },
+  { t: 'Acc: Si algo falla', p: [
+    '<b>Dime no me entiende</b>: comprueba que hay internet, habla después del pitido y di el nombre de la obra o el día. «¿Qué puedo decir?» te recuerda las frases.',
+    '<b>No me llegan los avisos</b>: Mi perfil → Activar avisos. En iPhone, Atril tiene que estar instalada desde Safari en la pantalla de inicio.',
+    '<b>Atril no habla con el botón Leer</b>: sube el volumen multimedia. Con el lector de pantalla activado, también puedes usar sus gestos para leer.',
+    '<b>Cualquier otra cosa</b>: Mi perfil → Enviar una sugerencia (se puede dictar), o díselo al director.'] }
+];
+var GUIA_META = {
+  'Instalar Atril bien (muy importante)': ['📲', 'Android y iPhone, paso a paso', 'Instalar Atril'],
+  'Inicio y «¿Vienes?»': ['🏠', 'Lo próximo y contestar si vas'],
+  'Agenda: actuaciones y ensayos': ['🗓️', 'Fechas, citación y uniforme', 'Agenda'],
+  '✦ Modo concierto': ['✨', 'Todo el repertorio, a pantalla completa', 'Modo concierto'],
+  'Partituras': ['🎼', 'Tus papeles, siempre a mano'],
+  'Leer y pasar página': ['📖', 'De lado, hacia abajo y pantalla completa'],
+  'Recortar el blanco': ['✂️', 'Quitar el blanco y enderezar hojas torcidas', 'Recortar y enderezar'],
+  'Anotar la partitura': ['✏️', 'Bolígrafo, subrayador, texto y lápiz digital'],
+  'Tu papel mal o tu propia partitura': ['🧩', 'Elegir tus hojas o subir tu PDF o Braille'],
+  'Metrónomo': ['⏱️', 'Figura, compás y tempos del director'],
+  'Escuchar, imprimir y afinar': ['🎧', 'Grabación, PDF, correo y afinador'],
+  '📅 Mi asistencia': ['📊', 'Tu calendario de ensayos y actuaciones', 'Mi asistencia'],
+  'Banda: noticias, mensajes y documentos': ['📰', 'Noticias, mensajes y documentos', 'La banda'],
+  'Perfil, avisos y sugerencias': ['🔔', 'Tus papeles, avisos y sugerencias'],
+  'Sin internet': ['📶', 'Tocar sin conexión'],
+  'Acc: Bienvenido': ['👋', 'Qué es Atril y cómo está preparada para ti', 'Bienvenido'],
+  'Acc: Instalar Atril': ['📲', 'Android y iPhone, con el lector', 'Instalar Atril'],
+  'Acc: Cómo está organizada': ['🧭', 'Botones, pestañas y el resumen', 'Cómo está organizada'],
+  'Acc: Gestos del lector': ['👆', 'VoiceOver y TalkBack', 'Gestos del lector de pantalla'],
+  'Acc: Dime: manejar Atril hablando': ['🎙', 'Pregunta, apúntate y abre obras hablando', 'Dime: Atril hablando'],
+  'Acc: Agenda y contestar si vas': ['🗓️', 'Ensayos, actuaciones y «¿Vienes?»', 'Agenda y contestar'],
+  'Acc: Mensajes y avisos': ['📣', 'Avisos, mensajes y noticias', 'Mensajes y avisos'],
+  'Acc: Tus partituras en Braille': ['⠃', 'Subirlas y leerlas línea a línea', 'Partituras en Braille'],
+  'Acc: Escuchar y audios para ti': ['🎺', 'Grabaciones y audios del director', 'Escuchar y audios para ti'],
+  'Acc: Metrónomo y afinador': ['⏱️', 'Con voz y vibración', 'Metrónomo y afinador'],
+  'Acc: Línea Braille': ['⠿', 'Conectarla al móvil', 'Línea Braille'],
+  'Acc: Mi asistencia y mi perfil': ['📊', 'Tu asistencia y tus ajustes', 'Mi asistencia y mi perfil'],
+  'Acc: Si algo falla': ['🛟', 'Soluciones rápidas', 'Si algo falla']
+};
+var GUIA_ICO = { 'noticias': '📰', 'avisos': '📣', 'documentos': '📁', 'unos pocos': '👥', 'en cada obra': '🎯', 'qué puedes': '🎩', 'ensayos': '🗓️', 'quién viene': '✅', 'sugerencias': '💬', 'subir': '⬆️', 'repartir': '🧮', 'corregir': '🛠️', 'músicos': '👤', 'copias': '💾' };
+function guiaSeccion(s, i, pref) {
+  var m = GUIA_META[s.t] || [], t = m[2] || s.t.replace(pref, '').replace(/^[^\wÁÉÍÓÚáéíóú¿«]+\s*/, '');
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  var ic = m[0]; if (!ic) { ic = '📌'; Object.keys(GUIA_ICO).some(function (k) { if (s.t.toLowerCase().indexOf(k) > -1) { ic = GUIA_ICO[k]; return true; } }); }
+  var sub = m[1] || (s.p.length + (s.p.length === 1 ? ' consejo' : ' consejos'));
+  var cuerpo = s.p.map(function (x) {
+    var pz = x.split('<br>');
+    if (pz.length > 1 && /^\d+\. /.test(pz[1])) return '<div class="g-pasos"><h4>' + pz[0] + '</h4><ol>' + pz.slice(1).map(function (l) { return '<li>' + l.replace(/^\d+\. /, '') + '</li>'; }).join('') + '</ol></div>';
+    if (/^⚠/.test(x)) return '<div class="g-ojo">' + x + '</div>';
+    return '<div class="g-tip">' + x + '</div>';
+  }).join('');
+  return '<details class="guia-sec" data-i="' + i + '"><summary><span class="g-ic">' + ic + '</span><span class="g-ti"><b>' + t + '</b><small>' + sub + '</small></span></summary><div class="g-cuerpo">' + cuerpo + '</div></details>';
+}
 function pintarGuia() {
   // Cada uno ve su guía: músico; junta = músico + junta; administrador = músico + administración; director = músico + director (+ administración, porque tiene sus permisos)
-  var l = GUIA.slice(), quien = 'Músico';
-  if (esJunta()) { l = l.concat(GUIA_JUNTA); quien = 'Músico y junta directiva'; }
-  if (esDirector()) { l = l.concat(GUIA_DIR, GUIA_ADMIN); quien = 'Músico y director'; }
-  else if (esAdmin()) { l = l.concat(GUIA_ADMIN); quien = 'Músico y administrador'; }
-  $('vGuia').innerHTML = cab('Guía de uso', 'Tu guía: ' + quien, 'vPerfil') + '<main>' +
-    '<div class="guia-video"><video src="guia-atril.mp4" poster="guia-atril.jpg" controls playsinline preload="none"></video><small>Vídeo guía (4 min) · necesita internet</small></div>' +
-    l.map(function (s, i) { return '<details class="guia-sec"><summary><span class="n">' + (i + 1) + '</span>' + s.t + '</summary><ol>' + s.p.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></details>'; }).join('') +
+  var grupos = [['Primeros pasos', GUIA.slice(0, 3), ''], ['Tocar', GUIA.slice(3, 11), ''], ['Tu día a día', GUIA.slice(11), '']], quien = 'músico';
+  var acc = accesible();
+  if (acc) { grupos.unshift(['Tu guía con lector de pantalla', GUIA_ACC, '']); grupos[1][0] = 'Guía general: primeros pasos'; }
+  if (esJunta()) { grupos.push(['Junta directiva', GUIA_JUNTA, 'Junta: ']); quien = 'músico y junta directiva'; }
+  if (esDirector()) { grupos.push(['Director', GUIA_DIR, 'Director: '], ['Administración', GUIA_ADMIN, 'Administración: ']); quien = 'músico y director'; }
+  else if (esAdmin()) { grupos.push(['Administración', GUIA_ADMIN, 'Administración: ']); quien = 'músico y administrador'; }
+  // la dirección también la ve, para poder ayudar al músico que usa el lector
+  if (!acc && (esDirector() || esAdmin())) grupos.push(['Guía con lector de pantalla', GUIA_ACC, '']);
+  var n = 0, h = cab('Guía de uso', 'Tu guía: ' + quien, 'vPerfil') + '<main>' +
+    '<div class="g-hero"><h3>' + (acc ? 'Tu guía de Atril' : 'Todo lo que puedes hacer con Atril') + '</h3><p>' + (acc ? 'Primero, tu guía para usar Atril con el lector de pantalla. Después, la guía general.' : 'Toca un apartado para abrirlo, o busca lo que necesites.') + '</p>' +
+    '<label class="g-busca">🔍<input id="gBusca" type="search" placeholder="Buscar: metrónomo, recortar, avisos…" autocomplete="off"></label>' +
+    '<div class="g-chips">' + grupos.map(function (g, k) { return '<button data-gir="' + k + '">' + g[0] + '</button>'; }).join('') + '</div></div>' +
+    (acc ? '' : '<div class="guia-video"><video src="guia-atril.mp4?v=2" poster="guia-atril.jpg?v=2" controls playsinline preload="none"></video><small>Vídeo: todo lo que puedes hacer con Atril (4 min) · necesita internet</small></div>') +
+    (esDirector() || esAdmin() ? '<div class="guia-video"><video src="guia-direccion.mp4" poster="guia-direccion.jpg" controls playsinline preload="none"></video><small>Vídeo para el director y los administradores (4 min) · necesita internet</small></div>' : '') +
+    grupos.map(function (g, k) { return '<div class="g-bloque"><div class="g-grupo" id="gGrupo' + k + '">' + g[0] + '</div>' + g[1].map(function (s) { return guiaSeccion(s, n++, g[2]); }).join('') + '</div>'; }).join('') +
+    '<div class="g-nada oculto" id="gNada">No hay nada con esa palabra. Prueba con otra.</div>' +
     '<p class="guia-pie">¿Dudas? Pregunta al director o usa «Enviar una sugerencia» en tu perfil.</p></main>';
+  $('vGuia').innerHTML = h;
+  var v = $('vGuia');
+  v.querySelectorAll('[data-gir]').forEach(function (b) { b.onclick = function () { var e = $('gGrupo' + b.getAttribute('data-gir')); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  var plano = function (t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  $('gBusca').oninput = function () {
+    var q = plano(this.value.trim()), hay = 0;
+    v.querySelectorAll('.g-bloque').forEach(function (bl) {
+      var vis = 0;
+      bl.querySelectorAll('.guia-sec').forEach(function (d) { var ok = !q || plano(d.textContent).indexOf(q) > -1; d.style.display = ok ? '' : 'none'; d.open = !!(q && ok); if (ok) vis++; });
+      bl.style.display = vis ? '' : 'none'; hay += vis;
+    });
+    $('gNada').classList.toggle('oculto', hay > 0);
+    v.querySelectorAll('.guia-video').forEach(function (x) { x.style.display = q ? 'none' : ''; });
+  };
 }
 /* =================== Inicio (portada) =================== */
 var MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -1869,6 +2065,7 @@ function pintarPortada() {
   var futuros = D.programas.filter(function (p) { return p.fecha >= hoy; });
   var h = cabCom(saludo + ', ' + nombre, DIAS[ahora.getDay()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + ahora.getDate() + ' de ' + MESES_L[ahora.getMonth()]) + '<main>';
   var sv = avisosSinVer();
+  if (accesible()) h += resumenAccesible(futuros, sv);
   if (sv.urgentes || sv.mensajes) {
     var partes = [];
     if (sv.urgentes) partes.push(sv.urgentes + ' aviso' + (sv.urgentes > 1 ? 's' : '') + ' urgente' + (sv.urgentes > 1 ? 's' : ''));
@@ -2103,6 +2300,7 @@ function pintarPerfil() {
       '<button class="btn linea ancho" id="pProbarAvisos" style="margin-top:10px">Probar: enviarme un aviso</button><button class="btn linea ancho" id="pQuitarAvisos" style="margin-top:8px">Desactivar en este aparato</button>' :
       (avisosActivos() ? '<p><b>⚠ Este móvil tenía los avisos activados, pero Atril ya no lo tiene apuntado</b> (pasa al reinstalar la app o si Google cambia el código del móvil). Vuelve a activarlos:</p>' :
       '<p>Te avisamos el día del ensayo, si cambia algo y cuando hay obras nuevas, aunque no tengas Atril abierto.</p>') + '<button class="btn negro ancho" id="pActAvisos" style="margin-top:12px">🔔 ' + (avisosActivos() ? 'Volver a activar los avisos' : 'Activar avisos') + '</button>') + '</div>') +
+    '<h2 class="sec">Accesibilidad</h2><div class="tarjeta"><div class="interruptor" id="pAcc"><div>Modo accesible<br><span style="font-size:12.5px;color:var(--gris)">Para usar Atril con el lector de pantalla (VoiceOver, TalkBack) o con poca vista: letra más grande, botón 🔊 Leer, agenda contada en frases y partituras en Braille</span></div><div class="sw ' + (u.accesible ? 'on' : '') + '"></div></div></div>' +
     '<h2 class="sec">Mi asistencia</h2><button class="noticia vacia" data-ir="vAsis" style="text-align:left;border-style:solid;color:var(--texto)"><b>📅 Mi calendario de asistencia</b><br><small style="color:#8a8e93">Las actuaciones y ensayos a los que has ido y a los que has faltado. Solo lo ves tú.</small></button>' +
     '<h2 class="sec">Ayuda</h2><button class="noticia vacia" data-ir="vGuia" style="text-align:left;border-style:solid;color:var(--texto)"><b>📖 Guía de uso</b><br><small style="color:#8a8e93">Todo lo que puedes hacer con Atril, paso a paso, y el vídeo</small></button>' +
     '<h2 class="sec">Sugerencias</h2><div class="tarjeta"><p>¿Algo no funciona o se te ocurre una mejora? Cuéntaselo a la dirección.</p><button class="btn linea ancho" id="bSugerir" style="margin-top:12px">Enviar una sugerencia</button></div>' +
@@ -2111,6 +2309,7 @@ function pintarPerfil() {
     '<p style="text-align:center;margin:18px 0 6px"><a id="bPriv" style="color:var(--gris);font-size:13.5px;text-decoration:underline;cursor:pointer">Privacidad: tus datos en Atril</a></p></main>';
   guardado.claves('pdf').then(function (k) { var e = $('pAlm'); if (e) { var n = (k || []).filter(function (x) { return String(x).indexOf('doc-') !== 0; }).length; e.textContent = n + (n === 1 ? ' partitura' : ' partituras'); } });
   $('pRecibir').onclick = function () { this.querySelector('.sw').classList.toggle('on'); };
+  $('pAcc').onclick = function () { var on = !yo().accesible; this.querySelector('.sw').classList.toggle('on', on); guardarPerfil(misPapeles(), undefined, on); };
   $('bPapeles').onclick = function () { elegirPapeles(false); };
   $('bSugerir').onclick = abrirSugerencia;
   $('bPriv').onclick = function () { avisoPrivacidad(false); };
@@ -2142,15 +2341,16 @@ function pintarPerfil() {
   };
 }
 function telBonito(t) { t = String(t || ''); var m = t.match(/^\+34(\d{3})(\d{3})(\d{3})$/); return m ? m[1] + ' ' + m[2] + ' ' + m[3] : t; }
-function guardarPerfil(papeles, tel) {
+function guardarPerfil(papeles, tel, acc) {
   var correo = $('pCorreo') ? $('pCorreo').value.trim() : yo().correo;
   var recibir = $('pRecibir') ? $('pRecibir').querySelector('.sw').classList.contains('on') : yo().recibirCorreo;
   var datos = { papeles: papeles, correo: correo, recibirCorreo: recibir };
   if (tel !== undefined) datos.telefono = tel;
+  if (acc !== undefined) datos.accesible = !!acc;
   cargando(true, 'Guardando…');
   return api('perfil', datos).then(function (r) {
     D.usuario = r.usuario; return guardado.put('datos', D);
-  }).then(function () { cargando(false); toast('Guardado ✓'); pintarTodo(); descargarMias(); })
+  }).then(function () { cargando(false); toast(acc === undefined ? 'Guardado ✓' : acc ? 'Modo accesible activado ✓' : 'Modo accesible quitado'); pintarTodo(); descargarMias(); })
     .catch(function (e) { cargando(false); toast(e.message === 'Failed to fetch' ? 'Necesitas conexión para guardar' : e.message, 4000); });
 }
 function elegirPapeles(primeraVez) {
@@ -2300,6 +2500,12 @@ function pintarLectura(f) {
   $('afCaja').classList.toggle('ok', ok);
   $('afEstado').textContent = ok ? '✓ Afinado' : (c < 0 ? (c < -20 ? 'Bastante bajo · sube ↑' : 'Un poco bajo · sube ↑') : (c > 20 ? 'Bastante alto · baja ↓' : 'Un poco alto · baja ↓'));
   $('afDatos').textContent = (c > 0 ? '+' : '') + c + ' cents · ' + f.toFixed(1) + ' Hz' + (AF.tr ? ' · suena ' + n.concierto : '');
+  // Para quien no ve la aguja: el lector dice la nota y si va alta o baja (cada 2,5 s o al cambiar), y el móvil vibra al estar afinado
+  var est = n.nota + '. ' + (ok ? 'Afinado' : c < 0 ? (c < -20 ? 'Bastante bajo, sube' : 'Un poco bajo, sube') : (c > 20 ? 'Bastante alto, baja' : 'Un poco alto, baja'));
+  if (est !== AF.dicho && (Date.now() - (AF.dichoT || 0) > 2500 || (ok && AF.dicho && AF.dicho.indexOf('Afinado') < 0))) {
+    AF.dicho = est; AF.dichoT = Date.now(); anunciar(est);
+    if (ok && accesible() && navigator.vibrate) try { navigator.vibrate([80, 60, 80]); } catch (e) {}
+  }
 }
 function tonoReferencia(b) {
   var era = b.classList.contains('on'); pararTono(); if (era) return;
@@ -2336,6 +2542,15 @@ function abrirObra(id, idParte, ctx) {
   pestana('papel');
   pintarSobre();
   mostrarParte();
+  avisoAudioParaTi(obraActual);
+}
+// Si el director le ha dejado un audio solo para él y aún no lo ha oído, se lo dice al abrir la obra
+function avisoAudioParaTi(o) {
+  var nuevos = (o.audios || []).filter(function (a) { return a.para && !localStorage.getItem('atril_aud_' + a.id); });
+  if (!nuevos.length) return;
+  nuevos.forEach(function (a) { localStorage.setItem('atril_aud_' + a.id, '1'); });
+  var t = '🎺 ' + (nuevos[0].por ? nuevos[0].por.split(' ')[0] + ' te ha dejado' : 'Tienes') + ' un audio para ti: «' + nuevos[0].titulo + '». Pulsa 🎧 Escuchar.';
+  setTimeout(function () { toast(t, 6000); anunciar(t); }, 900);
 }
 function mostrarParte() {
   var cont = $('hojas'), mi = ++renderId;
@@ -2350,8 +2565,11 @@ function mostrarParte() {
   $('vOtro').classList.toggle('oculto', !otro); if (otro) $('vOtroTxt').textContent = 'Estás viendo otro papel';
   var avisoCambio = papelCambiado(obraActual, parteActual);
   if (partesMias(obraActual).indexOf(parteActual) > -1) marcarPapelVisto(obraActual, parteActual);
+  $('visor').classList.toggle('braille', !!parteActual.braille);
+  if (parteActual.braille) $('vSub').textContent = parteActual.papeles.join(', ') + ' · Braille';
   bytesParte(parteActual).then(function (bytes) {
     if (mi !== renderId) return;
+    if (parteActual.braille) return verBraille(bytes);
     if (!window.pdfjsLib) throw new Error('visor');
     return pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function (pdf) {
       if (mi !== renderId) return;
@@ -2488,7 +2706,7 @@ function pintarBotonPasar() { var t = hojasAbajo() ? '↕' : '↔'; ['bPasar', '
 function alternarPasar() {
   var pag = diapoActual() * porDiapo, abajo = !hojasAbajo();
   localStorage.setItem('atril_pasar', abajo ? 'abajo' : 'lado'); pintarBotonPasar();
-  toast(abajo ? '↕ Hojas hacia abajo: una debajo de otra, a lo ancho' : '↔ Hojas de lado: se pasan deslizando', 3500);
+  toast(abajo ? '↕ Hojas hacia abajo: cada página en su pantalla, y bajas seguido' : '↔ Hojas de lado: se pasan deslizando', 3500);
   if (docActual) { zoomQuitar(true); maquetar(pag); }
 }
 function contadorPagina(extra) {
@@ -3019,6 +3237,9 @@ function alternarNoche() { var on = $('visor').classList.toggle('noche'); localS
 $('bNoche').onclick = alternarNoche; $('fNoche').onclick = alternarNoche;
 $('bPasar').onclick = alternarPasar; $('fPasar').onclick = function (e) { e.stopPropagation(); alternarPasar(); }; pintarBotonPasar();
 var pantallaCompleta = false;
+// Instalada como app ya no hay barra del navegador: no se pide la pantalla completa del sistema,
+// porque Android pone siempre el aviso «para salir de la pantalla completa…».
+function comoApp() { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch (e) { return false; } }
 function entrarPantallaCompleta() {
   var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
   if (!f || document.fullscreenElement || document.webkitFullscreenElement) return;
@@ -3033,7 +3254,9 @@ document.addEventListener('fullscreenchange', onPantallaCompleta); document.addE
 function ponerPantallaCompleta(aviso) {
   $('visor').classList.add('actuacion'); entrarPantallaCompleta(); pedirPantallaEncendida(); remaquetar();
   localStorage.setItem('atril_completa', '1');     // la próxima partitura se abre ya a pantalla completa
-  if (aviso) toast('Pantalla completa · toca a los lados para pasar página y en el centro para ver los botones', 4500);
+  // la explicación solo las dos primeras veces (luego ya se sabe)
+  var nAv = +(localStorage.getItem('atril_aviso_completa') || 0);
+  if (aviso && nAv < 2) { localStorage.setItem('atril_aviso_completa', nAv + 1); toast('Pantalla completa · toca a los lados para pasar página y en el centro para ver los botones', 4500); }
 }
 $('bActuacion').onclick = function () { salirAnot(true); ponerPantallaCompleta(true); };
 $('fEscribir').onclick = function (e) { e.stopPropagation(); $('visor').classList.remove('controles'); entrarAnot(); };
@@ -3042,10 +3265,16 @@ function pasar(dir) {
   zoomQuitar();
   var h = $('hojas'), i = diapoActual(), total = h.querySelectorAll('.diapo').length;
   if (dir > 0 && i >= total - 1) { var b = $('bSiguiente'); if (b) b.click(); return; }
-  if (h.classList.contains('vertical')) {           // hacia abajo: avanza una pantalla (casi entera, para no perder el hilo)
-    var fin = h.scrollTop + h.clientHeight >= h.scrollHeight - 120;
-    if (dir > 0 && fin) { var b2 = $('bSiguiente'); if (b2) b2.click(); return; }
-    h.scrollBy({ top: dir * h.clientHeight * 0.85, behavior: 'smooth' }); return;
+  if (h.classList.contains('vertical')) {           // hacia abajo: página a página (si una hoja no cabe entera, primero se termina de ver)
+    var ds = h.querySelectorAll('.diapo'), d = ds[i], H = h.clientHeight, y = h.scrollTop;
+    if (dir > 0) {
+      if (d && y + H < d.offsetTop + d.offsetHeight - 12) return h.scrollTo({ top: Math.min(y + H * 0.85, d.offsetTop + d.offsetHeight - H), behavior: 'smooth' });
+      if (i >= ds.length - 1) { var b2 = $('bSiguiente'); if (b2) b2.click(); return; }
+      return h.scrollTo({ top: ds[i + 1].offsetTop, behavior: 'smooth' });
+    }
+    if (d && y > d.offsetTop + 12) return h.scrollTo({ top: Math.max(d.offsetTop, y - H * 0.85), behavior: 'smooth' });
+    if (i > 0) h.scrollTo({ top: ds[i - 1].offsetTop + Math.max(0, ds[i - 1].offsetHeight - H), behavior: 'smooth' });
+    return;
   }
   if (dir < 0 && i <= 0) return;
   h.scrollTo({ left: (i + dir) * h.clientWidth, behavior: 'smooth' });
@@ -3326,6 +3555,7 @@ function pintarMetro() {
 function arrancarMetro() {
   try { M.ctx = M.ctx || new (window.AudioContext || window.webkitAudioContext)(); M.ctx.resume(); } catch (e) { return toast('Este aparato no permite el metrónomo'); }
   M.sonando = true; M.pulso = 0; M.sub = 0; M.prox = M.ctx.currentTime + 0.12;
+  var tr0 = tramoActual(); anunciar('Metrónomo en marcha: ' + (FIG[tr0.figura] || FIG.n).n.toLowerCase() + ' a ' + Math.round(tr0.ppm * (M.pct || 1)) + (tr0.compas ? ', compás ' + tr0.compas.replace('/', ' por ') : '') + (M.tramos.length ? ', ' + (tr0.nombre || 'tramo') + ' desde el compás ' + tr0.desde : '') + '.');
   pedirPantallaEncendida();
   M.timer = setInterval(programarClics, 25);
 }
@@ -3366,7 +3596,7 @@ try { audioEl.preservesPitch = true; audioEl.mozPreservesPitch = true; audioEl.w
 var R = { fuente: null, url: null, A: null, B: null, vel: 1 };
 var VELS = [1, 0.9, 0.75, 0.6, 0.5];
 function fuentes(o) {
-  var f = (o.audios || []).map(function (a) { return { tipo: 'audio', titulo: a.titulo, a: a }; });
+  var f = (o.audios || []).map(function (a) { return { tipo: 'audio', titulo: (a.para ? '🎺 ' : '') + a.titulo, a: a }; });
   return f.concat((o.videos || []).map(function (v) { return { tipo: 'yt', titulo: v.titulo || 'Vídeo', url: v.url, yt: idYoutube(v.url) }; }));
 }
 $('bEscuchar').onclick = function () {
@@ -3375,7 +3605,7 @@ $('bEscuchar').onclick = function () {
   if (f.length === 1) return reproducir(f[0]);
   panel('<h3>Escuchar</h3><p class="s">Suena mientras ves la partitura</p>' + f.map(function (x, i) {
     return '<button class="opcion" data-f="' + i + '"><div class="ic">' + (x.tipo === 'audio' ? '🎧' : '▶') + '</div><div><b>' + esc(x.titulo) + '</b><span>' +
-      (x.tipo === 'audio' ? 'Audio de estudio · funciona sin internet' : 'Vídeo de YouTube · necesita internet') + '</span></div></button>';
+      (x.tipo === 'audio' ? (x.a.para ? 'Solo para ti' + (x.a.por ? ', de ' + esc(x.a.por.split(' ')[0]) : '') + ' · funciona sin internet' : 'Audio de estudio · funciona sin internet') : 'Vídeo de YouTube · necesita internet') + '</span></div></button>';
   }).join(''));
   $('panel').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { cerrarPanel(); reproducir(f[+b.dataset.f]); }; });
 };
@@ -3494,8 +3724,10 @@ function accionPdf(acc, movil) {
 $('bImprimir').onclick = menuImprimir; $('bCompartir').onclick = menuImprimir;
 
 /* =================== Paneles =================== */
-function panel(html, cerrable) { $('panel').innerHTML = '<div class="asa"></div>' + html; $('panel').scrollTop = 0; $('velo').classList.remove('oculto'); $('velo').dataset.fijo = cerrable === false ? '1' : ''; }
-function cerrarPanel() { $('velo').classList.add('oculto'); }
+function panel(html, cerrable) { $('panel').innerHTML = '<div class="asa" aria-hidden="true"></div>' + html; $('panel').scrollTop = 0; $('velo').classList.remove('oculto'); $('velo').dataset.fijo = cerrable === false ? '1' : '';
+  PANEL_FOCO = document.activeElement; setTimeout(function () { var h = $('panel').querySelector('h3,h2,button,input'); if (h && accesible()) { if (/^H/.test(h.tagName)) h.setAttribute('tabindex', '-1'); h.focus(); } }, 80); }
+var PANEL_FOCO = null;
+function cerrarPanel() { $('velo').classList.add('oculto'); if (accesible() && PANEL_FOCO && document.contains(PANEL_FOCO)) try { PANEL_FOCO.focus(); } catch (e) {} PANEL_FOCO = null; }
 $('velo').onclick = function (e) { if (e.target === this && !this.dataset.fijo) cerrarPanel(); };
 
 /* Clics generales */
@@ -3614,10 +3846,14 @@ function editarObra(id) {
       '<label class="btn oro ancho" style="margin-top:8px;cursor:pointer">📄 Subir PDF o fotos y repartir por instrumentos<input type="file" accept="application/pdf,image/*" multiple id="fPdf" style="display:none"></label>' +
       '<p style="font-size:13px;color:var(--gris);margin:12px 2px 0">¿Ya vienen separados, un PDF por instrumento?</p><label class="btn linea ancho" style="margin-top:6px;cursor:pointer">📁 Subir varios PDF a la vez<input type="file" accept="application/pdf,image/*" multiple id="fPdfs" style="display:none"></label>' +
       (puedeCarpeta() ? '<label class="btn linea ancho" style="margin-top:6px;cursor:pointer">📂 Subir una carpeta entera<input type="file" webkitdirectory multiple id="fCarpeta" style="display:none"></label>' : '') + '<span style="display:none"></label></div>' +
-      '<h2 class="sec">Audio de estudio <small>' + (o.audios || []).length + '</small></h2><div class="tarjeta">' +
-      ((o.audios || []).map(function (a) { return '<div class="dato"><b>🎧 ' + esc(a.titulo) + '</b><span>' + (Math.round(a.kb / 102.4) / 10) + ' MB <button class="mini" data-borrar-audio="' + a.id + '" style="margin-left:6px">Quitar</button></span></div>'; }).join('') ||
+      '<h2 class="sec">Audio de estudio <small>' + (o.audios || []).filter(function (a) { return !a.para; }).length + '</small></h2><div class="tarjeta">' +
+      ((o.audios || []).filter(function (a) { return !a.para; }).map(function (a) { return '<div class="dato"><b>🎧 ' + esc(a.titulo) + '</b><span>' + (Math.round(a.kb / 102.4) / 10) + ' MB <button class="mini" data-borrar-audio="' + a.id + '" style="margin-left:6px">Quitar</button></span></div>'; }).join('') ||
         '<p>Un MP3 para que los músicos ensayen en casa: pueden bajarle la velocidad y repetir trozos, incluso sin internet. Mejor grabaciones vuestras o el audio que da la editorial.</p>') +
       '<label class="btn linea ancho" style="margin-top:12px;cursor:pointer">🎧 Subir audio (MP3)<input type="file" accept="audio/*" id="fAudio" style="display:none"></label></div>' +
+      '<h2 class="sec">Audio para un músico <small>' + (o.audios || []).filter(function (a) { return a.para; }).length + '</small></h2><div class="tarjeta">' +
+      ((o.audios || []).filter(function (a) { return a.para; }).map(function (a) { return '<div class="dato"><b>🎺 ' + esc(a.titulo) + '<br><span style="font-weight:400;font-size:12.5px;color:var(--gris)">Solo para ' + esc(a.paraNombre || '—') + (a.por ? ' · de ' + esc(a.por.split(' ')[0]) : '') + '</span></b><span>' + (Math.round(a.kb / 102.4) / 10) + ' MB <button class="mini" data-borrar-audio="' + a.id + '" style="margin-left:6px">Quitar</button></span></div>'; }).join('') ||
+        '<p>Una grabación que solo ve un músico: por ejemplo, el profesor tocando su papel. Le llega un aviso y le sale lo primero en 🎧 Escuchar.</p>') +
+      '<button class="btn linea ancho" id="bAudioPara" style="margin-top:12px">🎺 Grabar o subir un audio para un músico</button></div>' +
       '<div class="tarjeta"><button class="btn ' + (o.publicada ? 'linea' : 'negro') + ' ancho" id="bPublicar">' + (o.publicada ? 'Retirar (dejar en borrador)' : 'Publicar para toda la banda') + '</button>' +
       '<p style="font-size:13px;color:var(--gris);margin-top:8px">' + (o.publicada ? 'Los músicos ya la ven.' : 'Mientras sea borrador, los músicos no la ven.') + '</p>' +
       '<button class="btn rojo ancho" id="bBorrarObra" style="margin-top:6px">Borrar obra</button></div>' : '<p style="font-size:13.5px;color:var(--gris);margin:4px">Guarda los datos y después podrás subir la partitura.</p>');
@@ -3691,6 +3927,7 @@ function editarObra(id) {
     };
     lector.readAsArrayBuffer(f); });
   };
+  $('bAudioPara').onclick = function () { audioParaMusico(o); };
   $('dirCont').querySelectorAll('[data-borrar-audio]').forEach(function (b) {
     b.onclick = function () { preguntar('¿Quitar este audio?', '', 'Sí, quitar', true).then(function (ok) { if (!ok) return; cargando(true); api('borrarAudio', { id: b.dataset.borrarAudio }).then(cargarAdmin).then(function () { cargando(false); editarObra(id); sincronizar(false); }).catch(function (e) { cargando(false); toast(e.message); }); });  };
   });
@@ -5290,14 +5527,14 @@ function dirAvisos() {
 /* ---- Músicos ---- */
 function dirMusicos(q) {
   if (q === undefined) {
-    $('dirCont').innerHTML = '<input class="buscar" id="fMus" placeholder="Buscar músico…"><p style="font-size:13px;color:var(--gris);margin:10px 4px">Con ♪ eliges qué <b>papeles</b> recibe cada uno (por ejemplo, un saxo que aprende y toca el de trompa). Con ★ pones el <b>cargo</b> (director, presidencia, vocales…) y los <b>permisos</b>: Administrador (todo) o Junta directiva (avisos y noticias). Las altas y bajas, en la pestaña «Usuarios» de la hoja «Atril - Datos».</p><div class="lista" id="listaMus"></div>';
+    $('dirCont').innerHTML = '<input class="buscar" id="fMus" placeholder="Buscar músico…"><p style="font-size:13px;color:var(--gris);margin:10px 4px">Con ♪ eliges qué <b>papeles</b> recibe cada uno (por ejemplo, un saxo que aprende y toca el de trompa). Con ★ pones el <b>cargo</b> (director, presidencia, vocales…), los <b>permisos</b>: Administrador (todo) o Junta directiva (avisos y noticias) y el <b>modo accesible</b> (músicos ciegos o con poca vista). Las altas y bajas, en la pestaña «Usuarios» de la hoja «Atril - Datos».</p><div class="lista" id="listaMus"></div>';
     $('fMus').oninput = function () { dirMusicos(this.value); };
     q = '';
   }
   var n = norm(q);
   var l = A.usuarios.filter(function (u) { return u.activo && (!n || norm(u.nombre + ' ' + u.instrumento).indexOf(n) > -1); }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
   $('listaMus').innerHTML = l.map(function (u) {
-    return '<div class="fila-musico"><div style="min-width:0"><b style="font-size:14.5px">' + esc(u.nombre) + '</b>' + (u.cargo ? ' <span class="pillita ok">' + esc(u.cargo) + '</span>' : '') + (u.rol === 'Administrador' ? ' <span class="pillita oro">Administrador</span>' : u.rol === 'Junta directiva' && !u.cargo ? ' <span class="pillita ok">Junta</span>' : '') +
+    return '<div class="fila-musico"><div style="min-width:0"><b style="font-size:14.5px">' + esc(u.nombre) + '</b>' + (u.cargo ? ' <span class="pillita ok">' + esc(u.cargo) + '</span>' : '') + (u.rol === 'Administrador' ? ' <span class="pillita oro">Administrador</span>' : u.rol === 'Junta directiva' && !u.cargo ? ' <span class="pillita ok">Junta</span>' : '') + (u.accesible ? ' <span class="pillita ok">🔊 Modo accesible</span>' : '') +
       '<div style="font-size:12.5px;color:var(--gris)">' + esc(u.papeles.join(', ') || u.instrumento || '—') + '</div></div><div class="acc"><span class="cod">' + esc(u.codigo) + '</span>' +
       '<button class="mini" data-wa="' + u.id + '">' + (u.telefono ? '💬 ' : '') + 'WhatsApp</button><button class="mini" data-pap="' + u.id + '" aria-label="Papeles">♪</button><button class="mini" data-rol="' + u.id + '" aria-label="Cargo">★</button><button class="mini" data-nc="' + u.id + '">↻</button></div></div>';
   }).join('') || '<div class="vacio" style="border:0">Sin resultados</div>';
@@ -5337,7 +5574,14 @@ function dirMusicos(q) {
       '<p style="font-size:12.5px;color:var(--gris);margin:8px 2px 0">Al nombrar a alguien de la junta, ya puede mandar avisos y noticias. Si el cargo lo tenía otra persona, se le quita.</p></div>' +
       '<div class="campo"><label>Permisos en Atril</label>' + R.map(function (r) {
       return '<button class="opcion' + (u.rol === r[0] ? ' on' : '') + '" data-r="' + r[0] + '"><div class="ic">' + (u.rol === r[0] ? '✓' : { 'Músico': '♪', 'Junta directiva': '✉', 'Administrador': '★' }[r[0]]) + '</div><div><b>' + r[0] + '</b><span>' + r[1] + '</span></div></button>';
-    }).join('') + '</div>');
+    }).join('') + '</div>' +
+      '<div class="campo"><label>Accesibilidad</label><div class="interruptor" id="pAccAdm"><div>Modo accesible<br><span style="font-size:12.5px;color:var(--gris)">Para un músico ciego o con poca vista: Atril preparado para el lector de pantalla, letra grande, 🔊 Leer y partituras en Braille. Le sale en todos sus aparatos.</span></div><div class="sw ' + (u.accesible ? 'on' : '') + '"></div></div></div>');
+    $('pAccAdm').onclick = function () {
+      var on = !u.accesible; cerrarPanel(); cargando(true);
+      api('modoAccesible', { id: u.id, accesible: on }).then(function (r) { u.accesible = r.accesible; cargando(false); dirMusicos($('fMus').value);
+        toast(u.nombre.split(' ')[0] + ': modo accesible ' + (on ? 'activado ✓ (le sale la próxima vez que abra Atril)' : 'quitado'), 5000); })
+        .catch(function (e) { cargando(false); toast(e.message, 4500); });
+    };
     $('pCargo').onclick = function (e) {
       var c = e.target.closest('[data-cg]'); if (!c || c.dataset.cg === (u.cargo || '')) return;
       cerrarPanel(); cargando(true);
@@ -5388,6 +5632,306 @@ function dirMusicos(q) {
   });
 })();
 arrancar();
+
+/* =================== Accesibilidad: lector de pantalla, modo accesible y Braille =================== */
+// Modo accesible: lo pone la dirección en la ficha del músico (★) o él en su perfil. Va en su usuario: le sale en todos sus aparatos.
+function accesible() { return !!(D && yo() && yo().accesible); }
+function aplicarAccesible() {
+  document.documentElement.classList.toggle('acc', accesible());
+  // Botón flotante «Dime» (también dentro de la partitura)
+  var b = $('bDime');
+  if (accesible() && !b) { b = document.createElement('button'); b.id = 'bDime'; b.className = 'dime-b'; b.setAttribute('data-dime', ''); b.setAttribute('aria-label', 'Dime: manejar Atril hablando'); b.textContent = '🎙'; document.body.appendChild(b); }
+  if (!accesible() && b) b.remove();
+}
+var VOZ = window.speechSynthesis || null;
+function textoHablado(t) {
+  t = String(t || '').replace(/♭/g, ' bemol').replace(/♯/g, ' sostenido').replace(/(\d)\/(\d)/g, '$1 por $2');
+  try { t = t.replace(/\p{Extended_Pictographic}|️/gu, ' '); } catch (e) {}
+  return t.replace(/[✓✗✕›‹·•⏰↔↕◐⛶⎙⤓✎✂♪♫★▾▴■▶]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function hablar(t) {
+  if (!VOZ || !t) return false;
+  try {
+    VOZ.cancel();
+    var u = new SpeechSynthesisUtterance(textoHablado(t)), vs = VOZ.getVoices();
+    u.lang = 'es-ES'; u.voice = vs.filter(function (x) { return /^es[-_]ES/i.test(x.lang); })[0] || vs.filter(function (x) { return /^es/i.test(x.lang); })[0] || null;
+    VOZ.speak(u); return true;
+  } catch (e) { return false; }
+}
+function callar() { try { if (VOZ && VOZ.speaking) VOZ.cancel(); } catch (e) {} }
+// El lector de pantalla dice lo que pasa (respuesta guardada, metrónomo, afinador…)
+function anunciar(t) {
+  var e = $('lectorVoz'); if (!e) return;
+  e.textContent = ''; setTimeout(function () { e.textContent = textoHablado(t); }, 60);
+}
+function frasePrograma(p) {
+  var d = fecha(p.fecha);
+  var s = (norm(p.titulo).indexOf(norm(p.tipo)) === 0 ? '' : p.tipo + ': ') + p.titulo + '. ' + DIAS[d.getDay()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + d.getDate() + ' de ' + MESES_L[d.getMonth()] + (p.hora ? ', a las ' + p.hora : '') + (p.lugar ? ', en ' + p.lugar : '') + '.';
+  if (p.citacion) s += ' Citación a las ' + p.citacion + (p.lugarCitacion ? ', en ' + p.lugarCitacion : '') + '.';
+  if ((p.uniforme || []).length) s += ' Uniforme: ' + textoUniforme(p.uniforme).toLowerCase() + '.';
+  (p.urgentes || (p.urgente ? [p.urgente] : [])).forEach(function (a) { if (a && a.texto) s += ' Aviso urgente: ' + a.texto.trim().replace(/[.!]+$/, '') + '.'; });
+  if (p.nCitados) s += p.citado === false ? ' Solo para algunos músicos: tú no estás citado.' : ' Solo para algunos músicos: estás citado.';
+  if (pideVienes(p) && p.fecha >= hoyIso()) s += p.miRespuesta ? (p.miRespuesta.respuesta === 'Sí' ? ' Has contestado que vas.' : ' Has contestado que no puedes ir.') : ' Todavía no has contestado si vas.';
+  if ((p.obras || []).length) s += ' ' + p.obras.length + (p.obras.length === 1 ? ' obra.' : ' obras.');
+  return s;
+}
+function resumenAccesible(futuros, sv) {
+  var t = [];
+  if (sv.urgentes) t.push('Tienes ' + sv.urgentes + (sv.urgentes === 1 ? ' aviso urgente' : ' avisos urgentes') + ' en la agenda.');
+  if (sv.mensajes) t.push('Tienes ' + sv.mensajes + (sv.mensajes === 1 ? ' mensaje nuevo' : ' mensajes nuevos') + ' en Banda.');
+  t.push(futuros.length ? 'Lo próximo. ' + frasePrograma(futuros[0]) : 'No hay ensayos ni actuaciones a la vista.');
+  var falta = futuros.filter(function (p) { return pideVienes(p) && !p.miRespuesta; }).length;
+  if (falta > 1) t.push('Te faltan ' + falta + ' por contestar.');
+  var txt = t.join(' ');
+  return '<div class="acc-res" id="accRes">' + esc(txt) + '<br><button class="leer-b" data-leer-txt="' + esc(txt) + '">🔊 Escuchar</button></div>';
+}
+// Botones solo con icono: que el lector diga lo que hacen
+var ICONOS = { '‹': 'Volver', '✕': 'Cerrar', '×': 'Cerrar', '✎': 'Anotar', '⛶': 'Pantalla completa', '↔': 'Pasar las hojas de lado', '↕': 'Pasar las hojas hacia abajo', '◐': 'Papel cálido', '＋': 'Ampliar', '−': 'Reducir', '⤓': 'Descargar',
+  '🗑': 'Borrar', '▶': 'Reproducir', '⏸': 'Pausa', '■': 'Parar', '▾': 'Plegar', '▴': 'Desplegar', '↻': 'Actualizar', '⋯': 'Más opciones', '⟲': 'Girar a la izquierda', '⟳': 'Girar a la derecha', '↶': 'Deshacer', '⏱': 'Metrónomo', '♪': 'Papeles', '★': 'Cargo y permisos' };
+var LETRAS = /[A-Za-zÁÉÍÓÚÜáéíóúüÑñ0-9]{2,}/;
+function etiquetar() {
+  document.querySelectorAll('img:not([alt])').forEach(function (i) { i.setAttribute('alt', ''); });
+  document.querySelectorAll('button, [role=button]').forEach(function (b) {
+    if (b.dataset.vienes) {
+      var p = D && D.programas.find(function (x) { return x.id === b.dataset.vienes; });
+      b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+      if (p) b.setAttribute('aria-label', (b.dataset.r === 'Sí' ? 'Sí, voy' : 'No puedo ir') + ' a ' + p.titulo);
+      return;
+    }
+    if (b.hasAttribute('aria-label') && !b.dataset.auto) return;
+    var t = (b.textContent || '').trim();
+    if (LETRAS.test(t)) {      // con texto: los iconos de dentro no se leen
+      b.querySelectorAll('span,i').forEach(function (x) { if (!x.children.length && x.textContent.trim() && !LETRAS.test(x.textContent)) x.setAttribute('aria-hidden', 'true'); });
+      return;
+    }
+    var l = b.getAttribute('title') || ICONOS[t] || ICONOS[t.charAt(0)];
+    if (l) { b.setAttribute('aria-label', l); b.dataset.auto = '1'; }
+  });
+  // Lo que se toca pero no es un botón (tarjetas, enlaces sin dirección, interruptores)
+  document.querySelectorAll('[data-prog]:not(button),[data-obra]:not(button),[data-ir]:not(button),[data-destino]:not(button),a[data-vcom],a:not([href]),.interruptor,.guia-sec summary').forEach(function (e) {
+    if (e.tagName === 'SUMMARY') return;
+    if (!e.hasAttribute('tabindex')) e.setAttribute('tabindex', '0');
+    if (e.classList.contains('interruptor')) {
+      var sw = e.querySelector('.sw'); e.setAttribute('role', 'switch'); e.setAttribute('aria-checked', sw && sw.classList.contains('on') ? 'true' : 'false');
+      if (sw) sw.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    e.setAttribute('role', 'button');
+    if (e.dataset.prog && D) { var p = D.programas.find(function (x) { return x.id === e.dataset.prog; }); if (p) e.setAttribute('aria-label', frasePrograma(p) + ' Toca para ver los detalles.'); }
+    e.querySelectorAll('.fp-fl,.fechab').forEach(function (x) { x.setAttribute('aria-hidden', 'true'); });
+  });
+  // Mensajes y noticias: botón para escucharlos (modo accesible)
+  if (accesible()) document.querySelectorAll('.noticia .n-tx').forEach(function (x) {
+    var n = x.closest('.noticia'); if (!n || n.querySelector('.leer-b')) return;
+    var b = document.createElement('button'); b.className = 'leer-b'; b.textContent = '🔊 Escuchar'; b.setAttribute('data-leer-el', '1'); n.appendChild(b);
+  });
+}
+var ETQ = null;
+function vigilarAccesibilidad() {
+  var t = $('toast'); t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+  $('cargando').setAttribute('role', 'status'); $('cargando').setAttribute('aria-live', 'polite');
+  var pn = $('panel'); pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-modal', 'true');
+  $('nav').setAttribute('aria-label', 'Secciones');
+  var v = document.createElement('div'); v.id = 'lectorVoz'; v.className = 'sr'; v.setAttribute('aria-live', 'polite'); v.setAttribute('role', 'status'); document.body.appendChild(v);
+  new MutationObserver(function () { clearTimeout(ETQ); ETQ = setTimeout(etiquetar, 120); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  // Las tarjetas que no son botones también se abren con Intro o espacio
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if ((e.key === 'Enter' || e.key === ' ') && el && /^(button|switch)$/.test(el.getAttribute('role') || '') && !/^(BUTTON|A|INPUT|TEXTAREA|SELECT|SUMMARY)$/.test(el.tagName)) { e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-dime]')) { e.stopPropagation(); dime(); return; }
+    var b = e.target.closest && e.target.closest('[data-leer],[data-leer-txt],[data-leer-el]'); if (!b) return;
+    e.stopPropagation();
+    if (VOZ && VOZ.speaking) { callar(); return; }
+    var t = b.dataset.leerTxt;
+    if (b.hasAttribute('data-leer-el')) { var n = b.closest('.noticia'); t = n ? n.innerText.replace('🔊 Escuchar', '') : ''; }
+    if (b.hasAttribute('data-leer')) { var sec = b.closest('section') || document.body, m = sec.querySelector('main'); t = (sec.querySelector('h1') ? sec.querySelector('h1').innerText + '. ' : '') + (m ? m.innerText : ''); }
+    if (!hablar(t)) toast('Este aparato no puede leer en voz alta. Usa el lector de pantalla del móvil.', 4500);
+  }, true);
+  if (VOZ && VOZ.getVoices) { VOZ.getVoices(); try { VOZ.onvoiceschanged = function () {}; } catch (e) {} }
+}
+/* ---- Partituras en Braille (.brf): se ven como puntos Braille, línea a línea. Con una línea Braille conectada al móvil, el lector las muestra en relieve. ---- */
+var BRF = ' A1B\'K2L@CIF/MSP"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=';
+function aPuntos(texto) {
+  return texto.split('').map(function (c) {
+    var i = BRF.indexOf(c.toUpperCase());
+    return i > -1 ? String.fromCharCode(0x2800 + i) : c;
+  }).join('');
+}
+function verBraille(bytes) {
+  var txt; try { txt = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { txt = new TextDecoder('latin1').decode(bytes); }
+  txt = txt.replace(/\r\n?/g, '\n').replace(/\f/g, '\n\n');
+  var yaPuntos = /[⠀-⣿]/.test(txt), modo = localStorage.getItem('atril_braille_modo') || 'puntos';
+  var lineas = txt.split('\n');
+  var cont = $('hojas'); $('contador').textContent = '';
+  function pintar() {
+    var conv = function (l) { return modo === 'puntos' && !yaPuntos ? aPuntos(l) : l; };
+    cont.innerHTML = '<div class="braille-v" role="document" aria-label="Partitura en Braille">' +
+      '<p class="bt">Partitura en Braille · ' + lineas.length + (lineas.length === 1 ? ' línea' : ' líneas') + '</p>' +
+      '<div class="bop">' + (yaPuntos ? '' : '<button class="btn linea" id="brModo">' + (modo === 'puntos' ? 'Ver como texto (BRF)' : 'Ver como puntos Braille') + '</button>') +
+      '<button class="btn linea" id="brBajar">⤓ Descargar el archivo</button></div>' +
+      lineas.map(function (l, i) { return '<p class="bl" tabindex="0" aria-label="Línea ' + (i + 1) + '">' + (esc(conv(l)) || '&nbsp;') + '</p>'; }).join('') + '</div>';
+    if ($('brModo')) $('brModo').onclick = function () { modo = modo === 'puntos' ? 'texto' : 'puntos'; localStorage.setItem('atril_braille_modo', modo); pintar(); };
+    $('brBajar').onclick = function () {
+      var a = document.createElement('a'), n = (obraActual ? obraActual.titulo : 'Partitura') + ' - ' + parteActual.papeles.join(', ');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'text/plain' })); a.download = n.replace(/[\\/:*?"<>|]/g, '') + '.brf'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    };
+  }
+  pintar();
+  anunciar('Partitura en Braille abierta: ' + lineas.length + ' líneas.');
+}
+
+/* =================== Audio para un solo músico (p. ej., el profesor tocando su papel) =================== */
+function audioParaMusico(o) {
+  var mus = (A.usuarios || []).filter(function (u) { return u.activo; }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  panel('<h3>Audio para un músico</h3><p class="s">Solo lo verá él, en esta obra. Le llega un aviso.</p>' +
+    '<div class="campo"><label>¿Para quién?</label><select id="apQuien" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--linea);font-size:16px"><option value="">Elige el músico…</option>' +
+    mus.map(function (u) { return '<option value="' + u.id + '">' + esc(u.nombre) + (u.papeles && u.papeles.length ? ' · ' + esc(u.papeles[0]) : '') + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo"><label>Nombre</label><input id="apTit" value="Mi papel tocado por el profesor" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--linea);font-size:16px"></div>' +
+    '<div id="apGrab" class="tarjeta" style="text-align:center"><button class="btn oro ancho" id="apRec">🎙 Grabar ahora</button><p class="s" style="margin-top:8px">Pon el móvil cerca y toca. Al terminar, pulsa Parar.</p></div>' +
+    '<label class="btn linea ancho" style="cursor:pointer">🎧 O elegir un audio ya grabado<input type="file" accept="audio/*" id="apFich" style="display:none"></label>');
+  var rec = null, trozos = [], t0 = 0, reloj = null, blob = null;
+  function quien() { var v = $('apQuien').value; if (!v) { toast('Elige primero para qué músico es'); $('apQuien').focus(); } return v; }
+  function subir(b, tipo) {
+    var para = quien(); if (!para) return;
+    if (b.size > 25 * 1024 * 1024) return toast('Demasiado grande (máx. 25 MB).', 4500);
+    var tit = $('apTit').value.trim() || 'Audio para ti', nom = (mus.find(function (u) { return u.id === para; }) || {}).nombre || '';
+    cerrarPanel(); cargando(true, 'Subiendo audio…');
+    b.arrayBuffer().then(function (buf) {
+      return api('subirAudio', { obra: o.id, titulo: tit, tipo: tipo || b.type || 'audio/mpeg', base64: bytesAb64(new Uint8Array(buf)), para: para });
+    }).then(cargarAdmin).then(function () { cargando(false); toast('Audio subido ✓ Solo lo ve ' + nom.split(' ')[0] + (o.publicada ? ', y le ha llegado un aviso' : ' (cuando publiques la obra)'), 5000); editarObra(o.id); })
+      .catch(function (e) { cargando(false); toast(e.message === 'Failed to fetch' ? 'Sin conexión' : e.message, 4500); });
+  }
+  $('apFich').onchange = function () { var f = this.files[0]; if (f) subir(f, f.type); };
+  $('apRec').onclick = function () {
+    if (!quien()) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Este móvil no deja grabar desde Atril. Graba con la grabadora del móvil y elige el audio.', 5000);
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+      var tipos = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'], ti = tipos.filter(function (x) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x); })[0];
+      rec = new MediaRecorder(st, ti ? { mimeType: ti, audioBitsPerSecond: 128000 } : undefined); trozos = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) trozos.push(e.data); };
+      rec.onstop = function () {
+        st.getTracks().forEach(function (t) { t.stop(); }); clearInterval(reloj); soltarPantalla();
+        blob = new Blob(trozos, { type: (rec.mimeType || ti || 'audio/webm') });
+        $('apGrab').innerHTML = '<audio controls src="' + URL.createObjectURL(blob) + '" style="width:100%"></audio>' +
+          '<div class="dos" style="margin-top:10px"><button class="btn linea" id="apOtra">Repetir</button><button class="btn oro" id="apSube">Subir</button></div>';
+        $('apOtra').onclick = function () { audioParaMusico(o); };
+        $('apSube').onclick = function () { subir(blob, blob.type.split(';')[0]); };
+      };
+      rec.start(1000); t0 = Date.now(); pedirPantallaEncendida();
+      $('apGrab').innerHTML = '<div style="font-size:34px;font-weight:600;color:#b3261e" id="apT" aria-live="off">● 0:00</div><button class="btn negro ancho" id="apStop" style="margin-top:10px">■ Parar</button>';
+      reloj = setInterval(function () { if ($('apT')) $('apT').textContent = '● ' + mmss((Date.now() - t0) / 1000); }, 500);
+      $('apStop').onclick = function () { if (rec && rec.state !== 'inactive') rec.stop(); };
+    }).catch(function () { toast('Atril necesita permiso para usar el micrófono.', 4500); });
+  };
+}
+
+/* =================== Dime: manejar Atril hablando =================== */
+// «¿Qué actuaciones hay?», «Apúntame al concierto de Navidad», «No puedo ir al ensayo del jueves», «Ábreme la partitura de Amparito Roca»…
+// Usa el reconocimiento de voz del móvil (necesita internet). Si el móvil no lo tiene, sale un cuadro para dictar con el micrófono del teclado.
+var Reco = window.SpeechRecognition || window.webkitSpeechRecognition || null, DIME = null;
+function pitido(f, d) { try { var c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = f || 880; g.gain.value = 0.12; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + (d || 0.12)); setTimeout(function () { c.close(); }, 400); } catch (e) {} }
+function responderVoz(t) { $('dimeOye') && ($('dimeOye').textContent = t); if (!hablar(t)) anunciar(t); }
+function dime() {
+  callar();
+  panel('<div class="dime-p"><h3>🎙 Dime</h3><div class="oye" id="dimeOye" aria-live="polite">' + (Reco ? 'Te escucho…' : 'Escribe o dicta lo que quieres (con el micrófono del teclado).') + '</div>' +
+    (Reco ? '<button class="btn oro ancho" id="dimeOtra">🎙 Hablar otra vez</button>' : '<input id="dimeTxt" placeholder="Por ejemplo: ¿qué actuaciones hay?" style="width:100%;padding:13px;border-radius:12px;border:1px solid var(--linea);font-size:17px"><button class="btn oro ancho" id="dimeOk" style="margin-top:10px">Hecho</button>') +
+    '<p class="ej">Puedes decir: «¿Qué actuaciones hay?» · «Apúntame al concierto de Navidad» · «No puedo ir al ensayo del jueves» · «Ábreme la partitura de…» · «Léeme los mensajes» · «Pon el metrónomo» · «Escuchar» · «Afinador» · «¿Qué puedo decir?»</p></div>');
+  if (!Reco) return cuadroDictar();
+  $('dimeOtra').onclick = escuchar;
+  setTimeout(escuchar, 350);   // deja que el lector de pantalla termine de decir el botón
+}
+// Sin reconocimiento de voz (o el móvil no lo deja): se escribe o se dicta con el micrófono del teclado
+function cuadroDictar(aviso) {
+  var c = $('dimeOtra'); if (c) c.outerHTML = '<input id="dimeTxt" placeholder="Por ejemplo: ¿qué actuaciones hay?" style="width:100%;padding:13px;border-radius:12px;border:1px solid var(--linea);font-size:17px"><button class="btn oro ancho" id="dimeOk" style="margin-top:10px">Hecho</button>';
+  if (aviso) responderVoz(aviso);
+  { var i = $('dimeTxt'); i.focus(); var ok = function () { var t = i.value.trim(); if (t) { cerrarPanel(); interpretar(t); } }; $('dimeOk').onclick = ok; i.onkeydown = function (e) { if (e.key === 'Enter') ok(); }; }
+}
+function escuchar() {
+  try { if (DIME) DIME.abort(); } catch (e) {}
+  var r = new Reco(); DIME = r; r.lang = 'es-ES'; r.interimResults = false; r.maxAlternatives = 3;
+  var oido = false;
+  r.onstart = function () { pitido(880); $('dimeOye') && ($('dimeOye').textContent = 'Te escucho…'); $('bDime') && $('bDime').classList.add('dime-on'); };
+  r.onresult = function (e) { oido = true; var alt = [].slice.call(e.results[0]).map(function (x) { return x.transcript; }); pitido(660, 0.08); $('dimeOye') && ($('dimeOye').textContent = '«' + alt[0] + '»'); setTimeout(function () { interpretar(alt[0], alt); }, 250); };
+  r.onerror = function (e) { $('bDime') && $('bDime').classList.remove('dime-on'); if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') cuadroDictar('Este móvil no me deja escucharte directamente. Dicta con el micrófono del teclado y pulsa Hecho.'); else if (e.error === 'network') responderVoz('Para entenderte hace falta internet.'); else if (e.error !== 'aborted' && !oido) responderVoz('No te he oído. Pulsa «Hablar otra vez».'); };
+  r.onend = function () { $('bDime') && $('bDime').classList.remove('dime-on'); };
+  try { r.start(); } catch (e) { responderVoz('No he podido abrir el micrófono.'); }
+}
+var VACIAS = 'a al el la los las de del en y o que me mi por para un una con lo le se ya hay es esta este esto al a la quiero puedes'.split(' ');
+function palabras(t) { return norm(t).replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && VACIAS.indexOf(w) < 0; }); }
+function parecido(pedido, texto) { var w = palabras(texto); return pedido.reduce(function (n, x) { return n + (w.some(function (y) { return y === x || (x.length > 3 && y.indexOf(x) === 0) || (y.length > 3 && x.indexOf(y) === 0); }) ? 1 : 0); }, 0); }
+function buscarProgramaVoz(t) {
+  var hoy = hoyIso(), fut = D.programas.filter(function (p) { return p.fecha >= hoy; }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+  var pide = fut.filter(pideVienes);
+  if (/proxim|siguiente|primer/.test(norm(t)) && !/concierto|ensayo|procesion|pasacalle/.test(norm(t))) return pide[0] ? [pide[0]] : [];
+  var w = palabras(t).filter(function (x) { return !/^(apunta|apuntame|voy|ire|puedo|no|ir|borrame|quitame|desapunta|confirma|asistir|asisto|ensayo|actuacion)$/.test(x) || /ensayo/.test(x); });
+  var conTexto = function (p) { var d = fecha(p.fecha); return p.titulo + ' ' + p.tipo + ' ' + (p.lugar || '') + ' ' + DIAS[d.getDay()] + ' ' + d.getDate() + ' ' + MESES_L[d.getMonth()]; };
+  var pt = pide.map(function (p) { return { p: p, n: parecido(w, conTexto(p)) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+  if (!pt.length) return [];
+  return pt.filter(function (x) { return x.n === pt[0].n; }).map(function (x) { return x.p; });
+}
+function corto(p) { var d = fecha(p.fecha); return p.titulo + ', ' + DIAS[d.getDay()] + ' ' + d.getDate() + (p.hora ? ' a las ' + p.hora : ''); }
+function interpretar(dicho, alternativas) {
+  var t = norm(dicho);
+  if (!D) return responderVoz('Todavía no se han cargado tus datos.');
+  // ayuda
+  if (/que puedo decir|ayuda|como funciona|que sabes/.test(t)) return responderVoz('Puedes preguntarme qué actuaciones hay; decirme apúntame o no puedo ir, y a cuál; ábreme la partitura de una obra; léeme los mensajes; pon el metrónomo; escuchar; afinador; mi asistencia; o lee la pantalla.');
+  // parar / volver
+  if (/^(para|parar|calla|silencio|basta)\b/.test(t)) { callar(); try { cerrarRepro(); } catch (e) {} if (typeof pararMetro === 'function') pararMetro(); cerrarPanel(); return; }
+  if (/^(vuelve|volver|atras|cierra|cerrar|salir)/.test(t)) { cerrarPanel(); if (!$('visor').classList.contains('oculto')) $('bCerrar').click(); else ir('vHome'); return responderVoz('Vale.'); }
+  // apuntarse / no poder ir
+  var no = /no (puedo|voy|ire|podre)|borrame|quitame|desapunta|no asisto|falto/.test(t), si = !no && /apunta|apuntame|si voy|voy a ir|voy al|voy a la|ire a|confirma|asisto|cuenta conmigo/.test(t);
+  if (no || si) {
+    var ps = buscarProgramaVoz(dicho);
+    if (!ps.length) return responderVoz('No sé a cuál te refieres. Dime el nombre o el día, por ejemplo: apúntame al ensayo del jueves.');
+    if (ps.length > 1) return responderVoz('Hay varios: ' + ps.slice(0, 3).map(corto).join('; ') + '. Dime cuál.');
+    var p = ps[0];
+    if (p.nCitados && p.citado === false) return responderVoz(p.titulo + ' es solo para algunos músicos y tú no estás citado.');
+    responderVienes(p.id, no ? 'No' : 'Sí');
+    return responderVoz((no ? 'Apuntado que no puedes ir a ' : 'Te he apuntado a ') + corto(p) + '. Si me he equivocado, dímelo otra vez.');
+  }
+  // agenda
+  if (/actuacion|ensayo|agenda|concierto|procesion|que hay|que tengo|proxim|cuando/.test(t) && !/partitura|abre/.test(t)) {
+    var hoy = hoyIso(), fut = D.programas.filter(function (p) { return p.fecha >= hoy; }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+    if (!fut.length) return responderVoz('No hay ensayos ni actuaciones a la vista.');
+    ir('vCal');
+    if (/proxim|siguiente|cuando/.test(t)) return responderVoz('Lo próximo. ' + frasePrograma(fut[0]));
+    var falta = fut.filter(function (p) { return pideVienes(p) && !p.miRespuesta; }).length;
+    return responderVoz('Hay ' + fut.length + '. ' + fut.slice(0, 5).map(function (p) { return corto(p) + (pideVienes(p) ? (p.miRespuesta ? (p.miRespuesta.respuesta === 'Sí' ? ', vas' : ', no vas') : ', sin contestar') : ''); }).join('. ') + '.' + (falta ? ' Te faltan ' + falta + ' por contestar.' : ''));
+  }
+  // mensajes, avisos, noticias
+  if (/mensaje|aviso|noticia|novedad/.test(t)) {
+    var ms = (D.mensajes || []).slice(0, 3), us = [];
+    D.programas.forEach(function (p) { if (p.fecha >= hoyIso()) (p.urgentes || (p.urgente ? [p.urgente] : [])).forEach(function (a) { if (a && a.texto) us.push(p.titulo + ': ' + a.texto); }); });
+    if (/noticia/.test(t)) { ir('vNoticias'); var ns = (D.noticias || []).slice(0, 3); return responderVoz(ns.length ? ns.map(function (n) { return n.titulo + '. ' + (n.texto || ''); }).join('. ') : 'No hay noticias.'); }
+    ir('vInicio');
+    return responderVoz((us.length ? 'Avisos urgentes: ' + us.join('. ') + '. ' : '') + (ms.length ? 'Mensajes: ' + ms.map(function (m) { return (m.de ? m.de + ' dice: ' : '') + (m.texto || m.titulo || ''); }).join('. ') : 'No tienes mensajes.'));
+  }
+  // dentro de una obra
+  var enObra = !$('visor').classList.contains('oculto') && obraActual;
+  if (/metronomo/.test(t)) { if (!enObra) return responderVoz('Abre primero una partitura y luego pídeme el metrónomo.'); cerrarPanel(); $('bMetro').click(); return; }
+  if (/^(escucha|escuchar|pon el audio|ponme el audio|audio|grabacion)/.test(t) || /audio del (director|profesor)|pon la grabacion/.test(t)) {
+    if (!enObra) return responderVoz('Abre primero una partitura y luego dime escuchar.');
+    var f = fuentes(obraActual); if (!f.length) return responderVoz('Esta obra no tiene audio.');
+    cerrarPanel(); return reproducir(f[0]);
+  }
+  if (/afinador|afinar/.test(t)) { cerrarPanel(); ir('vAfin'); return; }
+  if (/asistencia|he ido|cuantas veces/.test(t)) { cerrarPanel(); ir('vAsis'); setTimeout(function () { var r = document.querySelector('#vAsis .acc-res,#vAsis .sr'); if (r) hablar(r.textContent); }, 600); return; }
+  if (/^(lee|leeme)( la)? pantalla|que pone/.test(t)) { cerrarPanel(); var bl = document.querySelector('section:not(.oculto) [data-leer]'); if (bl) bl.click(); return; }
+  if (/^(inicio|portada|casa)/.test(t)) { cerrarPanel(); ir('vHome'); return responderVoz('Inicio.'); }
+  if (/perfil/.test(t)) { cerrarPanel(); ir('vPerfil'); return responderVoz('Tu perfil.'); }
+  // abrir una partitura (también: «ábreme Amparito Roca»)
+  var pedido = palabras(dicho).filter(function (x) { return !/^(abre|abreme|abrir|partitura|partituras|obra|pon|ponme|ensena|ensename|busca|buscame|marcha|pasodoble)$/.test(x); });
+  if (pedido.length) {
+    var ob = D.obras.map(function (o) { return { o: o, n: parecido(pedido, o.titulo + ' ' + (o.compositor || '')) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+    if (ob.length && (ob.length === 1 || ob[0].n > ob[1].n)) { cerrarPanel(); abrirObra(ob[0].o.id); return responderVoz('Abriendo ' + ob[0].o.titulo + '.'); }
+    if (ob.length > 1) return responderVoz('Hay varias: ' + ob.slice(0, 3).map(function (x) { return x.o.titulo; }).join('; ') + '. ¿Cuál?');
+  }
+  if (alternativas && alternativas.length > 1 && !interpretar.otra) { interpretar.otra = true; try { return interpretar(alternativas[1]); } finally { interpretar.otra = false; } }
+  responderVoz('No te he entendido. Prueba con: qué actuaciones hay, apúntame a…, o ábreme la partitura de…');
+}
+vigilarAccesibilidad();
 </script>
 </body>
 </html>
