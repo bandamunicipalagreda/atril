@@ -1723,6 +1723,7 @@ var GUIA = [
     'Mis papeles: Cambiar mis papeles (puedes elegir varios).',
     'Móvil (opcional): para que el director o la junta te escriban por WhatsApp. Solo lo ven ellos y lo quitas cuando quieras.',
     '<b>Avisos</b>: pulsa 🔔 Activar avisos y permite las notificaciones, en cada aparato. Con «Probar» compruebas que llegan.',
+    '<b>Qué avisos quiero recibir</b>: debajo eliges con interruptores cuáles te llegan (ensayos y actuaciones, urgentes, mensajes, noticias, partituras nuevas, audios para ti). Lo que apagues lo sigues viendo al entrar en Atril.',
     'Si sale «⚠ Atril ya no tiene apuntado este móvil» (pasa al reinstalar), pulsa <b>Volver a activar los avisos</b>.',
     'Si no te llegan: abre Atril (se vuelve a apuntar sola); si sigue, Desactivar y Activar otra vez. En Samsung: Ajustes → Aplicaciones → Chrome → Notificaciones activadas y Batería «Sin restricciones». En iPhone, Atril tiene que estar instalada en la pantalla de inicio.',
     'Sugerencias: cuéntale a la dirección si algo falla o se te ocurre una mejora.'] },
@@ -1812,6 +1813,7 @@ var GUIA_ADMIN = [
     'Admin → <b>Músicos</b>: <b>WhatsApp</b> (le mandas el enlace y su código), <b>♪</b> sus papeles, <b>★</b> su cargo y permisos (Músico, Junta directiva, Administrador), <b>↻</b> código nuevo si lo ha perdido.',
     'Baja: desde A tempo (o, en casos especiales, casilla <b>De baja</b> en la hoja). Ya no puede entrar, pero no se borra nada: si vuelve, recupera todo, anotaciones incluidas.',
     'En Admin → Avisos, arriba, ves cuántos músicos tienen los avisos activados.',
+    '<b>Tus notificaciones</b>: como administrador te llegan las mismas que a un músico. «Quién va y quién no» solo le llega al director (con el motivo) y las sugerencias no avisan: se miran en Admin → Avisos. Si quieres alguna de las dos, actívala en Perfil → Qué avisos quiero recibir.',
     '<b>🎺 Audio para un músico</b>: en la obra (Admin → Obras → la obra), «Audio para un músico» → elige quién → <b>🎙 Grabar ahora</b> (tocas con el móvil cerca y Parar) o eliges un audio ya grabado. Solo lo ve ese músico, le llega un aviso y le sale el primero en 🎧 Escuchar. Ideal para el profesor tocando su papel.',
     '<b>🔊 Modo accesible</b> (músico ciego o con poca vista): Admin → Músicos → <b>★</b> en su ficha → Accesibilidad → Modo accesible. Le sale en todos sus aparatos la próxima vez que abra Atril, y en la lista aparece «🔊 Modo accesible». Él puede subir sus partituras en Braille (.brf) en cada obra, y tiene <b>su propia guía</b> (Guía de uso → «Tu guía con lector de pantalla»); tú la ves al final de tu guía.'] },
   { t: 'Administración: copias y actualizaciones', p: [
@@ -2300,6 +2302,9 @@ function pintarPerfil() {
       '<button class="btn linea ancho" id="pProbarAvisos" style="margin-top:10px">Probar: enviarme un aviso</button><button class="btn linea ancho" id="pQuitarAvisos" style="margin-top:8px">Desactivar en este aparato</button>' :
       (avisosActivos() ? '<p><b>⚠ Este móvil tenía los avisos activados, pero Atril ya no lo tiene apuntado</b> (pasa al reinstalar la app o si Google cambia el código del móvil). Vuelve a activarlos:</p>' :
       '<p>Te avisamos el día del ensayo, si cambia algo y cuando hay obras nuevas, aunque no tengas Atril abierto.</p>') + '<button class="btn negro ancho" id="pActAvisos" style="margin-top:12px">🔔 ' + (avisosActivos() ? 'Volver a activar los avisos' : 'Activar avisos') + '</button>') + '</div>') +
+    ((u.avisos || []).length ? '<h2 class="sec">Qué avisos quiero recibir</h2><div class="tarjeta" id="pTiposAv">' + u.avisos.map(function (a) {
+      return '<div class="interruptor" data-tipo-aviso="' + a.id + '"><div>' + esc(a.nombre) + (a.ayuda ? '<br><span style="font-size:12.5px;color:var(--gris)">' + esc(a.ayuda) + '</span>' : '') + '</div><div class="sw ' + (a.on ? 'on' : '') + '"></div></div>';
+    }).join('') + '<p style="font-size:12.5px;color:var(--gris);margin:8px 2px 0">Vale para todos tus aparatos. Lo que apagues lo sigues viendo al entrar en Atril; solo deja de llegarte la notificación.</p></div>' : '') +
     '<h2 class="sec">Accesibilidad</h2><div class="tarjeta"><div class="interruptor" id="pAcc"><div>Modo accesible<br><span style="font-size:12.5px;color:var(--gris)">Para usar Atril con el lector de pantalla (VoiceOver, TalkBack) o con poca vista: letra más grande, botón 🔊 Leer, agenda contada en frases y partituras en Braille</span></div><div class="sw ' + (u.accesible ? 'on' : '') + '"></div></div></div>' +
     '<h2 class="sec">Mi asistencia</h2><button class="noticia vacia" data-ir="vAsis" style="text-align:left;border-style:solid;color:var(--texto)"><b>📅 Mi calendario de asistencia</b><br><small style="color:#8a8e93">Las actuaciones y ensayos a los que has ido y a los que has faltado. Solo lo ves tú.</small></button>' +
     '<h2 class="sec">Ayuda</h2><button class="noticia vacia" data-ir="vGuia" style="text-align:left;border-style:solid;color:var(--texto)"><b>📖 Guía de uso</b><br><small style="color:#8a8e93">Todo lo que puedes hacer con Atril, paso a paso, y el vídeo</small></button>' +
@@ -2309,6 +2314,14 @@ function pintarPerfil() {
     '<p style="text-align:center;margin:18px 0 6px"><a id="bPriv" style="color:var(--gris);font-size:13.5px;text-decoration:underline;cursor:pointer">Privacidad: tus datos en Atril</a></p></main>';
   guardado.claves('pdf').then(function (k) { var e = $('pAlm'); if (e) { var n = (k || []).filter(function (x) { return String(x).indexOf('doc-') !== 0; }).length; e.textContent = n + (n === 1 ? ' partitura' : ' partituras'); } });
   $('pRecibir').onclick = function () { this.querySelector('.sw').classList.toggle('on'); };
+  document.querySelectorAll('[data-tipo-aviso]').forEach(function (el) {
+    el.onclick = function () {
+      var id = el.dataset.tipoAviso, sw = el.querySelector('.sw'), on = !sw.classList.contains('on'), o = {}; o[id] = on;
+      sw.classList.toggle('on', on);
+      api('misAvisos', { avisos: o }).then(function (r) { yo().avisos = r.avisos; toast(on ? 'Te llegará: ' + el.querySelector('div').firstChild.textContent : 'Ya no te llegará: ' + el.querySelector('div').firstChild.textContent, 3500); })
+        .catch(function (e) { sw.classList.toggle('on', !on); toast(e.message === 'Failed to fetch' ? 'Sin conexión: no se ha guardado' : e.message, 4000); });
+    };
+  });
   $('pAcc').onclick = function () { var on = !yo().accesible; this.querySelector('.sw').classList.toggle('on', on); guardarPerfil(misPapeles(), undefined, on); };
   $('bPapeles').onclick = function () { elegirPapeles(false); };
   $('bSugerir').onclick = abrirSugerencia;
@@ -5527,8 +5540,9 @@ function dirAvisos() {
 /* ---- Músicos ---- */
 function dirMusicos(q) {
   if (q === undefined) {
-    $('dirCont').innerHTML = '<input class="buscar" id="fMus" placeholder="Buscar músico…"><p style="font-size:13px;color:var(--gris);margin:10px 4px">Con ♪ eliges qué <b>papeles</b> recibe cada uno (por ejemplo, un saxo que aprende y toca el de trompa). Con ★ pones el <b>cargo</b> (director, presidencia, vocales…), los <b>permisos</b>: Administrador (todo) o Junta directiva (avisos y noticias) y el <b>modo accesible</b> (músicos ciegos o con poca vista). Las altas y bajas, en la pestaña «Usuarios» de la hoja «Atril - Datos».</p><div class="lista" id="listaMus"></div>';
+    $('dirCont').innerHTML = '<input class="buscar" id="fMus" placeholder="Buscar músico…"><p style="font-size:13px;color:var(--gris);margin:10px 4px">Con ♪ eliges qué <b>papeles</b> recibe cada uno (por ejemplo, un saxo que aprende y toca el de trompa). Con ★ pones el <b>cargo</b> (director, presidencia, vocales…), los <b>permisos</b>: Administrador (todo) o Junta directiva (avisos y noticias) y el <b>modo accesible</b> (músicos ciegos o con poca vista). Las altas y bajas, en la pestaña «Usuarios» de la hoja «Atril - Datos».</p><button class="btn linea ancho" id="bTarjetas" style="margin:0 0 12px">🖨 Tarjetas con los códigos (PDF para recortar)</button><div class="lista" id="listaMus"></div>';
     $('fMus').oninput = function () { dirMusicos(this.value); };
+    $('bTarjetas').onclick = tarjetasCodigos;
     q = '';
   }
   var n = norm(q);
@@ -5930,6 +5944,56 @@ function interpretar(dicho, alternativas) {
   }
   if (alternativas && alternativas.length > 1 && !interpretar.otra) { interpretar.otra = true; try { return interpretar(alternativas[1]); } finally { interpretar.otra = false; } }
   responderVoz('No te he entendido. Prueba con: qué actuaciones hay, apúntame a…, o ábreme la partitura de…');
+}
+
+/* =================== Tarjetas con los códigos (PDF para imprimir y recortar) =================== */
+// Una tarjeta por músico: nombre, papel, su código y cómo instalar Atril. Cada uno recibe solo la suya.
+function tarjetasCodigos() {
+  var mus = (A.usuarios || []).filter(function (u) { return u.activo && u.codigo; }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  if (!mus.length) return toast('No hay músicos con código.');
+  cargando(true, 'Preparando las tarjetas…');
+  cargarPdfLib().then(function () {
+    var L = PDFLib, enlace = location.href.split('#')[0].split('?')[0];
+    return L.PDFDocument.create().then(function (doc) {
+      return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold), doc.embedFont(L.StandardFonts.TimesRoman)]).then(function (f) {
+        var N = f[0], B = f[1], T = f[2], W = 595.28, H = 841.89, M = 28, CW = (W - 2 * M) / 2, CH = (H - 2 * M) / 5;
+        var oro = L.rgb(0.66, 0.5, 0.16), oscuro = L.rgb(0.15, 0.16, 0.17), gris = L.rgb(0.42, 0.44, 0.46);
+        var limpio = function (t) { return String(t || '').replace(/[^\u0000-ÿ€]/g, '').trim(); };
+        var corta = function (t, fu, tam, max) { t = limpio(t); while (t.length > 3 && fu.widthOfTextAtSize(t, tam) > max) t = t.slice(0, -2).trim() + '…'; return t.replace(/……$/, '…'); };
+        var pag;
+        mus.forEach(function (u, i) {
+          if (i % 10 === 0) {
+            pag = doc.addPage([W, H]);
+            // líneas de corte
+            for (var k = 0; k <= 5; k++) pag.drawLine({ start: { x: M, y: H - M - k * CH }, end: { x: W - M, y: H - M - k * CH }, thickness: 0.5, color: L.rgb(0.8, 0.8, 0.8), dashArray: [3, 3] });
+            [M, M + CW, W - M].forEach(function (x) { pag.drawLine({ start: { x: x, y: M }, end: { x: x, y: H - M }, thickness: 0.5, color: L.rgb(0.8, 0.8, 0.8), dashArray: [3, 3] }); });
+            pag.drawText(limpio('Recorta por las líneas  -  Atril, Banda Municipal de Ágreda'), { x: M, y: 12, size: 7.5, font: N, color: gris });
+          }
+          var j = i % 10, x = M + (j % 2) * CW + 14, yTop = H - M - Math.floor(j / 2) * CH - 14, ancho = CW - 28;
+          pag.drawText('ATRIL', { x: x, y: yTop - 9, size: 8, font: B, color: oro });
+          pag.drawText(limpio('Banda Municipal de Ágreda'), { x: x + 34, y: yTop - 9, size: 8, font: N, color: gris });
+          pag.drawText(corta(u.nombre, T, 15, ancho), { x: x, y: yTop - 30, size: 15, font: T, color: oscuro });
+          pag.drawText(corta((u.papeles || []).join(', ') || u.instrumento || '', N, 9, ancho), { x: x, y: yTop - 44, size: 9, font: N, color: gris });
+          pag.drawText(limpio('Tu código'), { x: x, y: yTop - 66, size: 8.5, font: N, color: gris });
+          pag.drawRectangle({ x: x, y: yTop - 102, width: 96, height: 32, color: L.rgb(0.98, 0.95, 0.88), borderColor: L.rgb(0.88, 0.8, 0.6), borderWidth: 0.8 });
+          pag.drawText(String(u.codigo).split('').join(' '), { x: x + 12, y: yTop - 94, size: 20, font: B, color: oscuro });
+          var px = x + 110, pw = ancho - 110, lin = ['1. Abre el enlace en el móvil', '    (Android: Chrome; iPhone: Safari)', '2. Instálala en la pantalla de inicio', '    (lo explica la propia app)', '3. Entra con tu código'];
+          lin.forEach(function (t, n) { pag.drawText(corta(t, N, 7.6, pw), { x: px, y: yTop - 66 - n * 10, size: 7.6, font: N, color: oscuro }); });
+          pag.drawText(corta(enlace, B, 8, ancho), { x: x, y: yTop - 122, size: 8, font: B, color: oro });
+          pag.drawText(limpio('Es personal: no lo compartas.'), { x: x, y: yTop - 134, size: 7.5, font: N, color: gris });
+        });
+        return doc.save();
+      });
+    });
+  }).then(function (bytes) {
+    cargando(false);
+    var f = new File([bytes], 'Atril - códigos de los músicos.pdf', { type: 'application/pdf' });
+    panel('<h3>🖨 Tarjetas listas</h3><p class="s">' + mus.length + ' tarjetas, 10 por hoja. Imprímelas, recórtalas y dale a cada músico <b>solo la suya</b>: con el código, cualquiera podría entrar como él.</p>' +
+      '<button class="btn oro ancho" id="tjAbrir">Abrir el PDF</button>' + (navigator.canShare && navigator.canShare({ files: [f] }) ? '<button class="btn linea ancho" id="tjComp" style="margin-top:8px">Compartir (imprimir, guardar…)</button>' : '') +
+      '<p class="s" style="margin-top:10px">Para mandar el código a uno solo por WhatsApp, usa el botón de compartir de su ficha.</p>');
+    $('tjAbrir').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.target = '_blank'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 5000); };
+    if ($('tjComp')) $('tjComp').onclick = function () { navigator.share({ files: [f], title: f.name }).catch(function () {}); };
+  }).catch(function () { cargando(false); toast('No se ha podido preparar el PDF. Revisa la conexión.', 4500); });
 }
 vigilarAccesibilidad();
 </script>
