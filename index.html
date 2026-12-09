@@ -1492,7 +1492,9 @@ function pintarCalendario() {
   h += '<main>' + futuros.map(function (p) { return bannerUrgente(p, true); }).join('');
   if (futuros.length) {
     var p = futuros[0], d = fecha(p.fecha);
-    h += '<div class="proximo"><div class="top"><div class="fechab ' + (p.tipo === 'Ensayo' ? 'ensayo' : '') + '"><b>' + d.getDate() + '</b><span>' + MESES[d.getMonth()] + '</span></div><div><div class="eti">Próximo · ' + esc(p.tipo) + '</div><h3>' + esc(p.titulo) + '</h3><div class="hora">' + esc(cuando(p)) + '</div></div></div>' + bloqueCita(p) + bloqueVienes(p) +
+    var conEsc = p.tipo !== 'Ensayo' && p.obras.some(function (x) { return obra(x); });
+    h += '<div class="proximo"><div class="top" data-prog="' + p.id + '" style="cursor:pointer"><div class="fechab ' + (p.tipo === 'Ensayo' ? 'ensayo' : '') + '"><b>' + d.getDate() + '</b><span>' + MESES[d.getMonth()] + '</span></div><div style="flex:1"><div class="eti">Próximo · ' + esc(p.tipo) + '</div><h3>' + esc(p.titulo) + '</h3><div class="hora">' + esc(cuando(p)) + '</div></div><div class="fp-fl" style="font-size:24px;color:var(--oro)">›</div></div>' +
+      (conEsc ? '<div style="padding:0 20px 14px"><button class="btn oro ancho" data-escena="' + p.id + '">✦ Modo concierto</button></div>' : '') + bloqueCita(p) + bloqueVienes(p) +
       (esAdmin() && p.fecha >= hoyIso() ? '<div class="vienes" style="padding:10px 20px"><button class="btn urg ancho" data-urgente="' + p.id + '" style="padding:10px">⚠ Aviso urgente a la banda</button></div>' : '') +
       (p.obras.map(function (id) { return obra(id); }).filter(Boolean).map(function (o) { return filaObra(o, p.id); }).join('') || '<div class="obra" style="cursor:default"><div class="s">Aún sin obras</div></div>') + '</div>';
   } else h += '<div class="proximo"><div class="top"><div><div class="eti">Sin programas próximos</div><h3>Nada a la vista</h3><div class="hora">Cuando el director publique, aparecerá aquí.</div></div></div></div>';
