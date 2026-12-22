@@ -479,7 +479,8 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 .visor.anotando .diapo{padding-bottom:150px}
 .visor.actuacion.anotando .diapo{padding:0 0 132px;align-items:center}
 .visor.anotando #herr,.visor.anotando #contador,.visor.anotando #repro{display:none!important}
-.anot{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;background:rgba(33,35,37,.96);border:1px solid rgba(212,170,72,.3);border-radius:20px;padding:8px;z-index:4;display:grid;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.anot{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;background:rgba(33,35,37,.96);border:1px solid rgba(212,170,72,.3);border-radius:20px;padding:8px;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.anot-f{min-width:0}
 .anot-f{display:flex;align-items:center;gap:8px}
 .anot-herr{display:flex;flex:1;background:var(--oscuro2);border-radius:13px;padding:3px;gap:3px}
 .anot-herr button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px;border-radius:10px;color:#aaaeb3;font-size:11px;font-weight:600}
@@ -495,6 +496,14 @@ details.pasados summary::after{content:' ▾';font-size:14px;color:var(--gris)}
 .anot-hecho{height:44px;padding:0 12px;border-radius:12px;background:var(--oro);color:var(--negro);font-weight:700;font-size:15px;flex:none}
 .anot-col{display:flex;gap:6px;flex:1;align-items:center;padding-left:4px}
 .anot-col button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25);flex:none}
+.anot-col.simpal{flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;gap:4px;padding:0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.anot-col.simpal::-webkit-scrollbar{display:none}
+.anot-col.simpal button{width:40px!important;height:40px!important;border-radius:10px;border:0;background:var(--oscuro2);display:grid;place-items:center;padding:0}
+.anot-col.simpal button canvas{width:36px;height:36px}
+.anot-col.simpal button.on{background:var(--oro);box-shadow:none}
+.anot-col.simpal button.tx{width:auto!important;min-width:40px;padding:0 10px;color:#e9e6df;white-space:nowrap;flex:none}
+.anot-col.simpal button.tx.on{color:#1b1b1b}
+.anot-col.simpal button{flex:none}
+.anot-col.simpal .simsep{flex:none;width:1px;height:28px;background:rgba(255,255,255,.18);margin:0 4px}
 .anot-col button.on{box-shadow:0 0 0 3px var(--negro),0 0 0 5px var(--oro2)}
 .anot-gr{display:flex;gap:4px;flex:none}
 .anot-gr button{width:34px;height:40px;border-radius:10px;background:var(--oscuro2);display:grid;place-items:center}
@@ -718,7 +727,7 @@ nav button.com.on{background:linear-gradient(135deg,#4f5458,#3d4044);color:#f3df
   <div class="repro oculto" id="repro"></div>
   <div class="anot oculto" id="anot">
     <div class="anot-f">
-      <div class="anot-herr"><button data-h="boli" class="on" aria-label="Bolígrafo"><span>✎</span>Bolígrafo</button><button data-h="fosfo" aria-label="Subrayador"><span>▬</span>Subrayar</button><button data-h="texto" aria-label="Texto"><span style="font-family:Georgia,serif;font-weight:700">T</span>Texto</button><button data-h="goma" aria-label="Goma"><span>⌫</span>Goma</button></div>
+      <div class="anot-herr"><button data-h="boli" class="on" aria-label="Bolígrafo"><span>✎</span>Boli</button><button data-h="fosfo" aria-label="Subrayador"><span>▬</span>Subrayar</button><button data-h="texto" aria-label="Texto"><span style="font-family:Georgia,serif;font-weight:700">T</span>Texto</button><button data-h="simbolo" aria-label="Símbolos musicales"><span style="font-family:Georgia,serif">♪</span>Símbolos</button><button data-h="goma" aria-label="Goma"><span>⌫</span>Goma</button></div>
       <button class="anot-b" id="aDeshacer" aria-label="Deshacer">↶</button><button class="anot-hecho" id="aHecho">Hecho</button>
     </div>
     <div class="anot-f">
@@ -1482,11 +1491,21 @@ $('dvDescargar').onclick = function () {
 };
 
 /* =================== Calendario =================== */
+/* Lo que queda por delante. Un ensayo o actuación de hoy deja de ser «lo próximo» 2 horas después de su hora
+   de empezar (durante el acto sigue a mano, por ejemplo para el modo concierto). */
+function terminado(p) {
+  if (!p || p.fecha !== hoyIso() || !p.hora) return false;
+  var m = String(p.hora).replace(/^'/, '').match(/(\d{1,2})[:.h](\d{2})/);
+  if (!m) return false;
+  var n = new Date();
+  return n.getHours() * 60 + n.getMinutes() >= Number(m[1]) * 60 + Number(m[2]) + 120;
+}
+function proximos() { var hoy = hoyIso(); return D.programas.filter(function (p) { return p.fecha >= hoy && !terminado(p); }); }
 function pintarCalendario() {
   if (!D || !$('vCal')) return;
   var hoy = hoyIso();
-  var futuros = D.programas.filter(function (p) { return p.fecha >= hoy; });
-  var pasados = D.programas.filter(function (p) { return p.fecha < hoy; }).slice(-12).reverse();
+  var futuros = proximos();
+  var pasados = D.programas.filter(function (p) { return p.fecha < hoy || terminado(p); }).slice(-12).reverse();
   var pend = futuros.filter(function (p) { return pideVienes(p) && !p.miRespuesta && !(p.limite && p.limite < hoy); }).length;
   var h = cabCom('Actuaciones y ensayos', futuros.length ? futuros.length + (futuros.length === 1 ? ' actuación o ensayo' : ' actuaciones y ensayos') + (pend ? ' · ' + pend + ' sin contestar' : '') : 'Ensayos y actuaciones');
   h += '<main>' + futuros.map(function (p) { return bannerUrgente(p, true); }).join('');
@@ -1688,6 +1707,7 @@ var GUIA = [
     'Pulsa <b>✎ Anotar</b>: tienes bolígrafo (colores y grosores), subrayador, texto y goma.',
     'Con <b>lápiz digital</b> (Apple Pencil, S Pen…) puedes apoyar la mano, que no pinta. Con el bolígrafo, cuanto más aprietas, más gruesa sale la línea, y la letra sale redonda aunque escribas deprisa.',
     'Con T Texto tocas donde quieres la nota y la escribes («Comienzan las flautas en anacrusa»). Arrástrala con el dedo y cámbiale el tamaño con A+ A−.',
+    'Con ♪ Símbolos eliges abajo una figura, silencio, alteración, articulación, dinámica, tempo (Allegro, rit., accel.…) o signo de repetición (barras, casillas, segno, coda, D.C., D.S.…) y tocas donde va. Sin levantar el dedo la colocas exacta; con − + cambias el tamaño (el siguiente sale igual), con ⇅ le das la vuelta (plica abajo, ligadura por debajo) y con 🗑 la quitas.',
     'El subrayador se endereza solo si trazas casi recto. La flecha ↶ deshace lo último.',
     'Pulsa <b>Hecho</b> al terminar. Tus anotaciones son solo tuyas, te salen en todos tus aparatos y también en el Modo concierto.',
     '<b>Móvil y tablet</b>: si anotas en la tablet y al día siguiente abres esa partitura en el móvil, te salen esas anotaciones; añades más, y al volver a la tablet te salen todas. Se guardan en tu cuenta de la banda.',
@@ -1983,7 +2003,7 @@ var GUIA_META = {
   'Partituras': ['🎼', 'Tus papeles, siempre a mano'],
   'Leer y pasar página': ['📖', 'De lado, hacia abajo y pantalla completa'],
   'Recortar el blanco': ['✂️', 'Quitar el blanco y enderezar hojas torcidas', 'Recortar y enderezar'],
-  'Anotar la partitura': ['✏️', 'Bolígrafo, subrayador, texto y lápiz digital'],
+  'Anotar la partitura': ['✏️', 'Bolígrafo, subrayador, texto, símbolos musicales y lápiz digital'],
   'Tu papel mal o tu propia partitura': ['🧩', 'Elegir tus hojas o subir tu PDF o Braille'],
   'Metrónomo': ['⏱️', 'Figura, compás y tempos del director'],
   'Escuchar, imprimir y afinar': ['🎧', 'Grabación, PDF, correo y afinador'],
@@ -2066,7 +2086,7 @@ function pintarPortada() {
   var u = yo(), hoy = hoyIso(), ahora = new Date(), hr = ahora.getHours();
   var saludo = hr >= 6 && hr < 14 ? 'Buenos días' : hr >= 14 && hr < 21 ? 'Buenas tardes' : 'Buenas noches';
   var nombre = u.nombre.split(' ')[0].toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); });
-  var futuros = D.programas.filter(function (p) { return p.fecha >= hoy; });
+  var futuros = proximos();
   var h = cabCom(saludo + ', ' + nombre, DIAS[ahora.getDay()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + ahora.getDate() + ' de ' + MESES_L[ahora.getMonth()]) + '<main>';
   var sv = avisosSinVer();
   if (accesible()) h += resumenAccesible(futuros, sv);
@@ -2259,7 +2279,7 @@ function responderVienes(idProg, respuesta, comentario) {
 function pintarBiblio(q) {
   if (!D) return;
   if (q === undefined) {
-    var u = yo(), hoy = hoyIso(), futuros = D.programas.filter(function (p) { return p.fecha >= hoy; });
+    var u = yo(), hoy = hoyIso(), futuros = proximos();
     var nombre = u.nombre.split(' ')[0].toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); });
     var h = cab('Partituras', 'Hola, ' + esc(nombre) + ' · para ensayar y tocar', '', '<span class="estado"></span>');
     h = h.replace('</h1>', '</h1><div class="chips">' + misPapeles().map(function (p) { return '<span class="chip">♪ ' + esc(p) + '</span>'; }).join('') + '</div>');
@@ -2918,7 +2938,7 @@ $('bCambiar').onclick = function () {
 /* =================== Anotaciones a mano (se guardan en el aparato) =================== */
 var COLORES = { boli: ['#1b1b1b', '#c0392b', '#1f5fbf', '#2e7d32'], fosfo: ['#ffe14d', '#7ee081', '#ff8fc7', '#7cc8ff'], texto: ['#c0392b', '#1f5fbf', '#1b1b1b', '#2e7d32'] };
 var GROSOR = { boli: [0.0022, 0.004, 0.0075], fosfo: [0.012, 0.022, 0.036] };
-var T = { on: false, herr: 'boli', sel: null, color: { boli: '#1a1b1c', fosfo: '#ffe14d', texto: '#c0392b' }, grosor: { boli: 1, fosfo: 1 }, datos: {}, clave: '', hist: [], penVista: false, trazo: null, cache: {}, temp: null };
+var T = { on: false, herr: 'boli', sel: null, color: { boli: '#1a1b1c', fosfo: '#ffe14d', texto: '#c0392b' }, grosor: { boli: 1, fosfo: 1 }, datos: {}, clave: '', hist: [], penVista: false, trazo: null, cache: {}, temp: null, simb: 'negra', simbS: 0.0095 };
 function claveAnot() { return obraActual && parteActual ? 'anot|' + clavePapel(obraActual, parteActual) : ''; }
 // Cada partitura anotada se guarda en el aparato como { d: trazos, f: cuándo, s: ¿ya subida? } y se sube a la nube del músico
 function metaAnot(v) { return !v ? null : ('d' in v && 'f' in v ? v : { d: v, f: 1, s: false }); }
@@ -2999,8 +3019,158 @@ function textoEn(pag, q, c) {
     if (px >= b.x - 10 && px <= b.x + b.w + 10 && py >= b.y - 10 && py <= b.y + b.h + 10) return t; }
   return null;
 }
+// Símbolos musicales: { t:'sym', k (clave del símbolo), c (color), s (un espacio del pentagrama respecto al ancho), f (al revés: plica abajo / ligadura por debajo), p:[[x,y]] centro }
+// Se dibujan con trazos (no dependen de fuentes del móvil). Medidas en «espacios» del pentagrama (u).
+var SIMB_ORDEN = ['redonda', 'blanca', 'negra', 'corchea', 'semicorchea', 'fusa', 'semifusa', 'punto', '|', 'sRedonda', 'sBlanca', 'sNegra', 'sCorchea', 'sSemicorchea', 'sFusa', 'sSemifusa', '|', 'sostenido', 'bemol', 'becuadro', 'dobleSost', 'dobleBemol', '|', 'acento', 'tenuto', 'marcato', 'calderon', 'respiracion', 'ligadura', 'tr', '|', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fp', 'sfz', 'cresc', 'decresc', '|', 't_rit', 't_rall', 't_accel', 'crescT', 't_dim', 't_poco', '|', 't_largo', 't_lento', 't_adagio', 't_andante', 't_andantino', 't_moderato', 't_allegretto', 't_allegro', 't_vivace', 't_presto', 't_atempo', '|', 'repIni', 'repFin', 'dobleBarra', 'barraFinal', 'casilla1', 'casilla2', 'segno', 'coda', 't_fine', 't_dc', 't_ds', 't_dcfine', 't_dscoda', 't_alcoda', '|', 'linea'];
+var SIMB = (function () {
+  function cabeza(x, u, llena) {
+    x.save(); x.rotate(-0.35); x.beginPath(); x.ellipse(0, 0, 0.66 * u, 0.44 * u, 0, 0, Math.PI * 2); x.fill();
+    if (!llena) { x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.ellipse(0, 0, 0.5 * u, 0.2 * u, 0, 0, Math.PI * 2); x.fill(); }
+    x.restore();
+  }
+  function largo(n) { return 3.4 + Math.max(0, n - 2) * 0.8; }
+  function plica(x, u, ab, L) { if (ab) x.fillRect(-0.68 * u, 0, 0.12 * u, L * u); else x.fillRect(0.56 * u, -L * u, 0.12 * u, L * u); }
+  function corchetes(x, u, ab, n, L) {
+    for (var i = 0; i < n; i++) {
+      x.beginPath();
+      if (!ab) { var y = -L * u + i * 0.8 * u; x.moveTo(0.66 * u, y); x.bezierCurveTo(0.8 * u, y + 1.1 * u, 1.7 * u, y + 1.2 * u, 1.3 * u, y + 2.6 * u); x.bezierCurveTo(1.45 * u, y + 1.6 * u, 0.95 * u, y + 1.35 * u, 0.66 * u, y + 1.05 * u); }
+      else { var z = L * u - i * 0.8 * u; x.moveTo(-0.58 * u, z); x.bezierCurveTo(-0.44 * u, z - 1.1 * u, 0.46 * u, z - 1.2 * u, 0.06 * u, z - 2.6 * u); x.bezierCurveTo(0.21 * u, z - 1.6 * u, -0.29 * u, z - 1.35 * u, -0.58 * u, z - 1.05 * u); }
+      x.closePath(); x.fill();
+    }
+  }
+  function nota(llena, conPlica, n) {
+    var L = largo(n);
+    return { b: conPlica ? [-0.8, -L - 0.1, 1.8, 0.6] : [-0.9, -0.6, 0.9, 0.6], bf: conPlica ? [-0.8, -0.6, 1.0, L + 0.1] : null, gira: conPlica,
+      d: function (x, u, ab) { cabeza(x, u, llena); if (conPlica) { plica(x, u, ab, L); corchetes(x, u, ab, n, L); } } };
+  }
+  // Silencio de corchea (n=1), semicorchea (2), fusa (3), semifusa (4): una raya inclinada con n ganchos.
+  function silencioN(n, nombre) {
+    var y0 = -0.55 - (n - 1) * 0.425, yTop = y0 - 0.25, yBot = y0 + (n - 1) * 0.85 + 1.45, xTop = 0.5 + (n - 1) * 0.12;
+    function xl(y) { return xTop - (y - yTop) * 0.3; }
+    return { n: nombre, b: [Math.min(-0.8, xl(yBot) - 0.2), yTop - 0.15, xTop + 0.2, yBot + 0.1], d: function (x, u) {
+      x.lineWidth = 0.14 * u; x.lineCap = 'butt'; x.beginPath(); x.moveTo(xTop * u, yTop * u); x.lineTo(xl(yBot) * u, yBot * u); x.stroke();
+      for (var k = 0; k < n; k++) { var yk = y0 + k * 0.85, xd = xl(yk) - 0.85; punto(x, u, xd, yk, 0.25);
+        x.beginPath(); x.moveTo(xd * u, (yk + 0.2) * u); x.quadraticCurveTo((xd + 0.45) * u, (yk + 0.28) * u, xl(yk - 0.2) * u, (yk - 0.2) * u); x.stroke(); }
+    } };
+  }
+  function linea(x, u, a, w) { x.lineWidth = w * u; x.beginPath(); x.moveTo(a[0] * u, a[1] * u); for (var i = 2; i < a.length; i += 2) x.lineTo(a[i] * u, a[i + 1] * u); x.stroke(); }
+  function punto(x, u, cx, cy, r) { x.beginPath(); x.arc(cx * u, cy * u, r * u, 0, Math.PI * 2); x.fill(); }
+  function poli(x, u, a) { x.beginPath(); x.moveTo(a[0] * u, a[1] * u); for (var i = 2; i < a.length; i += 2) x.lineTo(a[i] * u, a[i + 1] * u); x.closePath(); x.fill(); }
+  function bemol(x, u) {
+    x.fillRect(-0.41 * u, -2.1 * u, 0.12 * u, 2.6 * u);
+    x.beginPath(); x.moveTo(-0.35 * u, 0.5 * u); x.bezierCurveTo(0.3 * u, 0.15 * u, 0.75 * u, -0.3 * u, 0.35 * u, -0.55 * u); x.bezierCurveTo(0.1 * u, -0.7 * u, -0.2 * u, -0.45 * u, -0.35 * u, -0.25 * u);
+    x.lineTo(-0.35 * u, -0.05 * u); x.bezierCurveTo(-0.15 * u, -0.3 * u, 0.2 * u, -0.45 * u, 0.3 * u, -0.3 * u); x.bezierCurveTo(0.4 * u, -0.1 * u, 0, 0.2 * u, -0.35 * u, 0.35 * u); x.closePath(); x.fill();
+  }
+  // Textos: dinámica (cursiva negrita), tempo (negrita recta) o indicación (cursiva normal).
+  var FUENTES = { din: function (u) { return 'italic 700 ' + (2.2 * u) + 'px Georgia, "Times New Roman", serif'; }, tempo: function (u) { return '700 ' + (1.9 * u) + 'px Georgia, "Times New Roman", serif'; }, it: function (u) { return 'italic 400 ' + (1.9 * u) + 'px Georgia, "Times New Roman", serif'; } };
+  function texto(s, est) { var fu = FUENTES[est || 'din']; return { txt: s, est: est || 'din', font: fu, d: function (x, u) { x.font = fu(u); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 0, 0); } }; }
+  function barra(x, u, x0, w) { x.fillRect(x0 * u, -2 * u, w * u, 4 * u); }
+  function puntosRep(x, u, cx) { punto(x, u, cx, -0.5, 0.22); punto(x, u, cx, 0.5, 0.22); }
+  function casilla(num) { return { n: 'Casilla ' + num, b: [-3.1, -1.1, 3.1, 1.3], d: function (x, u) { x.lineWidth = 0.14 * u; x.lineCap = 'butt'; x.lineJoin = 'miter'; x.beginPath(); x.moveTo(-3 * u, 1.2 * u); x.lineTo(-3 * u, -1 * u); x.lineTo(3 * u, -1 * u); x.stroke(); x.font = '700 ' + (1.3 * u) + 'px Georgia, serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(num, -2.5 * u, 0.15 * u); } }; }
+  return {
+    redonda: { n: 'Redonda', b: [-0.9, -0.6, 0.9, 0.6], d: function (x, u) { x.beginPath(); x.ellipse(0, 0, 0.8 * u, 0.5 * u, 0, 0, Math.PI * 2); x.fill(); x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.ellipse(0, 0, 0.38 * u, 0.3 * u, 0.9, 0, Math.PI * 2); x.fill(); x.restore(); } },
+    blanca: Object.assign(nota(false, true, 0), { n: 'Blanca' }),
+    negra: Object.assign(nota(true, true, 0), { n: 'Negra' }),
+    corchea: Object.assign(nota(true, true, 1), { n: 'Corchea' }),
+    semicorchea: Object.assign(nota(true, true, 2), { n: 'Semicorchea' }),
+    fusa: Object.assign(nota(true, true, 3), { n: 'Fusa' }),
+    semifusa: Object.assign(nota(true, true, 4), { n: 'Semifusa' }),
+    punto: { n: 'Puntillo o picado', b: [-0.4, -0.4, 0.4, 0.4], d: function (x, u) { punto(x, u, 0, 0, 0.22); } },
+    sRedonda: { n: 'Silencio de redonda', b: [-0.9, -0.25, 0.9, 0.6], d: function (x, u) { x.fillRect(-0.6 * u, 0, 1.2 * u, 0.5 * u); x.fillRect(-0.9 * u, -0.06 * u, 1.8 * u, 0.12 * u); } },
+    sBlanca: { n: 'Silencio de blanca', b: [-0.9, -0.6, 0.9, 0.25], d: function (x, u) { x.fillRect(-0.6 * u, -0.5 * u, 1.2 * u, 0.5 * u); x.fillRect(-0.9 * u, -0.06 * u, 1.8 * u, 0.12 * u); } },
+    sNegra: { n: 'Silencio de negra', b: [-0.7, -1.7, 0.7, 1.5], d: function (x, u) { x.lineJoin = 'miter'; x.lineCap = 'butt'; x.lineWidth = 0.28 * u; x.beginPath(); x.moveTo(-0.25 * u, -1.5 * u); x.lineTo(0.35 * u, -0.75 * u); x.lineTo(-0.15 * u, -0.15 * u); x.lineTo(0.4 * u, 0.55 * u); x.quadraticCurveTo(-0.5 * u, 0.3 * u, -0.05 * u, 1.3 * u); x.stroke(); } },
+    sCorchea: silencioN(1, 'Silencio de corchea'), sSemicorchea: silencioN(2, 'Silencio de semicorchea'), sFusa: silencioN(3, 'Silencio de fusa'), sSemifusa: silencioN(4, 'Silencio de semifusa'),
+    sostenido: { n: 'Sostenido', b: [-0.7, -1.4, 0.7, 1.4], d: function (x, u) { x.fillRect(-0.34 * u, -1.3 * u, 0.11 * u, 2.4 * u); x.fillRect(0.23 * u, -1.1 * u, 0.11 * u, 2.4 * u); [-0.45, 0.45].forEach(function (c) { poli(x, u, [-0.65, c + 0.07, 0.65, c - 0.33, 0.65, c - 0.07, -0.65, c + 0.33]); }); } },
+    bemol: { n: 'Bemol', b: [-0.6, -2.2, 0.8, 0.7], d: function (x, u) { bemol(x, u); } },
+    becuadro: { n: 'Becuadro', b: [-0.5, -1.5, 0.5, 1.5], d: function (x, u) { x.fillRect(-0.36 * u, -1.4 * u, 0.12 * u, 2.05 * u); x.fillRect(0.24 * u, -0.65 * u, 0.12 * u, 2.05 * u); [-0.42, 0.42].forEach(function (c) { poli(x, u, [-0.3, c - 0.06, 0.3, c - 0.24, 0.3, c + 0.08, -0.3, c + 0.26]); }); } },
+    dobleSost: { n: 'Doble sostenido', b: [-0.65, -0.65, 0.65, 0.65], d: function (x, u) { x.lineCap = 'butt'; linea(x, u, [-0.4, -0.4, 0.4, 0.4], 0.16); linea(x, u, [-0.4, 0.4, 0.4, -0.4], 0.16); [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].forEach(function (c) { x.fillRect((c[0] - 0.15) * u, (c[1] - 0.15) * u, 0.3 * u, 0.3 * u); }); } },
+    dobleBemol: { n: 'Doble bemol', b: [-1.05, -2.2, 1.25, 0.7], d: function (x, u) { x.save(); x.translate(-0.45 * u, 0); bemol(x, u); x.translate(0.9 * u, 0); bemol(x, u); x.restore(); } },
+    acento: { n: 'Acento', b: [-0.85, -0.5, 0.85, 0.5], d: function (x, u) { x.lineJoin = 'miter'; linea(x, u, [-0.75, -0.4, 0.75, 0, -0.75, 0.4], 0.14); } },
+    tenuto: { n: 'Tenuto', b: [-0.8, -0.3, 0.8, 0.3], d: function (x, u) { x.fillRect(-0.7 * u, -0.08 * u, 1.4 * u, 0.16 * u); } },
+    marcato: { n: 'Marcato', b: [-0.6, -0.8, 0.6, 0.7], gira: true, d: function (x, u) { x.lineJoin = 'miter'; x.lineCap = 'butt'; linea(x, u, [-0.45, 0.55, 0, -0.6, 0.45, 0.55], 0.22); } },
+    calderon: { n: 'Calderón', b: [-1.3, -1.2, 1.3, 0.45], gira: true, d: function (x, u) { x.beginPath(); x.moveTo(-1.2 * u, 0.3 * u); x.bezierCurveTo(-1.2 * u, -1.4 * u, 1.2 * u, -1.4 * u, 1.2 * u, 0.3 * u); x.lineTo(1.05 * u, 0.3 * u); x.bezierCurveTo(1.0 * u, -1.05 * u, -1.0 * u, -1.05 * u, -1.05 * u, 0.3 * u); x.closePath(); x.fill(); punto(x, u, 0, 0.05, 0.22); } },
+    respiracion: { n: 'Respiración', b: [-0.4, -0.7, 0.5, 0.8], d: function (x, u) { punto(x, u, 0, -0.3, 0.25); x.lineWidth = 0.13 * u; x.beginPath(); x.moveTo(0.22 * u, -0.35 * u); x.quadraticCurveTo(0.3 * u, 0.3 * u, -0.2 * u, 0.6 * u); x.stroke(); } },
+    ligadura: { n: 'Ligadura', b: [-2.1, -0.9, 2.1, 0.2], gira: true, d: function (x, u) { x.beginPath(); x.moveTo(-2 * u, 0); x.quadraticCurveTo(0, -1.6 * u, 2 * u, 0); x.quadraticCurveTo(0, -1.25 * u, -2 * u, 0); x.closePath(); x.fill(); } },
+    cresc: { n: 'Crescendo', b: [-2.1, -0.7, 2.1, 0.7], d: function (x, u) { x.lineCap = 'round'; linea(x, u, [2, -0.6, -2, 0, 2, 0.6], 0.11); } },
+    decresc: { n: 'Diminuendo', b: [-2.1, -0.7, 2.1, 0.7], d: function (x, u) { x.lineCap = 'round'; linea(x, u, [-2, -0.6, 2, 0, -2, 0.6], 0.11); } },
+    linea: { n: 'Línea adicional', b: [-1.2, -0.3, 1.2, 0.3], d: function (x, u) { x.fillRect(-1.1 * u, -0.07 * u, 2.2 * u, 0.14 * u); } },
+    pp: Object.assign(texto('pp'), { n: 'Pianissimo' }), p: Object.assign(texto('p'), { n: 'Piano' }), mp: Object.assign(texto('mp'), { n: 'Mezzo piano' }),
+    mf: Object.assign(texto('mf'), { n: 'Mezzo forte' }), f: Object.assign(texto('f'), { n: 'Forte' }), ff: Object.assign(texto('ff'), { n: 'Fortissimo' }),
+    sfz: Object.assign(texto('sfz'), { n: 'Sforzando' }), tr: Object.assign(texto('tr'), { n: 'Trino' }), crescT: Object.assign(texto('cresc.', 'it'), { n: 'Cresc. escrito' }),
+    fp: Object.assign(texto('fp'), { n: 'Fortepiano' }),
+    t_largo: Object.assign(texto('Largo', 'tempo'), { n: 'Largo' }),
+    t_lento: Object.assign(texto('Lento', 'tempo'), { n: 'Lento' }),
+    t_adagio: Object.assign(texto('Adagio', 'tempo'), { n: 'Adagio' }),
+    t_andante: Object.assign(texto('Andante', 'tempo'), { n: 'Andante' }),
+    t_andantino: Object.assign(texto('Andantino', 'tempo'), { n: 'Andantino' }),
+    t_moderato: Object.assign(texto('Moderato', 'tempo'), { n: 'Moderato' }),
+    t_allegretto: Object.assign(texto('Allegretto', 'tempo'), { n: 'Allegretto' }),
+    t_allegro: Object.assign(texto('Allegro', 'tempo'), { n: 'Allegro' }),
+    t_vivace: Object.assign(texto('Vivace', 'tempo'), { n: 'Vivace' }),
+    t_presto: Object.assign(texto('Presto', 'tempo'), { n: 'Presto' }),
+    t_atempo: Object.assign(texto('a tempo', 'tempo'), { n: 'A tempo' }),
+    t_rit: Object.assign(texto('rit.', 'it'), { n: 'Ritardando (rit.)' }),
+    t_rall: Object.assign(texto('rall.', 'it'), { n: 'Rallentando (rall.)' }),
+    t_accel: Object.assign(texto('accel.', 'it'), { n: 'Accelerando (accel.)' }),
+    t_dim: Object.assign(texto('dim.', 'it'), { n: 'Diminuendo escrito' }),
+    t_poco: Object.assign(texto('poco a poco', 'it'), { n: 'Poco a poco' }),
+    t_fine: Object.assign(texto('Fine', 'tempo'), { n: 'Fine' }),
+    t_dc: Object.assign(texto('D.C.', 'tempo'), { n: 'D.C.' }),
+    t_ds: Object.assign(texto('D.S.', 'tempo'), { n: 'D.S.' }),
+    t_dcfine: Object.assign(texto('D.C. al Fine', 'tempo'), { n: 'D.C. al Fine' }),
+    t_dscoda: Object.assign(texto('D.S. al Coda', 'tempo'), { n: 'D.S. al Coda' }),
+    t_alcoda: Object.assign(texto('al Coda', 'tempo'), { n: 'al Coda' }),
+    repIni: { n: 'Inicio de repetición', b: [-0.8, -2.1, 1.2, 2.1], d: function (x, u) { barra(x, u, -0.6, 0.5); barra(x, u, 0.18, 0.14); puntosRep(x, u, 0.75); } },
+    repFin: { n: 'Fin de repetición', b: [-1.2, -2.1, 0.8, 2.1], d: function (x, u) { barra(x, u, 0.1, 0.5); barra(x, u, -0.32, 0.14); puntosRep(x, u, -0.75); } },
+    dobleBarra: { n: 'Doble barra', b: [-0.5, -2.1, 0.5, 2.1], d: function (x, u) { barra(x, u, -0.3, 0.14); barra(x, u, 0.16, 0.14); } },
+    barraFinal: { n: 'Barra final', b: [-0.6, -2.1, 0.6, 2.1], d: function (x, u) { barra(x, u, -0.5, 0.14); barra(x, u, -0.05, 0.5); } },
+    casilla1: casilla('1.'), casilla2: casilla('2.'),
+    segno: { n: 'Segno (señal)', b: [-1.2, -1.5, 1.2, 1.5], d: function (x, u) { x.font = 'italic 700 ' + (3.2 * u) + 'px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('S', 0, 0.15 * u); x.lineCap = 'butt'; linea(x, u, [-1, 1.2, 1, -1.2], 0.16); punto(x, u, -0.85, 0.3, 0.2); punto(x, u, 0.85, -0.3, 0.2); } },
+    coda: { n: 'Coda', b: [-1.4, -1.6, 1.4, 1.6], d: function (x, u) { x.lineWidth = 0.24 * u; x.beginPath(); x.ellipse(0, 0, 0.8 * u, 1.0 * u, 0, 0, Math.PI * 2); x.stroke(); x.lineCap = 'butt'; linea(x, u, [0, -1.5, 0, 1.5], 0.14); linea(x, u, [-1.3, 0, 1.3, 0], 0.14); } }
+  };
+})();
+function cajaSimbolo(t, W, H) {
+  var S = SIMB[t.k], u = Math.max(2, t.s * W), cx = t.p[0][0] * W, cy = t.p[0][1] * H, b;
+  if (!S) return { x: cx - 8, y: cy - 8, w: 16, h: 16, u: u };
+  if (S.txt) { var m = document.createElement('canvas').getContext('2d'); m.font = S.font(u); var w = m.measureText(S.txt).width / u / 2; b = [-w, -0.9, w, 0.9]; }
+  else b = t.f ? (S.bf || [S.b[0], -S.b[3], S.b[2], -S.b[1]]) : S.b;
+  return { x: cx + b[0] * u, y: cy + b[1] * u, w: (b[2] - b[0]) * u, h: (b[3] - b[1]) * u, u: u };
+}
+function dibujarSimbolo(x, t, W, H) {
+  var S = SIMB[t.k]; if (!S) return;
+  var u = Math.max(2, t.s * W);
+  x.save(); x.translate(t.p[0][0] * W, t.p[0][1] * H); x.fillStyle = x.strokeStyle = t.c || '#1b1b1b';
+  if (t.f && S.gira && !S.bf) x.scale(1, -1);
+  S.d(x, u, !!t.f);
+  x.restore();
+  if (T.sel && T.sel.t === t && T.on) { var b = cajaSimbolo(t, W, H); x.save(); x.strokeStyle = '#d4a53c'; x.lineWidth = 1.5; x.setLineDash([5, 4]); x.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8); x.restore(); }
+}
+function simboloEn(pag, q, c) {
+  var W = c.clientWidth, H = c.clientHeight, l = T.datos[pag] || [], px = q[0] * W, py = q[1] * H;
+  for (var i = l.length - 1; i >= 0; i--) { var t = l[i]; if (t.t !== 'sym') continue; var b = cajaSimbolo(t, W, H), m = Math.max(8, 12 - b.w / 4);
+    if (px >= b.x - m && px <= b.x + b.w + m && py >= b.y - m && py <= b.y + b.h + m) return t; }
+  return null;
+}
+function paletaSimbolos() {
+  var cont = $('aColores'), sl = cont.scrollLeft;
+  cont.classList.add('simpal');
+  var ESTILO = { din: 'font-style:italic;font-weight:700;font-size:19px', tempo: 'font-weight:700;font-size:14px', it: 'font-style:italic;font-size:15px' };
+  cont.innerHTML = SIMB_ORDEN.map(function (k) {
+    if (k === '|') return '<i class="simsep"></i>';
+    var S = SIMB[k], on = T.simb === k ? 'on' : '';
+    if (S.txt) return '<button data-s="' + k + '" class="tx ' + on + '" aria-label="' + S.n + '" title="' + S.n + '"><span style="font-family:Georgia,serif;' + ESTILO[S.est] + '">' + S.txt + '</span></button>';
+    return '<button data-s="' + k + '" class="' + on + '" aria-label="' + S.n + '" title="' + S.n + '"><canvas width="72" height="72"></canvas></button>';
+  }).join('');
+  [].forEach.call(cont.querySelectorAll('button canvas'), function (cv) {
+    var k = cv.parentNode.dataset.s, x = cv.getContext('2d'), S = SIMB[k], b = S.b, u = Math.min(15, 60 / (b[2] - b[0]), 62 / (b[3] - b[1]));
+    x.save(); x.translate(36 - (b[0] + b[2]) / 2 * u, 36 - (b[1] + b[3]) / 2 * u); x.fillStyle = x.strokeStyle = T.simb === k ? '#1b1b1b' : '#e9e6df';
+    S.d(x, u, false); x.restore();
+  });
+  cont.scrollLeft = sl;
+}
 function dibujarTrazo(x, t, W, H) {
   if (t.t === 'txt') return dibujarTexto(x, t, W, H);
+  if (t.t === 'sym') return dibujarSimbolo(x, t, W, H);
   var p = t.p; if (!p.length) return;
   x.save(); x.lineCap = t.t === 'hl' ? 'butt' : 'round'; x.lineJoin = 'round'; x.strokeStyle = t.c; x.fillStyle = t.c; x.lineWidth = Math.max(1, t.w * W);
   if (t.t === 'hl') { x.globalAlpha = 0.4; x.globalCompositeOperation = 'multiply'; }
@@ -3024,6 +3194,17 @@ function dibujarTrazo(x, t, W, H) {
 }
 function pintarColores() {
   var h = T.herr === 'goma' ? null : T.herr;
+  $('aColores').classList.remove('simpal');
+  if (h === 'simbolo') {
+    paletaSimbolos();
+    var st = T.sel && T.sel.t.t === 'sym' ? T.sel.t : null;
+    $('aGrosor').style.display = st ? '' : 'none';
+    if (st) $('aGrosor').innerHTML = '<button data-sx="menos" class="txb" aria-label="Más pequeño">−</button><button data-sx="mas" class="txb" aria-label="Más grande">+</button>' +
+      (SIMB[st.k] && SIMB[st.k].gira ? '<button data-sx="girar" class="txb" aria-label="Darle la vuelta">⇅</button>' : '') + '<button data-sx="borrar" class="txb" aria-label="Borrar el símbolo">🗑</button>';
+    $('aDeshacer').disabled = !T.hist.length;
+    [].forEach.call(document.querySelectorAll('.anot-herr button'), function (b) { b.classList.toggle('on', b.dataset.h === T.herr); });
+    return;
+  }
   if (h === 'texto') {
     $('aColores').innerHTML = COLORES.texto.map(function (c) { return '<button data-c="' + c + '" style="background:' + c + '" class="' + ((T.sel ? T.sel.t.c : T.color.texto) === c ? 'on' : '') + '" aria-label="Color"></button>'; }).join('');
     $('aGrosor').style.display = '';
@@ -3054,6 +3235,15 @@ $('bAnotar').onclick = entrarAnot;
 $('aHecho').onclick = function () { salirAnot(false); };
 $('aAnt').onclick = function () { pasar(-1); }; $('aSig').onclick = function () { pasar(1); };
 $('aGrosor').onclick = function (e) {
+  var sb = e.target.closest('[data-sx]');
+  if (sb && T.sel && T.sel.t.t === 'sym') {
+    var st = T.sel.t, sp = T.sel.pag, sa = sb.dataset.sx;
+    if (sa === 'mas') st.s = T.simbS = Math.min(0.06, st.s * 1.15);
+    else if (sa === 'menos') st.s = T.simbS = Math.max(0.003, st.s / 1.15);
+    else if (sa === 'girar') st.f = st.f ? 0 : 1;
+    else if (sa === 'borrar') { var sl = T.datos[sp] || [], si = sl.indexOf(st); if (si > -1) { T.hist.push({ a: '-', pag: sp, t: st, i: si }); sl.splice(si, 1); } T.sel = null; }
+    guardarAnot(); pintarTinta(sp); pintarColores(); return;
+  }
   var tb = e.target.closest('[data-tx]');
   if (tb && T.sel) {
     var t = T.sel.t, pag = T.sel.pag, a = tb.dataset.tx;
@@ -3064,8 +3254,11 @@ $('aGrosor').onclick = function (e) {
     guardarAnot(); pintarTinta(pag); pintarColores(); return;
   }
   var b = e.target.closest('[data-g]'); if (b && T.herr !== 'goma' && T.herr !== 'texto') { T.grosor[T.herr] = +b.dataset.g; pintarColores(); } };
-document.querySelector('.anot-herr').onclick = function (e) { var b = e.target.closest('[data-h]'); if (b) { T.herr = b.dataset.h; if (T.herr !== 'texto' && T.sel) { var ps = T.sel.pag; T.sel = null; pintarTinta(ps); } pintarColores(); if (T.herr === 'texto') toast('Toca donde quieras poner la nota · para moverla, arrástrala', 3000); } };
-$('aColores').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; T.color[T.herr] = b.dataset.c;
+document.querySelector('.anot-herr').onclick = function (e) { var b = e.target.closest('[data-h]'); if (b) { T.herr = b.dataset.h; if (T.sel && !((T.herr === 'texto' && T.sel.t.t === 'txt') || (T.herr === 'simbolo' && T.sel.t.t === 'sym'))) { var ps = T.sel.pag; T.sel = null; pintarTinta(ps); } pintarColores(); if (T.herr === 'texto') toast('Toca donde quieras poner la nota · para moverla, arrástrala', 3000); } };
+$('aColores').onclick = function (e) {
+  var sb = e.target.closest('[data-s]');
+  if (sb) { T.simb = sb.dataset.s; if (T.sel) { var ps = T.sel.pag; T.sel = null; pintarTinta(ps); } pintarColores(); return toast(SIMB[T.simb].n + ' · toca en la partitura donde va', 1800); }
+  var b = e.target.closest('[data-c]'); if (!b) return; T.color[T.herr] = b.dataset.c;
   if (T.herr === 'texto' && T.sel) { T.sel.t.c = b.dataset.c; guardarAnot(); pintarTinta(T.sel.pag); } pintarColores(); };
 $('aDeshacer').onclick = function () {
   var h = T.hist.pop(); if (!h) return;
@@ -3086,6 +3279,7 @@ function borrarEn(c, pag, q) {
   var W = c.clientWidth, H = c.clientHeight, l = T.datos[pag] || [], borrado = false;
   for (var i = l.length - 1; i >= 0; i--) {
     var t = l[i], lim = Math.max(14, (t.w || 0) * W / 2 + 8), cerca = false;
+    if (t.t === 'sym') { var sbx = cajaSimbolo(t, W, H); if (q[0] * W >= sbx.x - 6 && q[0] * W <= sbx.x + sbx.w + 6 && q[1] * H >= sbx.y - 6 && q[1] * H <= sbx.y + sbx.h + 6) { T.hist.push({ a: '-', pag: pag, t: t, i: i }); l.splice(i, 1); borrado = true; } continue; }
     if (t.t === 'txt') { var bx = cajaTexto(t, W, H); cerca = q[0] * W >= bx.x - 6 && q[0] * W <= bx.x + bx.w + 6 && q[1] * H >= bx.y - 6 && q[1] * H <= bx.y + bx.h + 6; if (cerca) { T.hist.push({ a: '-', pag: pag, t: t, i: i }); l.splice(i, 1); borrado = true; } continue; }
     for (var k = 0; k < t.p.length && !cerca; k++) {
       var a = t.p[k], b = t.p[k + 1] || a, ax = a[0] * W, ay = a[1] * H, bx = b[0] * W, by = b[1] * H, px = q[0] * W, py = q[1] * H;
@@ -3116,6 +3310,16 @@ $('hojas').addEventListener('pointerdown', function (e) {
   e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {}
   var pag = +c.dataset.pag, q = puntoEn(c, e);
   if (T.herr === 'goma') { T.trazo = { goma: true, c: c, pag: pag }; return borrarEn(c, pag, q); }
+  if (T.herr === 'simbolo') {
+    var sy = simboloEn(pag, q, c), nueva = false;
+    if (!sy) {     // toque en un sitio libre: se pone el símbolo elegido ahí (y se puede afinar arrastrando sin levantar el dedo)
+      sy = { t: 'sym', k: T.simb, c: '#1b1b1b', s: T.simbS, f: 0, p: [[q[0], q[1]]] };
+      (T.datos[pag] = T.datos[pag] || []).push(sy); T.hist.push({ a: '+', pag: pag, t: sy }); nueva = true;
+    }
+    T.sel = { t: sy, pag: pag };
+    T.trazo = { mover: true, c: c, pag: pag, t: sy, d: [q[0] - sy.p[0][0], q[1] - sy.p[0][1]], movido: nueva };
+    pintarTinta(pag); pintarColores(); return;
+  }
   if (T.herr === 'texto') {
     var tx = textoEn(pag, q, c);
     if (tx) { var antes = T.sel; T.sel = { t: tx, pag: pag }; T.trazo = { mover: true, c: c, pag: pag, t: tx, d: [q[0] - tx.p[0][0], q[1] - tx.p[0][1]], movido: false }; if (!antes || antes.t !== tx) { pintarTinta(pag); pintarColores(); } return; }
@@ -3141,7 +3345,7 @@ $('hojas').addEventListener('pointermove', function (e) {
   if (Z.pinza) return;
   var q = puntoEn(T.trazo.c, e);
   if (T.trazo.goma) return borrarEn(T.trazo.c, T.trazo.pag, q);
-  if (T.trazo.mover) { var tm = T.trazo; tm.t.p = [[Math.max(0, Math.min(0.98, q[0] - tm.d[0])), Math.max(0, Math.min(0.98, q[1] - tm.d[1]))]]; tm.movido = true;
+  if (T.trazo.mover) { var tm = T.trazo; var lim = tm.t.t === 'sym' ? 1 : 0.98; tm.t.p = [[Math.max(0, Math.min(lim, q[0] - tm.d[0])), Math.max(0, Math.min(lim, q[1] - tm.d[1]))]]; tm.movido = true;
     if (!tm.rf) tm.rf = requestAnimationFrame(function () { tm.rf = 0; pintarTinta(tm.pag); }); return; }
   // el lápiz manda muchos más puntos de los que llegan: se recogen todos para que las curvas salgan redondas
   var tr = T.trazo, p = tr.t.p, evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [], min = tr.lapiz ? 0.0012 : 0.0025;
@@ -5878,7 +6082,7 @@ var VACIAS = 'a al el la los las de del en y o que me mi por para un una con lo 
 function palabras(t) { return norm(t).replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && VACIAS.indexOf(w) < 0; }); }
 function parecido(pedido, texto) { var w = palabras(texto); return pedido.reduce(function (n, x) { return n + (w.some(function (y) { return y === x || (x.length > 3 && y.indexOf(x) === 0) || (y.length > 3 && x.indexOf(y) === 0); }) ? 1 : 0); }, 0); }
 function buscarProgramaVoz(t) {
-  var hoy = hoyIso(), fut = D.programas.filter(function (p) { return p.fecha >= hoy; }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+  var hoy = hoyIso(), fut = proximos();
   var pide = fut.filter(pideVienes);
   if (/proxim|siguiente|primer/.test(norm(t)) && !/concierto|ensayo|procesion|pasacalle/.test(norm(t))) return pide[0] ? [pide[0]] : [];
   var w = palabras(t).filter(function (x) { return !/^(apunta|apuntame|voy|ire|puedo|no|ir|borrame|quitame|desapunta|confirma|asistir|asisto|ensayo|actuacion)$/.test(x) || /ensayo/.test(x); });
@@ -5909,7 +6113,7 @@ function interpretar(dicho, alternativas) {
   }
   // agenda
   if (/actuacion|ensayo|agenda|concierto|procesion|que hay|que tengo|proxim|cuando/.test(t) && !/partitura|abre/.test(t)) {
-    var hoy = hoyIso(), fut = D.programas.filter(function (p) { return p.fecha >= hoy; }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+    var hoy = hoyIso(), fut = proximos();
     if (!fut.length) return responderVoz('No hay ensayos ni actuaciones a la vista.');
     ir('vCal');
     if (/proxim|siguiente|cuando/.test(t)) return responderVoz('Lo próximo. ' + frasePrograma(fut[0]));
